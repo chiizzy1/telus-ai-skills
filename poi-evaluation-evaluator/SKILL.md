@@ -77,6 +77,9 @@ Rating from a search snippet is the failure mode this gate exists to stop.
 python3 telus-ai-skills/poi-evaluation-evaluator/scripts/poi_recon.py TELUS-TASKS/task.md
 ```
 
+The script auto-detects the standard Markdown questionnaire and the legacy JSON
+format in `scripts/task.example.json`. Do not convert `task.md` by hand.
+
 It refuses to run on missing inputs, rather than guessing them. If it refuses, fill
 the named field in `task.md` and run it again.
 

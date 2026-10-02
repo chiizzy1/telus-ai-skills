@@ -237,6 +237,23 @@ Do not use the Search SBS labels (Highly Satisfying / Satisfying / Somewhat Sati
 
 Do not confuse this with Related Results Evaluation, which rates a single query-result pair on Relevance alone with no pins, viewport or accuracy fields.
 
+### POI Evaluation
+
+Use `poi-evaluation-evaluator` (read `../../poi-evaluation-evaluator/SKILL.md`).
+
+Task template: `TELUS-TASKS/task-templates/poi-evaluation.md`.
+
+Signals:
+
+- One listing rated against reality, with no query, viewport, or user location.
+- Nine questions: Eligibility, State, URL, Name, Address, Pin, Phone, Category, and Hours.
+- Labels such as `Conventional POI`, `Seasonal`, `Home Based`, `Service Area`, `Mobile`, `OK Without`, and Category `Approximate`.
+- A category hierarchy using arrow delimiters and dynamic Hours options.
+
+Guideline source: `TELUS-TASKS/POI Evaluation/POI Evaluation.pdf`.
+
+Do not route this to `maps-search-evaluator`. POI Evaluation has no relevance question and has its own scales, source hierarchy, category band, and Hours question.
+
 ## TELUS Families Without A Dedicated Skill
 
 The workspace contains guidelines for these TELUS task types, but no separate installed skill has been built yet:

@@ -2,7 +2,10 @@
 """
 POI Evaluation recon — the mandatory gate before rating any dimension.
 
-    python3 telus-ai-skills/poi-evaluation-evaluator/scripts/poi_recon.py task.json
+    python3 telus-ai-skills/poi-evaluation-evaluator/scripts/poi_recon.py task.md
+
+The input may be either the Markdown questionnaire in TELUS-TASKS/task.md or the
+legacy JSON shape shown in task.example.json. The loader auto-detects the format.
 
 Dedicated to POI Evaluation. It shares only `tools/check_urls.py` with the other
 TELUS task types, and changes nothing there — Maps, SBS and Ads Relevance are
@@ -147,6 +150,56 @@ def refuse(message: str) -> None:
     print("Fill the missing field in the task file and re-run. Do not rate without a "
           "completed recon — see SKILL.md, Mandatory recon gate.", file=sys.stderr)
     sys.exit(2)
+
+
+EMPTY_VALUES = {"", "none", "none displayed", "data not available", "null"}
+
+
+def _markdown_value(text: str, label: str) -> str | None:
+    """Read a backtick-delimited value from a Markdown field heading."""
+    match = re.search(
+        rf"^##\s+{re.escape(label)}\s*:\s*`([^`]*)`",
+        text,
+        flags=re.I | re.M,
+    )
+    if not match:
+        return None
+    value = match.group(1).strip()
+    return None if value.lower() in EMPTY_VALUES else value
+
+
+def _load_markdown_task(text: str) -> dict:
+    """Convert the standard POI questionnaire into the recon task shape."""
+    if "POI EVALUATION" not in text.upper():
+        raise ValueError(
+            "Markdown input is not a POI Evaluation questionnaire: missing "
+            "the 'POI EVALUATION' heading."
+        )
+
+    return {
+        "name": _markdown_value(text, "Name"),
+        "address": _markdown_value(text, "Address"),
+        "address_absent": _markdown_value(text, "Address absent?"),
+        "coords": _markdown_value(text, "Coordinates"),
+        "url": _markdown_value(text, "URL"),
+        "phone": _markdown_value(text, "Phone"),
+        "category": _markdown_value(text, "Category"),
+        "hours": _markdown_value(text, "Hours"),
+    }
+
+
+def load_task(path: Path) -> dict:
+    """Load a POI task from JSON or the standard Markdown questionnaire."""
+    text = path.read_text(encoding="utf-8-sig")
+    if text.lstrip().startswith("{"):
+        try:
+            task = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Invalid JSON task file {path}: {exc}") from exc
+        if not isinstance(task, dict):
+            raise ValueError(f"JSON task file {path} must contain one object.")
+        return task
+    return _load_markdown_task(text)
 
 
 # --------------------------------------------------------------------------
@@ -547,14 +600,17 @@ def write_report(run_dir: Path, run_id: str, p0, p1, p2, p3, p4) -> Path:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="POI Evaluation recon (Phases 0-4).")
-    ap.add_argument("task", help="Path to the task JSON file.")
+    ap.add_argument("task", help="Path to the task Markdown or JSON file.")
     ap.add_argument("--run-id", default=None)
     ap.add_argument("--fast", action="store_true",
                     help="Skip the browser fallback. Faster, but loses Facebook and "
                          "any JS-rendered official site.")
     args = ap.parse_args(argv)
 
-    task = json.loads(Path(args.task).read_text(encoding="utf-8"))
+    try:
+        task = load_task(Path(args.task))
+    except (OSError, ValueError) as exc:
+        ap.error(str(exc))
 
     p0 = phase0(task)
     slug = "".join(c if c.isalnum() else "-" for c in p0["name"].lower())[:32]

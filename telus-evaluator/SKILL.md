@@ -80,6 +80,7 @@ If the user or a prior answer conflicts with the TELUS guideline, follow the gui
 - Maps Ads Offensiveness, Ads Quality, a Maps query paired with a promoted Brand or POI ad, rated Majority may find the pair Offensive / Some may find the pair Offensive / Not Offensive with a mandatory comment, and explicitly not a relevance test: use `maps-ads-offensiveness-evaluator` (read `../maps-ads-offensiveness-evaluator/SKILL.md`).
 - Related Results evaluation, one maps query paired with one POI result, Relevance rated Excellent/Good/Acceptable/Bad with a mandatory comment, a result card with a Maps Result pin link and a Website link, and no map pins or accuracy fields: use `related-results-evaluation-evaluator` (read `../related-results-evaluation-evaluator/SKILL.md`).
 - Maps Search Evaluation, Search 2.0, Search Relevance, map search results with pins, Navigational/Excellent/Good/Acceptable/Bad relevance, Name/Category Accuracy, Address Accuracy, Pin Accuracy, viewport age (fresh/stale), PERMANENT_CLOSURE, or result-level distance/prominence demotion: use `maps-search-evaluator` (read `../maps-search-evaluator/SKILL.md`).
+- POI Evaluation, one listing rated across Eligibility, State, URL, Name, Address, Pin, Phone, Category, and Hours, or labels such as Conventional POI, Service Area, Mobile, OK Without, and Approximate category: use `poi-evaluation-evaluator` (read `../poi-evaluation-evaluator/SKILL.md`).
 
 ## Known TELUS Task Types Without A Dedicated Skill Yet
 

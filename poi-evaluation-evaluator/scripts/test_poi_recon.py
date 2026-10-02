@@ -21,6 +21,7 @@ the logic from rotting between them.
 
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -116,6 +117,52 @@ def test_phase0() -> None:
             check(label, False, "did not refuse")
         except SystemExit as e:
             check(label, e.code == 2)
+
+
+# --------------------------------------------------------------------------
+# load_task — the public CLI contract supports task.md and legacy JSON
+# --------------------------------------------------------------------------
+
+def test_load_task(d: Path) -> None:
+    print("\nload_task — Markdown and JSON input")
+    markdown = d / "task.md"
+    markdown.write_text(
+        """----------------------------------------------
+POI EVALUATION
+----------------------------------------------
+
+## Name: `Jacks`
+## Address: `5711 Chalkville Rd, Birmingham, AL 35235, United States`
+## Address absent? ``
+## Coordinates: `33.64770996125171, -86.63320244570681`
+## URL: `https://www.eatatjacks.com`
+## Phone: `+12058536808`
+## Category: `dining ➡ restaurant` (listed: restaurant)
+## Hours: `Sunday: 05:00 - 22:00, Monday: 05:00 - 22:00`
+""",
+        encoding="utf-8",
+    )
+    task = p.load_task(markdown)
+    check("Markdown name is parsed", task["name"] == "Jacks")
+    check("Markdown coordinates are parsed verbatim",
+          task["coords"] == "33.64770996125171, -86.63320244570681")
+    check("blank Address absent remains unset", task["address_absent"] is None)
+    check("category ignores trailing questionnaire guidance",
+          task["category"] == "dining ➡ restaurant")
+    check("listed hours are preserved", bool(task["hours"]))
+
+    no_hours = d / "no-hours.md"
+    no_hours.write_text(markdown.read_text(encoding="utf-8").replace(
+        "Sunday: 05:00 - 22:00, Monday: 05:00 - 22:00",
+        "Data not available"), encoding="utf-8")
+    check("Data not available becomes no hours",
+          p.load_task(no_hours)["hours"] is None)
+
+    legacy = d / "task.json"
+    expected = {"name": "Cafe", "address": "1 Main St",
+                "coords": "40.0,-80.0", "candidate_urls": ["https://x.test/"]}
+    legacy.write_text(json.dumps(expected), encoding="utf-8")
+    check("legacy JSON remains supported", p.load_task(legacy) == expected)
 
 
 # --------------------------------------------------------------------------
@@ -278,6 +325,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
         test_read_page(d)
+        test_load_task(d)
         test_phase0()
         test_metres()
         test_unit_stripping()
