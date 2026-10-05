@@ -37,6 +37,13 @@ import poi_recon as base  # noqa: E402
 
 ABSENT = base.EMPTY_VALUES | {"missing", "not provided", "n/a", "na", "-"}
 
+# Registries and directories: good for VERIFYING a POI, never its URL (base §4.3).
+REGISTRY = ("safer.fmcsa.dot.gov", "fmcsa.dot.gov", "opencorporates.com",
+            "bizapedia.com", "manta.com", "yellowpages.", "yelp.com", "bbb.org",
+            "dnb.com", "buzzfile.com", "corporationwiki.com", "sos.", "sunbiz.org",
+            "companieshouse.gov.uk", "find-and-update.company-information.service.gov.uk",
+            "mapquest.com", "chamberofcommerce.com", "superpages.com")
+
 FIELDS = {
     "name": "Name",
     "address": "Address",
@@ -90,10 +97,9 @@ def pin_report(task: dict, p0: dict) -> tuple[dict, list[str]]:
         if not coords:
             lines.append(f"### {label} — not provided")
             lines.append("")
-            lines.append("Rate it **Missing**, then enter the correct coordinates as "
-                         "`lat,lng` in the correction field. Find the rooftop from "
-                         "imagery; a forward geocode of the address is only a "
-                         "starting point.")
+            lines.append("Rate it **Missing**, then enter coordinates from the rating "
+                         "tool's Pin Drop place card (six decimals, §7.10.1). Never "
+                         "from a geocoder or online map.")
             geometry[label] = None
             lines.append("")
             continue
@@ -119,6 +125,9 @@ def pin_report(task: dict, p0: dict) -> tuple[dict, list[str]]:
                      "own against the POI, not against the other pin. Two pins can "
                      "both be Perfect, both be Wrong, or split.")
         lines.append("")
+        lines.append("Pins rated Approximate, Next Door or Wrong also need a "
+                     "correction from the Pin Drop tool (§7.10).")
+        lines.append("")
     elif not present and p0.get("address"):
         fwd = _forward_only(p0["address"])
         geometry["address_only"] = fwd
@@ -126,9 +135,9 @@ def pin_report(task: dict, p0: dict) -> tuple[dict, list[str]]:
                      "coordinates for each.")
         if fwd["forward_coords"]:
             lines.append(f"- Claimed address forward-geocodes to {fwd['forward']} "
-                         f"(`{fwd['forward_coords']}`). Geocoders land on the street "
-                         "or the parcel centroid, so move it onto the rooftop before "
-                         "entering it.")
+                         f"(`{fwd['forward_coords']}`). This is a hint about where "
+                         "to look on the tool's map. It is NOT a correction value: "
+                         "§7.10.1 bars coordinates from outside the rating tool.")
         else:
             lines.append("- The claimed address did not forward-geocode. Locate the "
                          "POI from the official site and imagery.")
@@ -155,11 +164,19 @@ def variant_flags(flags: list[str], task: dict) -> list[str]:
             continue
         out.append(f)
 
+    url = (task.get("url") or "").lower()
+    if any(r in url for r in REGISTRY):
+        out = [f for f in out if not f.startswith("URL band turns on")]
+        out.insert(0, "Listed URL is a registry or directory page. It can VERIFY name, "
+                      "address, phone and status, but it is never the POI's URL (base "
+                      "§4.3) — rate Incorrect. Correction: the official site, else a "
+                      "claimed social page updated within a year, else NA.")
+
     for key, label in (("url", "URL"), ("phone", "Phone"), ("hours", "Hours")):
         if not task.get(key):
             fmt = {"url": "the full URL",
                    "phone": "E.164, e.g. +31206241769",
-                   "hours": "'Mo-Fr 09:00-21:00; Sa-Su 10:00-17:00'"}[key]
+                   "hours": "single line, e.g. 'Mo-Fr 09:00-21:00; Sa-Su 10:00-17:00'"}[key]
             out.insert(0, f"{label} is not in the source data: the only option is "
                           f"**Not Provided**. Search for it anyway and enter it in "
                           f"the correction field ({fmt}), or `NA` if none exists.")

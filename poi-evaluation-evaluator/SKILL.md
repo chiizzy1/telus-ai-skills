@@ -66,9 +66,11 @@ follow the guideline.
 | 8 | **Category** | Correct · **Approximate** · Missing · Incorrect | `category.md` |
 | 9 | **Hours** | Correct · OK Without · Missing · Incorrect · Can't Verify | `hours.md` |
 
-Two gates change what you are asked:
+Four gates change what you are asked (§2, rating interface):
 
-- **Eligibility `Not a POI`** ends the task. Nothing downstream is rated.
+- **Eligibility `Not a POI` or `Can't Verify`** ends the task.
+- **Eligibility `Home Based` or `Mobile`**: Address and Pin are **not rated**.
+- **State `Permanently Closed` or `Can't Verify`** ends the task.
 - **State `Temporarily Closed`** removes the Hours question entirely (§10).
 
 `Perfect` on Pin adds the follow-up *"Does the available evidence indicate the POI's
@@ -159,6 +161,13 @@ among them is disregarded entirely.
   a regular seasonal shutdown → `Temporarily Closed`.
 - **Academic breaks, public holidays and labour strikes are not temporary closures.**
 
+## Corrections
+
+Most ratings other than `Correct` open a correction field. Each field has a strict
+format: names in lower case, phone in E.164, pin from the tool's Pin Drop with six
+decimals, hours one box per day. The rules are in `references/corrections.md`. A
+correction holds only the value. Sources go in the comment.
+
 ## Comments
 
 Mandatory whenever research contradicts the listing, and whenever you rate
@@ -195,6 +204,8 @@ practice. Examples and the house style are in `references/comments.md`.
 16. Did any dimension get `Can't Verify` because a fetch failed rather than because
     the evidence does not exist?
 17. Are comments present for every contradiction and every `Can't Verify`?
+17a. Does every correction field match `references/corrections.md`, and did the pin
+    coordinates come from the tool's Pin Drop with six decimals?
 18. If the task UI offered an option not listed in this file — **stop.** You are not
     on a POI Evaluation task. Noticing the anomaly is not enough; explaining it away
     is the failure, and hedging is not enough either.

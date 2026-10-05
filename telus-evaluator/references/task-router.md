@@ -265,7 +265,8 @@ Task template: `TELUS-TASKS/task-templates/poi-corrections-2-pins.md`.
 Signals:
 
 - Two pins on one listing: Pin 1 (red) and Pin 2 (blue), each with a `Missing` option.
-- `POI Eligibility` answered `Eligible`, then a `POI Type` question after State.
+- `POI Eligibility` offering `Eligible POI` / `Not a POI` / `Can't Verify`, then a `POI Type` question after State.
+- A dotted category ID (`industry.cargo`) with an "all categories" link, and a header reading "Project is updated in accordance to new guidelines - March 2026".
 - Hours, Phone and URL offering `Not Provided` instead of `OK Without` / `Missing`; no `Can't Verify` on URL.
 - Correction fields: phone in E.164, pins as `latitude,longitude`, hours as `Mo-Fr 09:00-21:00; Sa-Su 10:00-17:00`, or `NA`.
 

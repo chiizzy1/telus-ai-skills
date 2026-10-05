@@ -1,5 +1,10 @@
 # Address (§6)
 
+> **US listings:** the US country guidelines (§1.5.1 says they can override this PDF)
+> govern how to check city, postal code, street direction and street type against
+> USPS. They're distilled in `../../maps-search-evaluator/references/us-address-verification.md`.
+> Source: `TELUS-TASKS/Country Specific Guidelines- en_US.pdf`.
+
 Six bands, and the two extra ones — `Correct - Formatting Issue` and the
 `OK Without` / `Missing` split — are where Maps habits go wrong.
 

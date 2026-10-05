@@ -48,7 +48,12 @@ lifts, private restrooms) · non-public offices with no public hours · land are
 territories, including countries, cities, neighbourhoods and indigenous lands · spam
 listings · fictitious listings · virtual-only businesses with no in-person location.
 
-**`Not a POI` ends the task.** Nothing downstream is rated.
+**`Not a POI` and `Can't Verify` end the task.** Nothing downstream is rated.
+
+**`Home Based` and `Mobile` skip Address and Pin.** A home address isn't meant to
+be navigated to, and a Mobile POI has no fixed address. Mobile is a genuine POI: a
+roaming food truck is rated `Mobile` and usually `Active` (§3.1 examples: Mariscos El
+Pariente, Grégoire Culinary Truck, Sam's Chowder Mobile). It is never `Not a POI`.
 
 ## State (§3.2)
 
@@ -63,7 +68,7 @@ worked example rates the vacated address `Permanently Closed`.
 | **Permanently Closed** | Closed, relocated, renamed, or replaced. Evidence may be explicit (official notice, primary publication) or implied (dormant social page with no reviews in the past year) |
 | **Can't Verify** | Insufficient, outdated, **conflicting**, or unreliable information |
 
-`Temporarily Closed` removes the Hours question.
+`Permanently Closed` and `Can't Verify` end the task. `Temporarily Closed` removes the Hours question.
 
 ### What is *not* a temporary closure
 

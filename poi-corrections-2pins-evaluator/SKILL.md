@@ -1,153 +1,259 @@
 ---
 name: poi-corrections-2pins-evaluator
-description: Evaluate TELUS "POI with Corrections (2 pins)" tasks. Use when a POI listing shows two pins (Pin 1 red, Pin 2 blue); when Eligibility is a single "Eligible" answer followed by a POI Type question (Conventional POI, Seasonal, Home Based, Service Area); when Hours, Phone or URL offer "Not Provided" instead of OK Without and Missing; or when the task asks for corrections in E.164, "latitude,longitude", or "Mo-Fr 09:00-17:00" hours format.
+description: Evaluate TELUS "POI with Corrections (2 pins)" tasks. Use when a POI listing shows two pins (Pin 1 red, Pin 2 blue) on a Hybrid map; when POI Eligibility offers Eligible POI / Not a POI / Can't Verify, POI State offers "Active or Temporarily Closed", or POI Type offers "Conventional, Seasonal or Service Area / Home Based / Mobile"; when the category is a dotted ID such as industry.cargo with an "all categories" link; when Hours, Phone or URL offer "Not Provided"; or when the page header says "Project is updated in accordance to new guidelines - March 2026".
 ---
 
 # TELUS POI with Corrections (2 pins)
 
 ## What this task is
 
-A variant of POI Evaluation. The rules for judging each field are the base rules, and
-the base skill holds them: **read `../poi-evaluation-evaluator/SKILL.md` and its
-references first.** This skill covers only what the variant changes:
+A variant of POI Evaluation, built on `TELUS-TASKS/POI Evaluation/POI Evaluation.pdf`.
+Every rule for judging a field comes from that PDF, and the base skill holds those
+rules: **read `../poi-evaluation-evaluator/SKILL.md` first**, including
+`references/corrections.md`. This skill covers only what the variant changes:
 
-1. Eligibility is answered `Eligible`, and the POI type moves to a later question.
+1. Eligibility is `Eligible POI`. State and type are each asked in two steps, and
+   there is no Address question.
 2. There are **two pins**, and each one is rated on its own.
-3. Hours, Phone and URL have a **different option set**. `OK Without` and `Missing`
-   are gone, and `Not Provided` takes their place.
-4. Absent values are **corrected**, in formats that are strictly specified.
+3. Hours, Phone and URL use `Not Provided` instead of `OK Without` and `Missing`.
+4. Absent values must be corrected too, not only wrong ones.
 
-When this skill and the base skill disagree, this skill wins, because it is the
-task-specific instruction. When this skill is silent, the base skill applies.
+When this skill and the base skill disagree, this skill wins. When this skill says
+nothing, the base skill applies.
 
 ## File locations
 
-- Task guideline: `TELUS-TASKS/POI with Corrections (2 pins)/POI with Corrections (2 pins).md`.
-- Base guideline: `TELUS-TASKS/POI Evaluation/POI Evaluation.pdf`. The task guideline
-  cites the **March 2026** edition, and the workspace copy is **July 2026**. Use the
-  workspace copy, and if a rule seems to have changed between the two, say so.
-- Blank template: `TELUS-TASKS/task-templates/poi-corrections-2-pins.md`. The live
+- Task sheet: `TELUS-TASKS/POI with Corrections (2 pins)/POI with Corrections (2 pins).md`.
+- Base guideline: `TELUS-TASKS/POI Evaluation/POI Evaluation.pdf`. The task header
+  says *March 2026* and the workspace copy is *July 2026*. Use the workspace copy, and
+  say so if a rule looks different between the two.
+- US country guidelines: `TELUS-TASKS/Country Specific Guidelines- en_US.pdf`
+  (text in `TELUS-TASKS/country-specific-extracted/en_US.txt`). They cover addresses
+  only, and are already distilled in
+  `../maps-search-evaluator/references/us-address-verification.md`. This project has
+  no Address question, so use them only to confirm the address exists (USPS) before
+  placing a pin.
+- Transcription format: `TELUS-TASKS/task-templates/poi-corrections-2-pins.md`. You
+  fill it from the screenshots; the user never does. The live
   task is `TELUS-TASKS/task.md`.
+
+## What the interface looks like
+
+The **left side** is a Hybrid map with a red Pin 1 and a blue Pin 2, a toolbar at the
+top right (pin drop, ruler, flag, binoculars), and a readout at the bottom left such
+as `37.895642,-121.667754 : 17.29`. That readout is latitude, longitude, then **zoom**.
+
+Below the map, the listing appears in this order:
+
+```text
+Name · Address · Phone · URL · Hours · Category · Category List: all categories
+Pin 1 red (Lat/Long) · Pin 2 blue (Lat/Long)
+```
+
+The **right side** shows the questions one at a time, starting with POI Eligibility.
+
+How to read the listing:
+
+- **Hours shown as an empty bullet** means no hours in the source data, so it's
+  `Not Provided`.
+- **The category is a dotted ID** such as `industry.cargo`, not an arrow path. The
+  "all categories" link opens the reference list in the same form. Take any category
+  correction from that list.
+- **Listed pins vary in precision and spacing.** For example, `37.896626, -121.666294`
+  and `37.8968069, -121.6662681`. That's the source data, not a rating issue. Only
+  *your* corrections must have exactly six decimals.
+- **The address isn't rated here**, but it anchors the research and the pin
+  placement. It may give a county where the city should be, as in
+  `24661 Marsh Creek Rd Contra Costa County California 94513 US`. Search on the street
+  number and ZIP code, not the county.
+- **The map readout follows the selected pin.** With Pin 1 active it reads
+  `37.896626,-121.666294 : 19`, which is Pin 1 plus the zoom level.
+
+## Input: screenshots only
+
+The user sends **screenshots of the task** and nothing else. Don't ask them to fill
+in a template or type the listing out. Read everything off the images yourself: the
+listing under the map, both pins, the map imagery, and the dropdowns on the right.
+
+1. **Transcribe** the listing into the template's format and save it as
+   `TELUS-TASKS/url_content/poi2-<name>.md`. Never overwrite `TELUS-TASKS/task.md`.
+   Copy values exactly as shown. Write `missing` for a pin that isn't listed and
+   `not provided` for a blank Phone, URL or Hours (an empty bullet).
+2. **The URL is cut off** with "…" in the screenshot. The domain and path are usually
+   enough to rate it, for example a registry such as `safer.fmcsa.dot.gov` is
+   `Incorrect` whatever the query string says. Ask for the full link only if the
+   rating depends on the part that's hidden.
+3. **Run the recon** on that file (below), then research and rate.
+4. **Answer with the paste-ready result** described under Output, including the
+   Comments text.
 
 ## Mandatory recon gate
 
 ```bash
-python3 telus-ai-skills/poi-corrections-2pins-evaluator/scripts/two_pin_recon.py TELUS-TASKS/task.md
+python3 telus-ai-skills/poi-corrections-2pins-evaluator/scripts/two_pin_recon.py TELUS-TASKS/url_content/poi2-<name>.md
 ```
 
-It runs the base recon's own phases with the variant's changes. It accepts one or
-both pins missing, checks each present pin against the claimed address, measures the
-pins against each other, and forward-geocodes the address as a starting point for a
-missing pin. It rewrites base flags that mention options this variant does not offer.
-It refuses to run on the single-pin questionnaire. Read `recon.md`, not just the
-summary line. The four "rules the script cannot enforce" in the base skill still apply.
+The script runs the base recon's own phases. It accepts one or both pins missing,
+checks each pin against the claimed address, and measures the two pins against each
+other. It rewrites base flags that mention options this variant doesn't offer. Its
+forward geocode is **only a hint about where to look**: §7.10.1 bars using
+coordinates from outside the rating tool. Read `recon.md`. The base skill's "four
+rules the script cannot enforce" still apply.
 
 ## Questions and options
 
-Answer only the questions the interface shows. Some projects drop Hours, Phone, URL
-or one of the pins entirely. That is expected, so don't flag it.
+The flow below was confirmed from the live interface on 2026-10-05. A question marked
+`*` is required. Answer only what appears on screen.
 
-| Question | Options | What changed from base |
-|---|---|---|
-| **POI Eligibility** | `Eligible` for Conventional, Seasonal, Home Based or Service Area | Single answer; the type comes later |
-| **POI State** | Active · Temporarily Closed · Permanently Closed · Can't Verify | Unchanged |
-| **POI Type** | Conventional POI · Seasonal · Home Based · Service Area | Appears only after State = Active or Temporarily Closed |
-| **Name, Address** | Base options | Unchanged |
-| **Pin 1 (red), Pin 2 (blue)** | Present: Perfect · Approximate · Next Door · Wrong · Can't Verify. Absent: **Missing** | Two pins; `Missing` added |
-| **Phone** | Present: Correct · Incorrect · Can't Verify. Absent: **Not Provided** | `OK Without` and `Missing` removed |
-| **URL** | Present: Correct · **Partially Correct** · Incorrect. Absent: **Not Provided** | **No `Can't Verify`**; `OK Without` and `Missing` removed |
-| **Category** | Present: base options. Absent: **Missing** | Correction required when Missing |
-| **Hours** | Present: Correct · Incorrect · Can't Verify. Absent: **Not Provided** | `OK Without` and `Missing` removed |
+| # | Question | Options | Appears when |
+|---|---|---|---|
+| 1 | **POI Eligibility** | Eligible POI · Not a POI · Can't Verify | Always |
+| 2 | **POI State** | Active or Temporarily Closed · Permanently Closed · Can't Verify | Eligible POI |
+| 3 | **POI Business Status** | Active · Temporarily Closed | State = Active or Temporarily Closed |
+| 4 | **POI Type** | Conventional, Seasonal or Service Area · Home Based · Mobile | After Business Status |
+| 4a | **POI Type Conventional Seasonal or Service Area** | Conventional · Seasonal · Service Area | Type = the first option |
+| 5 | **Name \*** | Correct · Partially Correct · Incorrect | Always |
+| 6 | **URL \*** | Present: Correct · Incorrect · Partially Correct. **No Can't Verify**. Incorrect opens **URL Correction** + **Web page type** (Official Website / Official Social) | Always |
+| 7 | **Phone \*** | Present: Correct · Incorrect · Can't Verify. Incorrect opens **Phone Correction**; Can't Verify opens nothing, so the comment carries it | Always |
+| 8 | **Hours \*** | Present: Correct · Incorrect · Can't Verify. Absent: **Not Provided** only, plus an **Hours Correction** text box | Not when Temporarily Closed (base rule) |
+| 9 | **Category \*** | Present: Correct · Approximate · Incorrect | Always |
+| 10 | **Pin 1 \***, **Pin 2 \*** | Perfect · Approximate · Next Door · Wrong · Can't Verify; `Missing` when no pin is listed | Conventional / Seasonal / Service Area. **Not shown for Mobile** |
+| 11 | **Comments** | Free text, optional | Always, at the end |
 
-The rule behind every "absent" row: **if a question exists but the listing has no
-value for it, the only option is `Missing` or `Not Provided`.** It doesn't matter
-whether the business really has a phone. The rating records that the source data has
-none, and **the correction field records what the business really has.**
+**No Address question appears.** The listing shows the address, but this project
+doesn't rate it. Use it for research and pin placement only.
 
-### Eligibility
+**Absent values.** When the listing has no value for a question, the only option is
+`Missing` (pins, category) or `Not Provided` (hours, phone, URL). The rating records
+what the source data lacks. The correction box records what the business really has.
 
-Rate `Eligible` when the POI is one of the four eligible types, using the base
-skill's `validity.md` tests: Home Based needs street-facing signage, Service Area
-travels to the customer. A base `Not a POI` case is not eligible here either.
+**These dropdowns are the complete option sets.** Don't look for others.
 
-**Mobile is not among the four eligible types.** The variant lists only Conventional,
-Seasonal, Home Based and Service Area. So a food truck with no fixed site cannot be
-rated `Eligible`. Pick whichever non-eligible option the interface offers, and write
-a comment saying the POI is Mobile. This is an inference from the list, not a rule
-the guideline states. If a reviewer contradicts it, update this paragraph.
+**Every box that appears must be filled. Nothing is left empty.**
 
-Note the guideline's own typo: "Convectional POI" means **Conventional POI**.
+- **URL Correction:** the official URL. If the POI has no official website and no
+  claimed social page updated within a year, enter `NA`. Then answer **Web page
+  type** (Official Website / Official Social) for the URL you entered.
+- **Phone:** if the number can't be confirmed from an official source, rate
+  `Can't Verify`. That opens no box. If it's wrong, rate `Incorrect` and fill
+  **Phone Correction** in E.164.
+- **Hours Correction**, which appears with `Not Provided`: the official hours on a
+  single line, or `NA` if none exist.
+- Any other correction box: the right value in the format from
+  `references/corrections-format.md`, or `NA` when research finds nothing.
+
+### Eligibility, State and Type
+
+- **Eligible POI** means the POI is any valid type: Conventional, Seasonal, Service
+  Area, Home Based or **Mobile**. Apply the base `validity.md` tests. Anything that
+  is `Not a POI` under the base rules is `Not a POI` here. Eligibility `Not a POI` or
+  `Can't Verify` ends the task.
+- **State** has two steps. "Active or Temporarily Closed" keeps the task going, then
+  **Business Status** picks between them, using the base §3.2 closure procedure.
+  `Permanently Closed` or `Can't Verify` ends the task.
+- **Mobile** (§3.1) is a POI with no consistent location that moves to find
+  customers, such as a roaming food truck, ice cream truck or grooming van. It is
+  never `Not a POI`. One parked permanently is Conventional. Choosing Mobile removes
+  both pin questions.
+- **Seasonal** is rated on the rating date. Open today → Business Status `Active`;
+  inside its regular shutdown → `Temporarily Closed`.
+
+**Businesses run from a residence**, such as trucking, contracting or landscaping
+companies registered at a home address, are the common hard case. Check the property
+in the tool's imagery and street view (the binoculars):
+
+| What research shows | Answer |
+|---|---|
+| Street-facing signage at the residence | Eligible POI → Home Based |
+| No signage; the business goes to its customers (homes, farms, venues, job sites) | Eligible POI → Service Area. The PDF's eligibility summary table defines Service Area as "variable location types — commercial, warehouse, or home" where the "business goes to the customer". Its appendix rates a caterer that "delivers to event venues, no walk-ins" as Service Area |
+| A trucking or haulage firm registered at a home, no signage, picking up loads at shippers' sites | Service Area, by the same row. Confirm it's active with FMCSA SAFER |
+| No signage; customers don't visit and the business doesn't go to them either (virtual-only, a mailing address, a residence with no business) | `Not a POI` (§3.1: private residences with no signage, virtual-only listings) |
 
 ### Two pins
 
-**Rate Pin 2 by exactly the rules for Pin 1**, which are the base skill's
-`references/pin.md`. That means the same five bands, the same boundary tests, the
-same more-generous-layer rule and the same `Perfect` follow-up if it appears.
+Shown for Conventional, Seasonal and Service Area. **Gone for Mobile.**
 
-- **Each pin is rated against the POI, never against the other pin.** Two pins 60 m
-  apart can both be `Approximate` on a large parcel, or one can be `Perfect` and the
-  other `Wrong`. If they agree with each other, that doesn't mean either one is right.
-- **A missing pin is `Missing`, and you enter the correct coordinates.** Locate the
-  rooftop from imagery and the official address. The recon's forward geocode lands on
-  the street or the parcel centroid, so move it onto the building first.
-- **Both missing:** rate both `Missing` and enter coordinates for both. For a
-  single-rooftop POI, the same coordinates in both fields are fine.
-- **A present pin rated anything but `Perfect`:** give corrected coordinates in the
-  comment, as the base skill requires, and in the correction box if one is shown.
+**Rate Pin 2 by exactly the rules for Pin 1**, using the base `references/pin.md`.
+
+- Rate each pin against the POI, **never against the other pin**. If the two agree,
+  that doesn't make either one right.
+- **`Missing`** → enter coordinates. **`Approximate`, `Next Door` and `Wrong`** → enter
+  a correction as well (§7.10). Put it at the rooftop centre for one building, the
+  parcel centre for several buildings, or the feature centre for an AOI.
+- Get the coordinates **only from the tool's Pin Drop** place card: six decimals,
+  pasted as shown. Never use the bottom-left readout with its `: zoom` suffix, and
+  never a geocoder or online map. An agent can't click the map. Describe where to drop
+  the pin using landmarks in the screenshot, and have the user paste back the place
+  card value.
+- Both pins correct: rate both `Perfect`. Both missing: rate both `Missing` and enter
+  coordinates for both. Using the same coordinates in both fields is fine.
 
 ### Hours, Phone, URL
 
 | Listing has a value | Listing has no value |
 |---|---|
 | Rate it with the base rules (§8, §4, §10) | Rate **`Not Provided`** |
-| Correction box, if shown: the right value when `Incorrect` | Search for the real value and enter it. **If none exists, enter `NA`** |
+| Correction: the right value, in the base §4.4 / §8.3 / §10.7 format | Search for the real value and enter it. **If none exists, enter `NA`** |
 
-- `Not Provided` is not a research finding. `NA` in the correction field **is** one.
-  Don't write `NA` until the search for an official site, phone or hours has come
-  back empty.
-- **Hours corrections follow the base sourcing rule:** use only the official website
-  or official social page (§10.1.1). If hours exist only on Google or Yelp, enter
-  `NA`, because barred sources cannot supply the correction either.
-- **URL without `Can't Verify`.** On a 503 or maintenance page, the base skill's
-  answer isn't available. Decide whether the URL is the right official page from
-  other evidence, such as the official social page linking to it, an archived copy,
-  or the domain in official listings. Then rate `Correct`, `Partially Correct` or
-  `Incorrect`, and note the downtime in the comment.
-- `Partially Correct` on URL keeps its base meaning. It's the parent homepage when a
-  location-specific page exists.
+- `Not Provided` isn't a research finding. `NA` in the correction field **is** one.
+  Write it only after the search comes back empty.
+- **Hours come only from the official website or official social page** (§10.1.1). If
+  hours exist only on Google or Yelp, enter `NA`.
+- **URL without `Can't Verify`:** for a 503 or a maintenance page, judge whether the
+  URL is the right official page from other evidence. Then rate Correct, Partially
+  Correct or Incorrect, and note the downtime in the comment.
+- **Registry and directory URLs are never the POI's URL** (§4.3). FMCSA SAFER, state
+  business registries, Yellow Pages and similar can *verify* name, address, phone and
+  status, but a listing whose URL points at one is `Incorrect`. The correction is the
+  official site or a claimed social page updated within a year. If neither exists,
+  enter `NA`.
 
 ## Corrections
 
-Formats are strict and a reviewer checks them. The full rules, the guideline's own
-mistakes and worked examples are in `references/corrections-format.md`. Check every
-phone, pin and hours string before you hand it over:
+The base `references/corrections.md` has the formats from the PDF (names in lower
+case, E.164, six-decimal pins, URL rules). `references/corrections-format.md` has the
+variant's changes. **Hours Correction is one text box**, so use the task sheet's
+single-line format, `Mo-Fr 09:00-21:00; Sa-Su 10:00-17:00` (checker kind `hours`).
+The base §10.7 per-day format doesn't apply here.
+
+Check every string before handing it over:
 
 ```bash
-python3 telus-ai-skills/poi-corrections-2pins-evaluator/scripts/check_correction.py hours "Mo-Fr 09:00-21:00; Sa-Su 10:00-17:00"
+python3 telus-ai-skills/poi-corrections-2pins-evaluator/scripts/check_correction.py <phone|pin|url|name|hours|hours-day> "<value>"
 ```
-
-| Field | Format | Example |
-|---|---|---|
-| Phone | E.164 | `+31206241769` |
-| Pin 1, Pin 2 | `latitude,longitude`, decimal, no space | `52.358834,4.893867` |
-| Hours | `day_range time_range; ...`, two-letter days, 24-hour clock | `Mo-Fr 09:00-21:00; Sa-Su 10:00-17:00` |
-| Category | A category from the Category Reference List | `dining ➡ restaurant ➡ asian cuisine ➡ ramen restaurant` |
-| Anything not found | `NA` | `NA` |
-
-Other correction fields have no format rule.
 
 ## Comments
 
-The base skill's `references/comments.md` applies unchanged. Write a comment for every
-contradiction and every `Can't Verify`, give the research URLs, and cite the rule
-when the rating turns on a guideline intricacy. A correction box doesn't replace the
+The base `references/comments.md` applies. A correction box doesn't replace the
 comment: the box holds the value, and the comment says where it came from.
 
 ## Output
 
-Give the answers in interface order, as a list the user can tick through. For each
-question, give the rating; the correction string in a code span, if there is one;
-and one line of evidence. Then add the comment, ready to paste.
+One block the user can follow top to bottom while clicking through the form:
+
+```text
+POI Eligibility: Eligible POI
+POI State: Active or Temporarily Closed
+POI Business Status: Active
+POI Type: Conventional, Seasonal or Service Area → Conventional
+Name: Correct
+URL: Incorrect
+  URL Correction: NA
+  Web page type: Official Website
+Phone: Correct
+Hours: Not Provided
+  Hours Correction: NA
+Category: Correct
+Pin 1: Approximate
+  (drop the corrected pin on <landmark in the screenshot>)
+Pin 2: Perfect
+Comments: <two or three plain sentences, ready to paste>
+```
+
+Show only the questions the chosen answers will make appear. Put a one-line reason
+under any rating that isn't Correct or Perfect. The comment follows the base
+`references/comments.md`: what the listing claims, what the official source shows,
+the corrected values, and the source URLs.
 
 ## Before you submit — audit
 
@@ -155,17 +261,16 @@ Run the base skill's audit first. Then:
 
 1. Did the recon run on the **2-pin** questionnaire, and did you read `recon.md`?
 2. Did you answer only the questions the interface showed?
-3. Eligibility: is the POI one of the four eligible types? Did you treat Mobile as
-   not eligible and comment on it?
-4. Was each pin rated against the POI on its own, not against the other pin?
-5. Does every `Missing` pin have coordinates entered, moved onto the rooftop?
-6. Did every absent Hours, Phone or URL get `Not Provided`, never `OK Without` or
-   `Missing`?
+3. Eligibility: for a home address, did you check signage in imagery or street view?
+   For a Mobile POI, did you choose Type `Mobile`, not `Not a POI`?
+3a. State: did you answer Business Status (Active or Temporarily Closed) as well?
+4. Was each pin rated on its own, not against the other pin?
+5. Does every pin rated Missing, Approximate, Next Door or Wrong have a Pin Drop
+   correction with six decimals and no zoom suffix?
+6. Did every absent Hours, Phone or URL get `Not Provided`?
 7. Did every `Not Provided` get a researched value, or `NA` only after a real search?
-8. Did hours corrections come only from the official site or official social page?
-9. Did a down URL get rated on identity rather than `Can't Verify`, which isn't
-   offered?
-10. Did every phone, pin and hours string pass `check_correction.py`?
-11. Was Category `Missing` given a correction from the reference list?
-12. If the interface offered an option this file doesn't list, stop and tell the user.
-    The project may be a different variant.
+8. Is a registry or directory URL rated `Incorrect`?
+9. Did hours corrections come only from the official site or official social page,
+   and in the format the boxes on screen call for?
+10. Did every correction pass `check_correction.py`?
+11. If the interface offered an option this file doesn't list, stop and tell the user.

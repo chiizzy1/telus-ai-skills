@@ -1,103 +1,74 @@
-# Correction formats
+# Corrections in the 2-pin variant
 
-Copied from the task guideline, with the guideline's own slips corrected. Run
-`scripts/check_correction.py <phone|pin|hours> "<value>"` on every string.
+The base formats come from the PDF and live in
+`../../poi-evaluation-evaluator/references/corrections.md`. Read that first. This file
+covers only what the variant changes. Check every string with
+`scripts/check_correction.py`.
 
 ## When a correction is required
 
+The variant adds the absent-value cases to the base triggers.
+
 | Rating | Correction |
 |---|---|
-| Pin 1 or Pin 2 `Missing` | Required: coordinates |
-| Category `Missing` | Required: a category from the reference list |
-| Hours, Phone or URL `Not Provided` | Required: the researched value, or `NA` if none exists |
-| Any rating where the interface shows a correction box | Fill it with the right value in the format below |
+| Pin 1 or Pin 2: `Missing`, `Approximate`, `Next Door`, `Wrong` | Coordinates from the Pin Drop place card |
+| Category: `Missing`, `Approximate`, `Incorrect` | An ID from the "all categories" list |
+| Hours, Phone or URL: `Not Provided` | The researched value, or `NA` |
+| Name `Partially Correct`/`Incorrect` · Phone `Incorrect` · URL `Partially Correct`/`Incorrect` · Hours `Incorrect` | The right value, in the base format |
 
-## Phone — E.164
+## Pins
 
-`+` then the country code, then the national number with **no trunk prefix, spaces,
-dashes or brackets**.
+The task sheet's format, `latitude,longitude` (`52.358834,4.893867`), matches what
+the tool's map shows. Two rules from §7.10.1 apply on top of it:
 
-| Source shows | Enter |
-|---|---|
-| 020 624 1769 (Netherlands) | `+31206241769` |
-| (415) 555-0123 (US) | `+14155550123` |
-| 020 7946 0958 (UK) | `+442079460958` |
-| +49 (0)30 1234567 (Germany) | `+49301234567` |
+- **Exactly six decimals.** `check_correction.py pin` rejects any other number.
+- **Pin Drop only.** The bottom-left readout (`37.895642,-121.667754 : 17.29`) ends
+  with the **zoom level**. Never paste `: 17.29`. The checker rejects any value
+  containing `:`.
 
-The national trunk `0` is dropped once the country code is added. That includes the
-`(0)` some European numbers print.
+## Phone
 
-## Pins — `latitude,longitude`
-
-Decimal degrees, latitude first, comma, **no space**: `52.358834,4.893867`.
-
-- Use 6 decimal places. Five is about 1 m, four is about 11 m, which is a whole
-  building.
-- Latitude is -90..90. A value like `121.99,37.35` has the two numbers swapped.
-- The comment style in the base skill (`Correct pin: 37.353150, -121.997281`, with a
-  space) is for comments. **The correction field takes the strict form with no space.**
-
-## Hours
-
-```
-day_range time_range[, time_range]; day_range time_range; ...
-```
-
-- **Days:** `Mo Tu We Th Fr Sa Su`. Two letters, capital then lowercase.
-- **day_range:** one day (`Fr`), or two days joined by a hyphen covering every day
-  between them (`Mo-Fr`).
-- **time_range:** `HH:MM-HH:MM`, 24-hour, two-digit hour `00`–`24`, no spaces
-  inside it.
-- **Several time ranges on the same days:** separate them with a comma and one space
-  (`08:00-12:00, 14:00-17:00`).
-- **Blocks:** separated by `; `.
-- **Closed days:** leave them out. An omitted day reads as closed.
-- **Open around the clock every day:** `24/7`, on its own.
-- **Open around the clock on some days:** `00:00-24:00` (`Sa-Su 00:00-24:00`).
-
-### Days that aren't consecutive
-
-The guideline says individual days are "separated by semicolons". In practice, that
-means each one is its own block. Don't comma-list days.
-
-| Wanted | Write | Not |
-|---|---|---|
-| Mon, Wed, Fri 9–5 | `Mo 09:00-17:00; We 09:00-17:00; Fr 09:00-17:00` | `Mo,We,Fr 09:00-17:00` |
-| Mon–Wed and Fri, split shift | `Mo-We 08:00-12:00, 14:00-17:00; Fr 08:00-12:00, 14:00-17:00` | |
-
-**Each day goes in one block only.** If Friday has an extra evening slot, give Friday
-its own block with both ranges: `Mo-Th 09:00-17:00; Fr 09:00-17:00, 18:00-20:00`.
-
-### Slips in the guideline's own examples, which you shouldn't copy
-
-- `Fri 08:00-12:00`: three letters. Write `Fr`.
-- `08:00- 12:00` and `14:00- 17:00`: stray spaces. Write `08:00-12:00`.
-
-### Not covered by the guideline
-
-**Hours past midnight.** For example, a bar open Friday 18:00 to 02:00. The checker
-accepts `Fr 18:00-02:00` with a warning. That is the standard opening-hours
-convention, and it matches the guideline's format, but the guideline doesn't confirm
-it. Use it, and say in the comment that the range runs past midnight.
-
-### Worked examples
-
-| Official site says | Correction |
-|---|---|
-| Mon–Fri 9am–9pm, Sat–Sun 10am–5pm | `Mo-Fr 09:00-21:00; Sa-Su 10:00-17:00` |
-| Tue–Sat 11:30–14:30 and 17:30–22:00, closed Sun & Mon | `Tu-Sa 11:30-14:30, 17:30-22:00` |
-| Open 24 hours | `24/7` |
-| Weekdays 7–7, Saturday 8–noon | `Mo-Fr 07:00-19:00; Sa 08:00-12:00` |
-| Only on Google, nothing official | `NA` (§10.1.1 bars the source) |
-
-## Category
-
-Pick from the Category Reference List in the base PDF, and pick the best fit, not
-just an accurate one. The base `Approximate` band exists because a broad category
-that is merely accurate isn't the best answer.
+E.164, as in base §8.3. The task sheet's example `+31206241769` and the PDF's table
+agree. Use one number only, with no extension.
 
 ## URL
 
-No format rule. Enter the official website, or the location-specific page if one
-exists (base §4.1). Use a social page only when there is no website, and only one
-that is claimed and was updated within the last 12 months.
+Base §4.4: begin with `http(s)://`, no tracking parameters, no shorteners. Use `NA`
+when the POI has no official site and no claimed social page updated within a year.
+If a **Website Type** dropdown follows, answer `Official Website` or
+`Official Social`.
+
+## Category
+
+The variant shows category IDs in dotted form (`industry.cargo`). Pick the best fit
+from the "all categories" list, read its description, and enter it **in the form the
+list or dropdown uses**. Don't convert it to the PDF's arrow paths.
+
+## Hours: single line
+
+The interface shows **one "Hours Correction" text box** (confirmed 2026-10-05), so the
+task sheet's single-line format applies. Check it with `check_correction.py hours`.
+The base §10.7 per-day format (`hours-day`) is for ordinary POI Evaluation tasks.
+
+### Single-line format (task sheet)
+
+- Days are `Mo Tu We Th Fr Sa Su`. A range uses a hyphen (`Mo-Fr`). If days aren't
+  consecutive, give each its own block. Each day appears in **one block only**.
+- Times are `HH:MM-HH:MM` on a 24-hour clock. Several ranges on the same days go in
+  one block, separated by a comma and a space: `Mo-We 08:00-12:00, 14:00-17:00`.
+- Blocks are separated by `; `. Leave closed days out. `24/7` stands alone. Open 24
+  hours on certain days is `Sa-Su 00:00-24:00`.
+- **Past midnight:** `Fr 18:00-02:00`. §10.7 confirms this form (`11:00-03:00`).
+- **Two typos in the task sheet's own example; don't copy them:** `Fri` (write `Fr`)
+  and `08:00- 12:00` (no space inside a range).
+- §10.7's words `sunset`, `late` and `other` aren't defined for this format. Use them
+  only when nothing else fits, and explain in the comment.
+
+| Official site says | Single line |
+|---|---|
+| Mon–Fri 9am–9pm, Sat–Sun 10am–5pm | `Mo-Fr 09:00-21:00; Sa-Su 10:00-17:00` |
+| Tue–Sat 11:30–14:30 and 17:30–22:00 | `Tu-Sa 11:30-14:30, 17:30-22:00` |
+| Mon, Wed, Fri 9–5 | `Mo 09:00-17:00; We 09:00-17:00; Fr 09:00-17:00` |
+| Mon–Thu 9–5, Fri 9–5 and 6–8pm | `Mo-Th 09:00-17:00; Fr 09:00-17:00, 18:00-20:00` |
+| Open 24 hours | `24/7` |
+| Only on Google, nothing official | `NA` |

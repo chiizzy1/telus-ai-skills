@@ -104,7 +104,11 @@ carry over: **an image has no scale**, so distances come from coordinates via
 `../../tools/maps_distance.py`; and `Can't Verify` is for evidence that does not
 exist, not for a frame you were not sent — ask for a better frame first.
 
-## Pin corrections
+## Pin corrections (§7.10)
 
-Any rating other than `Perfect` needs corrected coordinates in the comment, in decimal
-degrees: `Correct pin: 37.353150, -121.997281`.
+`Approximate`, `Next Door` and `Wrong` each open a correction field. Fill it from the
+rating tool's **Pin Drop** place card, with **exactly six decimals**: rooftop centre
+for a single building, parcel centre for multi-building POIs, feature centre for an
+AOI. Never take the coordinates from outside the tool. The full rules are in
+`corrections.md`. Repeat the value in the comment:
+`Correct pin: 37.353150, -121.997281`.
