@@ -17,6 +17,13 @@ them is the single most expensive error available on this task, and it is the re
 this skill exists. Read `references/maps-vs-poi.md` before your first task, and again
 any time a Maps habit feels like it applies.
 
+## The 2-pin variant
+
+If the listing shows **two pins** (red Pin 1, blue Pin 2), or Hours/Phone/URL offer
+`Not Provided`, this is *POI with Corrections (2 pins)*. Read
+`../poi-corrections-2pins-evaluator/SKILL.md` as well: it keeps every rule here but
+changes the option sets, the Eligibility flow, and adds correction formats.
+
 ## File Locations
 
 - `references/...` paths are inside this skill's folder.

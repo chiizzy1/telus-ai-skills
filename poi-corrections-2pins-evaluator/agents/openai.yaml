@@ -1,0 +1,4 @@
+interface:
+  display_name: "TELUS POI with Corrections (2 pins)"
+  short_description: "Rate a two-pin POI listing and enter corrections in the required formats"
+  default_prompt: "Use $poi-corrections-2pins-evaluator to rate this two-pin POI listing against the TELUS POI with Corrections guidelines."

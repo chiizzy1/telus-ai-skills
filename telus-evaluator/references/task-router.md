@@ -254,6 +254,25 @@ Guideline source: `TELUS-TASKS/POI Evaluation/POI Evaluation.pdf`.
 
 Do not route this to `maps-search-evaluator`. POI Evaluation has no relevance question and has its own scales, source hierarchy, category band, and Hours question.
 
+If the listing shows two pins or `Not Provided` options, it is the 2-pin variant below, not this.
+
+### POI with Corrections (2 pins)
+
+Use `poi-corrections-2pins-evaluator` (read `../../poi-corrections-2pins-evaluator/SKILL.md`). It layers on `poi-evaluation-evaluator`, which must also be read.
+
+Task template: `TELUS-TASKS/task-templates/poi-corrections-2-pins.md`.
+
+Signals:
+
+- Two pins on one listing: Pin 1 (red) and Pin 2 (blue), each with a `Missing` option.
+- `POI Eligibility` answered `Eligible`, then a `POI Type` question after State.
+- Hours, Phone and URL offering `Not Provided` instead of `OK Without` / `Missing`; no `Can't Verify` on URL.
+- Correction fields: phone in E.164, pins as `latitude,longitude`, hours as `Mo-Fr 09:00-21:00; Sa-Su 10:00-17:00`, or `NA`.
+
+Guideline source: `TELUS-TASKS/POI with Corrections (2 pins)/POI with Corrections (2 pins).md`, on top of `TELUS-TASKS/POI Evaluation/POI Evaluation.pdf`.
+
+Do not rate this with the base POI option sets. `OK Without` and `Missing` do not exist for Hours, Phone or URL here, and choosing them is not possible in the tool.
+
 ## TELUS Families Without A Dedicated Skill
 
 The workspace contains guidelines for these TELUS task types, but no separate installed skill has been built yet:

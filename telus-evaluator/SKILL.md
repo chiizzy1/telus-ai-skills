@@ -81,6 +81,7 @@ If the user or a prior answer conflicts with the TELUS guideline, follow the gui
 - Related Results evaluation, one maps query paired with one POI result, Relevance rated Excellent/Good/Acceptable/Bad with a mandatory comment, a result card with a Maps Result pin link and a Website link, and no map pins or accuracy fields: use `related-results-evaluation-evaluator` (read `../related-results-evaluation-evaluator/SKILL.md`).
 - Maps Search Evaluation, Search 2.0, Search Relevance, map search results with pins, Navigational/Excellent/Good/Acceptable/Bad relevance, Name/Category Accuracy, Address Accuracy, Pin Accuracy, viewport age (fresh/stale), PERMANENT_CLOSURE, or result-level distance/prominence demotion: use `maps-search-evaluator` (read `../maps-search-evaluator/SKILL.md`).
 - POI Evaluation, one listing rated across Eligibility, State, URL, Name, Address, Pin, Phone, Category, and Hours, or labels such as Conventional POI, Service Area, Mobile, OK Without, and Approximate category: use `poi-evaluation-evaluator` (read `../poi-evaluation-evaluator/SKILL.md`).
+- POI with Corrections (2 pins), a POI listing with a red Pin 1 and a blue Pin 2, Eligibility answered `Eligible` followed by a POI Type question, `Not Provided` in place of OK Without/Missing for Hours, Phone and URL, and correction fields in E.164, `lat,lng` or `Mo-Fr 09:00-17:00` format: use `poi-corrections-2pins-evaluator` (read `../poi-corrections-2pins-evaluator/SKILL.md`), which builds on the base POI skill.
 
 ## Known TELUS Task Types Without A Dedicated Skill Yet
 

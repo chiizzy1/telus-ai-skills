@@ -21,6 +21,7 @@ Included skills:
 - `broad-match-evaluator`
 - `phrase-match-evaluator`
 - `poi-evaluation-evaluator`
+- `poi-corrections-2pins-evaluator`
 
 ## Daily Update
 
