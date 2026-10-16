@@ -108,6 +108,8 @@ The failure in the other direction is just as real: stretching a ruling to a sha
 - an address query answered by the business at that address — Navigational (p54)
 - other transit POIs at the queried transit POI — secondary intent, starting at Good (§5.15, p54)
 
+A department or a different function at the same site is **not** one of these exceptions: `[Walmart Pharmacy <address>]` → Walmart Supercenter at that address is Bad, the same shape as `[costco gas]` → Costco (§5.1.8, p37). Service level (§5.18) only compares versions of the same kind of store.
+
 > **Searching the source needs care.** The extraction keeps a few non-breaking spaces, so a phrase search can miss. Normalise first: `python3 -c "import sys;print(open(sys.argv[1]).read().replace(chr(0xa0),' '))" TELUS-TASKS/maps-requal-extracted/text.md | grep -n "Rate Bad"`.
 
 ### US addresses — check USPS before demoting

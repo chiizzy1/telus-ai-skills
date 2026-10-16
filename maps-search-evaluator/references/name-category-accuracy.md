@@ -82,7 +82,7 @@ A partially correct name differs from the official version but **can still be re
 
 | Issue Type | Example | Rating |
 |------------|---------|--------|
-| **Missing punctuation** | Result: "Macys", Official: "Macy's" (missing apostrophe) | ⚠️ Partially Correct |
+| **Incorrect or missing punctuation or special characters** (6.2.2.1, p76) | Result: "Macys", Official: "Macy's" (missing apostrophe); Result: "Walgreen's", Official: "Walgreens" (added apostrophe) | ⚠️ Partially Correct |
 | **Missing special character** | Result: "HM", Official: "H&M" (missing ampersand) | ⚠️ Partially Correct |
 | **Duplicated name** | Result: "uhaul uhaul", Official: "U-Haul" | ⚠️ Partially Correct |
 | **Unexpected form** | Result: "Seven Eleven", Official: "7-Eleven" | ⚠️ Partially Correct |

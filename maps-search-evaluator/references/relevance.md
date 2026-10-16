@@ -338,6 +338,8 @@ A non-transit POI can be associated with a transit POI with the same name. Use l
 
 5.18, p61–63:
 
+**Service level is not a department.** §5.18 covers the *same kind of store* at a different level of service: Supercenter vs Neighborhood Market, Nordstrom vs Nordstrom Rack, a store vs its outlet. A **department or separately functioning part** of a business at the same site is §5.1.8 and **Bad in both directions**: a pharmacy, a gas station, a tire centre, a cinema in a mall, a store in a mall. `[costco gas]` → the Costco store is Bad even though "the store and the station are at the same address and share a brand name" (p37). So `[Walmart Pharmacy 80 Waterville Commons Dr]` → Walmart Supercenter at that address is **Bad**, not a service-level Good. The bank/ATM rulings are the only exceptions, because the guideline names them explicitly (p62–63).
+
 | Scenario | Initial Rating |
 |----------|---------------|
 | Query asks for specific service level (e.g., `[walmart supercenter]`), result is a lower service level (e.g., Walmart Neighborhood Market) | **Good** (User Intent), then demote as needed for how well it satisfies the intent. |

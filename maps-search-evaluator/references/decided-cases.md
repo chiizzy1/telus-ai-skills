@@ -2,7 +2,9 @@
 
 Cases the official guideline (March 2025) has **already ruled on**, quoted verbatim from the rendered PDF.
 
-The guideline is the authority. This file quotes it so you can find a ruling quickly. **Apply a decided case when the task's shape truly matches it.** When the guideline has a more specific ruling for the shape (bank/ATM, an address query answered by the business at that address, transit POIs, service level), that ruling wins. See [Where the guideline rules the other way](#where-the-guideline-rules-the-other-way).
+The guideline is the authority. This file quotes it so you can find a ruling quickly. **Apply a decided case when the task's shape truly matches it.** When the guideline has a more specific ruling for the shape (bank/ATM, an address query answered by the business at that address, transit POIs, service level of the same kind of store), that ruling wins. See [Where the guideline rules the other way](#where-the-guideline-rules-the-other-way).
+
+**Service level is not a department.** §5.18 covers the *same kind of store* at a different level of service: Supercenter vs Neighborhood Market, Nordstrom vs Nordstrom Rack, a store vs its outlet. A **department or separately functioning part** of a business at the same site is §5.1.8 and **Bad in both directions**: a pharmacy, a gas station, a tire centre, a cinema in a mall, a store in a mall. `[costco gas]` → the Costco store is Bad even though "the store and the station are at the same address and share a brand name" (p37). So `[Walmart Pharmacy 80 Waterville Commons Dr]` → Walmart Supercenter at that address is **Bad**, not a service-level Good. The bank/ATM rulings are the only exceptions, because the guideline names them explicitly (p62–63).
 
 Look the shape up here **before** forming a view on relevance, not after.
 
@@ -98,6 +100,7 @@ A fourth (working practice, not in the guideline): *"navigating there gets the u
 | Task query | Result | Matching case | Rating |
 |---|---|---|---|
 | `[walmart in Elkton, MD]` | Walmart Pharmacy, a department inside the Supercenter, same address | `[costco]` → Costco Gasoline | **Bad** (User Intent) |
+| `[Walmart Pharmacy 80 Waterville Commons Dr, Waterville, ME]` (TELUS practice quiz, Oct 2026) | Walmart Supercenter, same address | `[costco gas]` → Costco | **Bad** (User Intent) |
 | `[walmart in Elkton, MD]` | Walmart Connection Center, same | `[costco]` → Costco Gasoline | **Bad** (User Intent) |
 | `[loves travel stop Boise, ID]` | Love's Truck Care, same address | `[costco]` → Costco Gasoline | **Bad** (User Intent) |
 | `[Chevron 225 Langley Drive Lawrenceville GA]` | 225 Langley Dr, bare address | `[Raging Waters …address]`, 11.1 | **Bad** (User Intent) |
@@ -153,7 +156,7 @@ Category queries have their own grouping rule ("significant increases in distanc
 
 Match on **shape**, never on the business:
 
-1. Does the guideline have a specific ruling for this shape: bank or ATM, an address query answered by the business at that address, a transit POI at the queried POI, a service-level mismatch? → [Where the guideline rules the other way](#where-the-guideline-rules-the-other-way). That ruling wins.
+1. Does the guideline have a specific ruling for this shape: bank or ATM, an address query answered by the business at that address, a transit POI at the queried POI, a service-level mismatch between two versions of the **same kind of store**? A department or a different function at the same site is not one; go to step 2. → [Where the guideline rules the other way](#where-the-guideline-rules-the-other-way). That ruling wins.
 2. Does the query name entity A while the result is B (inside A, containing A, or a same-brand sibling with a different function), and B doesn't serve what the query asked for? → the lack-of-connection table. **Bad.**
 3. Does the query name a business *and* an address, while the result is the bare address? → `[Raging Waters]`, 11.1. **Bad.**
 4. Is this a distance call? → count the real-world candidates from the recon's Phase 3 table first, then pick the ladder for the actual configuration: user inside or outside, fresh or stale viewport, explicit location, many or few results, category or chain.
