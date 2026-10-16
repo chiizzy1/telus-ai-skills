@@ -169,7 +169,13 @@ name Google Maps in the comment if it's all there is.
 
 ## Step 5: Other Reliable Sources (§3.3.1.5)
 
+On screen this is `-- Other Reliable Source (optional - pick one):`. It has a signal
+dropdown, a `---- URL` box and a `------ Type` dropdown. The Type is one of the four
+kinds printed above it, listed below. **Pick one source**, the strongest, and set Type
+to its kind.
+
 Optional when other steps gave adequate signals. **Required when they gave none.**
+Leave it unselected when it wasn't needed.
 
 Priority, by how often each is available and how strong it is:
 

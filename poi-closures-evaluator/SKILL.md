@@ -15,7 +15,7 @@ match the listing.
 
 The form has four sections (§1.1):
 
-1. **Eligibility.** Anything other than `Eligible POI` ends the task.
+1. **Eligibility.** Anything other than `Eligible` ends the task.
 2. **Research Step Ratings.** Six sources, each with a signal and a URL box.
 3. **Closure Rating.** The final status, which source is the primary evidence, a URL
    that fills itself, and a screenshot of the evidence.
@@ -44,6 +44,9 @@ in places. Carry nothing over without checking this table.
 
 - Guideline PDF: `TELUS-TASKS/POI Closures Evaluation /POI Closures Evaluation.pdf`,
   41 pages, dated June 18 2026. **The folder name ends in a space.** Quote the path.
+  The task header says *"Guidelines updated Mar 25, 2026"*. The only change since
+  then is a note in §3.4.1: Wayback Machine evidence now needs a screenshot, and
+  only Street Imagery is exempt. Use the workspace copy.
 - Release notes: `TELUS-TASKS/POI Closures Evaluation /guideline.md`.
 - Text extraction: `TELUS-TASKS/poi-closures-extracted/text.md`, one `## Page N`
   heading per PDF page. Page renders are in `poi-closures-extracted/pages/`. The
@@ -114,41 +117,82 @@ The base skill's four rules still hold:
 
 ## Questions and options
 
-| # | Question | Options | Shown when |
-|---|---|---|---|
-| 1 | **POI Eligibility \*** | Eligible POI · Ineligible · Can't Verify | Always |
-| 2 | **Official Website** + URL | Active · Temporarily Closed · Permanently Closed · No Signal · Can't Verify | Eligible POI |
-| 3 | **Official Social** + URL | same as Official Website | Eligible POI |
-| 4 | **Street Imagery** + URL | Active · Permanently Closed · No Signal · Can't Verify | Eligible POI |
-| 5 | **Wayback Machine** + URL | Permanently Closed · No Signal · Can't Verify · Address on Official Source · Official Source Does Not Exist | Eligible POI |
-| 6 | **Crowdsourced Review Site** + URL | Active · Temporarily Closed · Permanently Closed · No Signal · Can't Verify | Eligible POI |
-| 7 | **Other Reliable Sources** + URL | Active · Temporarily Closed · Permanently Closed · No Signal · Can't Verify | Eligible POI |
-| 8 | **POI Closure Status \*** | Active · Temporarily Closed · Permanently Closed · Can't Verify | Eligible POI |
-| 9 | **Primary Evidence \*** | one of the six sources above | Not for Can't Verify |
-| 10 | **Primary Evidence URL** (do not edit) | fills itself from that step's URL box | With Primary Evidence |
-| 11 | **Screenshot** | upload | Not when Street Imagery is the primary evidence |
-| 12 | **Address \*** and **Name \*** | Match · No Match | Status = Active |
-| 13 | **Comments** | free text | Always |
+### What the screen shows
 
-The PDF shows only the first two step boxes, empty. The step options above come from
-the §3.3.1 rules and the worked examples, which also write **N/A** for a step that an
-earlier definitive source made unnecessary. **The live screen is the authority.** If
-it shows something different, follow it, tell the user, and update this table.
+The layout below was confirmed from the live task on 15 Oct 2026. The header reads
+*"Guidelines updated Mar 25, 2026"*.
+
+**The listing table, top of the page:**
+
+| Row | What it holds |
+|---|---|
+| Name | e.g. `Nupa` |
+| Address | Over three lines: `100 First Ave SW` · `Rochester, MN 55902` · `United States` |
+| Pin (lat, lng) | e.g. `44.0223694, -92.464242` |
+| Phone | E.164, e.g. `+15079231521` |
+| URL | e.g. `https://eatnupa.com` |
+| Category | A **Category Reference List** link |
+| Search Engine Shortcuts | `Name + Address` and `Address` links for Bing, DuckDuckGo and Google |
+
+**The questions, in order.** Labels are copied from the screen, dashes included.
+
+| # | On screen | Options | Shown when |
+|---|---|---|---|
+| 1 | **Eligibility Rating** → `POI Eligibility *` | **Eligible** · Ineligible · Can't Verify | Always |
+| 2 | **Research Step Ratings** → `-- Official Website` + `---- URL` | Active · Temporarily Closed · Permanently Closed · No Signal · Can't Verify | Eligible |
+| 3 | `-- Official Social` + `---- URL` | same as Official Website | Eligible |
+| 4 | Crowdsourced Review Site + URL | Active · Temporarily Closed · Permanently Closed · No Signal · Can't Verify | See note |
+| 5 | `-- Street Imagery` + `---- URL` | Active · Permanently Closed · No Signal · Can't Verify | Eligible |
+| 6 | `-- Wayback Machine` + `---- URL` | Permanently Closed · No Signal · Can't Verify · Address on Official Source · Official Source Does Not Exist | Eligible |
+| 7 | `-- Other Reliable Source (optional - pick one):` + `---- URL` + `------ Type` | Signal: as Official Website. Type: Government business registries · Articles in primary publications · Postal authorities · Official government maps | Eligible; optional |
+| 8 | **Final Closure Rating** → `POI Closure Status *` | Active · Temporarily Closed · Permanently Closed · Can't Verify | Eligible |
+| 9 | `-- Primary Evidence *` | One of the research steps | Eligible |
+| 10 | `---- Primary Evidence URL: (do not edit)` | Fills itself from that step's URL box | With Primary Evidence |
+| 11 | `Primary Evidence Upload *` | One file, **2 MB maximum** | With Primary Evidence |
+| 12 | **POI Information Matching** → `Address *`, `Name *` | Match · No Match | Status = Active (§1.1) |
+| 13 | `Comments` | Free text | Always |
+
+Where the options come from:
+
+- **Seen live:** `Eligible`, `No Signal`, `Can't Verify`, `Permanently Closed`, and
+  every label in the questions column.
+- **Taken from the guideline:**
+  - the other options, from the §3.3.1 rules and the worked examples
+  - the Type list, which is printed above that step's dropdown
+  - Information Matching, from §1.1 and PDF page 4
+
+**Review step (row 4).** The screenshots skip the stretch between Official Social
+and Street Imagery. If the form has a review step, it sits there; if it doesn't, skip
+row 4. The examples also write **N/A** for a step that an earlier definitive source
+made unnecessary. Use it only if the dropdown offers it; otherwise leave an optional
+step unselected.
+
+**The live screen is the authority.** If it shows something different, follow it,
+tell the user, and update this table.
 
 Gates:
 
-- **Eligibility `Ineligible` or `Can't Verify` ends the task.** Only an eligible POI
-  goes on to the research steps (§1.1).
-- **A step rated `Can't Verify` has no URL box** (§3.3.2). Every other step names
-  the one source behind its signal: the most recent or strongest, if several.
+- **Eligibility `Ineligible` or `Can't Verify` ends the task.** Only `Eligible` goes
+  on to the research steps (§1.1).
+- **A step rated `Can't Verify` has no URL box** (§3.3.2; seen live on Street
+  Imagery). Every other step names the one source behind its signal: the most recent
+  or strongest, if there are several.
 - **The Primary Evidence URL copies the chosen step's URL box.** Put the deciding
-  source in that box.
-- **A screenshot is required unless Street Imagery is the primary evidence.** Since
-  June 2026, Wayback Machine evidence needs one too (§3.4.1).
+  source in that box. The screen says: *"If this field does not populate, paste the
+  URL into the comments."* Always end the comment with that URL, so it's there either
+  way.
+- **The upload is marked required.** §3.4.1 waives it when Street Imagery is the
+  primary evidence. If the form still demands a file, upload the user's Street View
+  frame. Since June 2026, Wayback Machine evidence needs a screenshot too. Keep every
+  file **under 2 MB**.
+- **Other Reliable Source is optional.** It is still required in substance when no
+  other step gave a signal (§3.3.1.5). When you use it, set **Type** to match the
+  source.
 
 ## Eligibility (§2)
 
-`Eligible POI` is anything a user would want to find on a map and navigate to.
+`Eligible` (the guideline's "Eligible POI") is anything a user would want to find on
+a map and navigate to.
 `Ineligible` covers:
 
 - **No physical location.** Online-only businesses, and businesses registered at an
@@ -237,9 +281,10 @@ capture or the date on a post:
 python3 telus-ai-skills/poi-closures-evaluator/scripts/evidence_shot.py "<url>" --find "<street number and name, or the dated text>"
 ```
 
-It saves a PNG under `TELUS-TASKS/url_content/evidence/`, keeps the Wayback date bar,
-and outlines the matched text. Look at the image before handing over its path.
-Pages behind a login or a bot wall need the user's own screenshot.
+It saves the image under `TELUS-TASKS/url_content/evidence/`. It keeps the Wayback
+date bar, outlines the matched text, and keeps the file **under the upload's 2 MB
+limit**, switching to JPEG when needed. Look at the image before handing over its
+path. Pages behind a login or a bot wall need the user's own screenshot.
 
 ## POI Information Matching (Active only)
 
@@ -253,6 +298,14 @@ If the official website blocks the user's region, §3.3.1.1 says **release the t
 under "Other"**, stating the site can't be accessed because of locale restrictions.
 That's only when it fails in the user's own browser. A script hitting a bot wall is
 just a failed fetch.
+
+Cloudflare's "Just a moment…" check stops both the fetch and the browser fallback
+(eatnupa.com, Oct 2026). When that happens:
+
+- Rate the website step from what the user's screenshots show of the site.
+- Use the latest Wayback capture as the nearest stand-in for today's page, and say
+  that's what it is.
+- Never write that the live site lacks the address when nothing read it.
 
 ## Comments
 
@@ -268,7 +321,7 @@ only the questions the answers will make appear, with a one-line reason under ea
 step.
 
 ```text
-POI Eligibility: Eligible POI
+POI Eligibility: Eligible
 
 Official Website: No Signal
   URL: https://www.example.com/locations
@@ -281,18 +334,20 @@ Street Imagery: No Signal
 Wayback Machine: Permanently Closed
   URL: https://web.archive.org/web/20190301000000/https://www.example.com/contact
   · the March 2019 capture lists this address
-Crowdsourced Review Site: N/A
-Other Reliable Sources: N/A
+Other Reliable Source: leave unselected
+  · optional, and Wayback already settled it
 
 POI Closure Status: Permanently Closed
 Primary Evidence: Wayback Machine
-Primary Evidence URL: fills itself — check it shows the Wayback link
-Screenshot: TELUS-TASKS/url_content/evidence/wayback-20190301-example-com-contact-….png
+Primary Evidence URL: fills itself; check it shows the Wayback link
+Primary Evidence Upload: TELUS-TASKS/url_content/evidence/wayback-20190301-example-com-contact-….png (0.4 MB)
 
 Comments: The current site no longer lists 1275 W 9th St, but its March 2019 Wayback capture shows the shop at this address, so it has moved. https://web.archive.org/web/20190301000000/https://www.example.com/contact
 ```
 
-For an Active POI, add `Address: Match` and `Name: Match` after Primary Evidence.
+When Other Reliable Source is used, add its `Type` under the URL. For an Active POI,
+add `Address: Match` and `Name: Match` after the upload. Include the review step only
+if the form shows one.
 
 ## Not settled by the guideline
 
@@ -301,8 +356,10 @@ Say so when a task turns on one of these, and don't present the call as the PDF'
 - **Google Maps reviews.** §1.2.6 excludes reviews hosted on a search results page.
   It doesn't mention Google Maps. Prefer Yelp, TripAdvisor, Facebook or a booking or
   delivery site. If Google Maps is the only source, name it in the comment.
-- **N/A as an option.** The examples use it. Whether the dropdowns offer it shows
-  on the first live task.
+- **N/A as an option.** The examples use it. The 15 Oct screenshots don't show an
+  open dropdown, so it's still unconfirmed.
+- **The review step on the form.** The screenshots skip the stretch between
+  Official Social and Street Imagery, which is where it would be.
 - **Two examples disagree with the rule text.** In both, this skill follows the rule
   text; `examples.md` marks them:
   - Bonnie's Wayback step is `N/A` where §3.3.1.3 says Official Source Does Not
@@ -332,8 +389,9 @@ Say so when a task turns on one of these, and don't present the call as the PDF'
 12. Can't Verify: did you rule out that the POI used to be at this address?
 13. Is the primary evidence the strongest explicit source, the most recent one for
     Active, and N/A for Can't Verify?
-14. Is there a screenshot unless Street Imagery is primary? Did you look at it?
+14. Is there a screenshot unless Street Imagery is primary? Is it under 2 MB, and
+    did you look at it?
 15. Is the URL left out for every Can't Verify step, and was every URL opened?
-16. Is the comment two or three sentences with the deciding source, its date and
-    the URLs?
+16. Is the comment two or three sentences with the deciding source and its date?
+    Does it end with the primary evidence URL, in case that field doesn't fill?
 17. If the screen offered an option this file doesn't list, stop and tell the user.

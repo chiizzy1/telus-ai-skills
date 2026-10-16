@@ -283,9 +283,10 @@ Task template: `TELUS-TASKS/task-templates/poi-closures.md`.
 Signals:
 
 - The prompt "This POI is believed to be closed. What is its current status?"
-- `POI Eligibility` offering `Eligible POI` / `Ineligible` / `Can't Verify`.
-- Research Step Ratings for Official Website, Official Social, Street Imagery, Wayback Machine, Crowdsourced Review Site and Other Reliable Sources, each with a URL box, and signals such as `No Signal`, `Address on Official Source` and `Official Source Does Not Exist`.
-- A Closure Rating with `POI Closure Status`, `Primary Evidence`, a `Primary Evidence URL (do not edit)` and a screenshot upload; then `POI Information Matching` with Address and Name as Match / No Match.
+- A header reading "Guidelines updated Mar 25, 2026", and a listing table with Name, Address, `Pin (lat, lng)`, Phone, URL, a Category Reference List link and Search Engine Shortcuts.
+- `POI Eligibility *` offering `Eligible` / `Ineligible` / `Can't Verify`.
+- Research Step Ratings (`-- Official Website`, `-- Official Social`, `-- Street Imagery`, `-- Wayback Machine`, `-- Other Reliable Source (optional - pick one):` with a `------ Type`), each with a `---- URL` box, and signals such as `No Signal`, `Address on Official Source` and `Official Source Does Not Exist`.
+- A Final Closure Rating with `POI Closure Status *`, `-- Primary Evidence *`, `---- Primary Evidence URL: (do not edit)` and a `Primary Evidence Upload *` capped at 2 MB; for an Active POI, `POI Information Matching` with Address and Name as Match / No Match.
 
 Guideline source: `TELUS-TASKS/POI Closures Evaluation /POI Closures Evaluation.pdf` (the folder name ends in a space).
 

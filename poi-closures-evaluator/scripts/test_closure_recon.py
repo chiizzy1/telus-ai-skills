@@ -54,6 +54,11 @@ def test_parse_address() -> None:
     p = cr.parse_address("1 Broadway, New York, NY 10004")
     check("suffix-only street name", p["street"] == ["broadway"], str(p))
 
+    p = cr.parse_address("100 First Ave SW, Rochester, MN 55902, United States")
+    check("live task layout: country line dropped",
+          (p["city"], p["state"], p["postal"]) == ("Rochester", "MN", "55902"), str(p))
+    check("spelled ordinal becomes 1st", p["street"] == ["1st"], str(p))
+
 
 def test_address_on_page() -> None:
     print("\naddress_on_page")
@@ -66,6 +71,13 @@ def test_address_on_page() -> None:
     check("postal only", lvl == "postal only", lvl)
     lvl = cr.address_on_page("Call 24245 for details", p)["level"]
     check("number inside a longer number does not match", lvl == "none", lvl)
+
+    p = cr.parse_address("100 First Ave SW, Rochester, MN 55902, United States")
+    lvl = cr.address_on_page("Find us at 100 1st Ave SW, Rochester", p)["level"]
+    check("First Ave on the listing matches 1st Ave on the page",
+          lvl == "number+street", lvl)
+    lvl = cr.address_on_page("Find us at 100 First Avenue Southwest", p)["level"]
+    check("and the other way round", lvl == "number+street", lvl)
 
     p = cr.parse_address("112 West 1st Ave, North Wildwood, NJ 08260")
     lvl = cr.address_on_page("Lodge #1896, 109 W. 1st Avenue", p)["level"]
@@ -146,6 +158,17 @@ def test_urls() -> None:
         "modern/pages/contact-us", p) == 0)
     check("font folder under a location path scores zero", cr.score_url(
         "https://www.x.com/menu/location/bakersfield/fonts/Sign.woff/", p) == 0)
+    roch = cr.parse_address("100 First Ave SW, Rochester, MN 55902, United States")
+    check("blog post naming the city scores zero", cr.score_url(
+        "https://www.eatnupa.com/blog/categories/eat-nupa-rochester", roch) == 0)
+    check("hashtag page scores zero", cr.score_url(
+        "https://www.eatnupa.com/blog/hashtags/EatNupaRochester", roch) == 0)
+    check("contact page still scores", cr.score_url(
+        "https://www.eatnupa.com/contact-us", roch) >= 2)
+    check("geocode variant spells First as 1st",
+          cr.address_variants("100 First Ave SW, Rochester, MN 55902")[-1]
+          == "100 1st Ave SW, Rochester, MN 55902",
+          str(cr.address_variants("100 First Ave SW, Rochester, MN 55902")))
     check("query string ignored", cr.score_url(
         "https://www.x.com/?___store=japanese", p) == 0)
     v = cr.address_variants("2424 Kalākaua Ave, Ste 220B, Honolulu, HI 96815")
@@ -182,6 +205,13 @@ def test_wayback_reading() -> None:
     miss = [{"count_months": 5, "checked": [
         {"ts": "20190301000000", "url": "u", "level": "street only"}]}]
     check("captures without the address", "No Signal" in cr.wayback_reading(["none"], miss, True))
+    walled = [{"count_months": 95, "checked": [
+        {"ts": "20200805024835", "url": "contact", "level": "number+street"},
+        {"ts": "20260609075744", "url": "home", "level": "none"}]}]
+    r = cr.wayback_reading([], walled, True, live_read=False)
+    check("unread live site is not claimed to lack the address",
+          "live page doesn't" not in r and "couldn't be read" in r
+          and "09 Jun 2026 capture doesn't list it" in r, r)
     none = [{"count_months": 0, "checked": []}]
     check("no captures", "Can't Verify" in cr.wayback_reading(["none"], none, True))
 

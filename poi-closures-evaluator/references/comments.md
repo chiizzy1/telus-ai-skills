@@ -11,6 +11,9 @@ Two or three plain sentences:
 1. What the **deciding source** shows, and its **date**.
 2. What agrees with it or conflicts with it, if anything matters.
 3. The URL of the deciding source, plus any second URL that a reviewer would need.
+   **End with the primary evidence URL** in every case except Street Imagery. The
+   form says to paste it into the comments if the Primary Evidence URL field doesn't
+   fill itself, and ending with it covers that without checking.
 
 Name places by street, not by distance. Don't cite section numbers; the PDF doesn't
 ask for them. Leave out hedging and step-by-step search narration. Don't use

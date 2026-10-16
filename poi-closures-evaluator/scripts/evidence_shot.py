@@ -11,6 +11,9 @@ toolbar, which shows the capture date the evidence depends on.
 
 Street Imagery as primary evidence needs no screenshot. Every other type does,
 Wayback Machine included since the June 2026 update.
+
+The upload box takes 2 MB at most. A PNG over the limit is retaken as JPEG at
+falling quality until it fits.
 """
 
 from __future__ import annotations
@@ -24,6 +27,9 @@ from pathlib import Path
 
 WORKSPACE = Path(__file__).resolve().parent.parent.parent.parent
 OUT_DIR = WORKSPACE / "TELUS-TASKS" / "url_content" / "evidence"
+
+MAX_BYTES = 1_900_000  # the upload box says 2 MB; keep a margin
+JPEG_QUALITY = (85, 70, 55, 40)
 
 CONSENT = ("Reject all", "Accept all", "Accept", "I agree", "Agree", "Got it", "OK",
            "Allow all", "Only allow essential cookies", "Decline optional cookies")
@@ -70,8 +76,19 @@ def shoot(url: str, out: Path, find: str | None, full: bool) -> tuple[Path, str]
                 note = (f"“{find}” not found on the rendered page — the screenshot shows "
                         "the top of the page. Check the page actually carries it.")
         page.screenshot(path=str(out), full_page=full)
+        if out.stat().st_size > MAX_BYTES:
+            png = out
+            for q in JPEG_QUALITY:
+                out = png.with_suffix(".jpg")
+                page.screenshot(path=str(out), full_page=full, type="jpeg", quality=q)
+                if out.stat().st_size <= MAX_BYTES:
+                    break
+            png.unlink(missing_ok=True)
+            if out.stat().st_size > MAX_BYTES:
+                note += (" Still over 2 MB at the lowest quality. Drop --full, or "
+                         "crop the image before uploading.")
         browser.close()
-    return out, note
+    return out, note.strip()
 
 
 def main(argv: list[str]) -> int:
@@ -101,7 +118,7 @@ def main(argv: list[str]) -> int:
     except Exception as exc:  # network, timeout, browser crash
         print(f"Screenshot failed: {exc}", file=sys.stderr)
         return 1
-    print(f"SCREENSHOT: {path}")
+    print(f"SCREENSHOT: {path} ({path.stat().st_size / 1_000_000:.2f} MB)")
     if note:
         print(note)
     return 0

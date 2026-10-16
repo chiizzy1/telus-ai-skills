@@ -54,7 +54,7 @@ FIELDS = {
     "url": "URL",
     "phone": "Phone",
     "category": "Category",
-    "coords": "Coordinates",
+    "coords": "Pin (lat, lng)",
     "rating_date": "Rating date",
     "candidates": "Candidate URLs",
     "sv_date": "Street View capture date",
@@ -87,6 +87,13 @@ DIRECTION = {"n", "s", "e", "w", "ne", "nw", "se", "sw", "north", "south", "east
              "west"}
 UNIT_WORDS = {"ste", "suite", "unit", "apt", "apartment", "fl", "floor", "bldg",
               "building", "rm", "room", "shop", "level", "lvl"}
+COUNTRIES = {"united states", "united states of america", "usa", "us", "canada",
+             "australia", "united kingdom", "uk", "england", "scotland", "wales",
+             "northern ireland", "ireland", "new zealand"}
+ORDINALS = {"first": "1st", "second": "2nd", "third": "3rd", "fourth": "4th",
+            "fifth": "5th", "sixth": "6th", "seventh": "7th", "eighth": "8th",
+            "ninth": "9th", "tenth": "10th", "eleventh": "11th", "twelfth": "12th"}
+ORDINAL_RE = re.compile(r"\b(" + "|".join(ORDINALS) + r")\b")
 POSTAL_RE = re.compile(r"\b(\d{5}(?:-\d{4})?|[a-z]{1,2}\d[a-z\d]?\s*\d[a-z]{2}|"
                        r"[a-z]\d[a-z]\s*\d[a-z]\d|\d{4})\b", re.I)
 
@@ -142,6 +149,11 @@ def fold(text: str) -> str:
     return "".join(c for c in norm if not unicodedata.combining(c)).lower()
 
 
+def ordinals(text: str) -> str:
+    """'First Ave' and '1st Ave' are one street. Expects folded text."""
+    return ORDINAL_RE.sub(lambda m: ORDINALS[m.group(1)], text)
+
+
 def months_back(d: date, n: int) -> date:
     y, m = d.year, d.month - n
     while m <= 0:
@@ -192,8 +204,10 @@ def parse_address(address: str) -> dict:
     the first distinctive word after the number ('Lorain' in '4506 Lorain Ave'),
     skipping a leading direction ('Water' in '3200 N Water St').
     """
-    a = fold(address)
+    a = ordinals(fold(address))
     parts = [p.strip() for p in a.split(",") if p.strip()]
+    while len(parts) > 2 and parts[-1] in COUNTRIES:  # the task's 'United States' line
+        parts.pop()
     first = parts[0] if parts else a
     m = re.match(r"\s*(\d+[a-z]?(?:\s*[/-]\s*\d+[a-z]?)?)\s+(.*)", first)
     number, rest = (m.group(1), m.group(2)) if m else (None, first)
@@ -236,7 +250,7 @@ def parse_address(address: str) -> dict:
 
 def address_on_page(body: str, parsed: dict) -> dict:
     """How much of the listed address a page carries: number+street, street, postal."""
-    text = fold(body)
+    text = ordinals(fold(body))
     street = parsed.get("street") or []
     key = street[0] if street else None
     num = parsed.get("number")
@@ -431,6 +445,11 @@ def score_url(url: str, parsed: dict) -> int:
         return 0  # Shopify tracking frames, captured by the hundred
     parts = urllib.parse.urlparse(url)
     u = fold(urllib.parse.unquote((parts.netloc or "") + (parts.path or "")))
+    # Blog posts and tag pages name the city in their slugs and push the real
+    # contact page out of the top picks (eatnupa.com, Oct 2026).
+    if re.search(r"/(blog|posts?|tags?|hashtags|search|categor(y|ies)|author|feed)(/|$)",
+                 u):
+        return 0
     score = 0
     if re.search(r"contact|location|store|find-?us|visit|direction|address|"
                  r"branches|our-?shops|where", u):
@@ -492,7 +511,7 @@ def wayback_for(url: str, parsed: dict, with_domain: bool) -> dict:
             top = [t for t in scored if t[0] >= 2][:12]
             out["location_pages"] = [{"score": s, "url": u, "first": ts}
                                      for s, u, ts in top]
-            for s, u, ts in top[:3]:
+            for s, u, ts in top[:4]:
                 text = snapshot_text(ts, u)
                 m = address_on_page(text, parsed) if text else {"level": "unread",
                                                                 "snippet": ""}
@@ -500,8 +519,13 @@ def wayback_for(url: str, parsed: dict, with_domain: bool) -> dict:
     return out
 
 
-def wayback_reading(live_levels: list[str], wb: list[dict], has_official: bool) -> str:
-    """Which §3.3.1.3 case the fetched evidence matches. Confirm by opening it."""
+def wayback_reading(live_levels: list[str], wb: list[dict], has_official: bool,
+                    live_read: bool = True) -> str:
+    """Which §3.3.1.3 case the fetched evidence matches. Confirm by opening it.
+
+    `live_read` False means no official page was readable (a Cloudflare wall, say),
+    so nothing here can claim what today's site shows.
+    """
     if not has_official:
         return ("No official website among the listed or candidate URLs → if research "
                 "finds none either, the step is **Official Source Does Not Exist**.")
@@ -519,9 +543,17 @@ def wayback_reading(live_levels: list[str], wb: list[dict], has_official: bool) 
         span = (f"The capture of {fmt_ts(first['ts'])} lists"
                 if first["ts"][:8] == last["ts"][:8] else
                 f"Captures from {fmt_ts(first['ts'])} to {fmt_ts(last['ts'])} list")
-        return (f"{span} the address and the live page doesn't → **Permanently "
-                "Closed** signal (the POI was here, then moved or closed). Open it to "
-                f"confirm: {last['url']}")
+        if live_read:
+            now = "and the live page doesn't"
+        else:
+            later = [c for c in snaps if c["ts"] > last["ts"]
+                     and c["level"] not in ("number+street", "unread")]
+            now = ("but the live site couldn't be read here"
+                   + (f"; the {fmt_ts(max(later, key=lambda c: c['ts'])['ts'])} capture "
+                      "doesn't list it" if later else "")
+                   + ". Confirm in a browser that today's site doesn't either")
+        return (f"{span} the address, {now} → **Permanently Closed** signal (the POI "
+                f"was here, then moved or closed). Open it to confirm: {last['url']}")
     return ("Captures exist but none read here lists the address → **No Signal**, "
             "after you've checked the URL list for an older contact or location page.")
 
@@ -577,7 +609,7 @@ def phase0(task: dict) -> dict:
         try:
             base._coords(coords)
         except (ValueError, AttributeError):
-            base.refuse(f"`Coordinates` is not a 'lat,lng' pair: {coords!r}")
+            base.refuse(f"`Pin (lat, lng)` is not a 'lat,lng' pair: {coords!r}")
     return {"name": name, "address": address, "parsed": parse_address(address),
             "listed_url": task.get("url"), "phone": task.get("phone"),
             "category": task.get("category"), "coords": coords,
@@ -619,19 +651,23 @@ def phase3(p0: dict, p1: dict, page_rows: list[dict], skip: bool) -> dict:
                 "reading": "Skipped with --no-wayback. Do Step 3 by hand."}
     results = [wayback_for(u, p0["parsed"], with_domain=(i == 0))
                for i, u in enumerate(official[:2])]
+    live_read = any(r["usable"] for r in page_rows if r["kind"] == "official")
     return {"ran": True, "official": official, "results": results,
-            "reading": wayback_reading(live, results, bool(official))}
+            "reading": wayback_reading(live, results, bool(official), live_read)}
 
 
 def address_variants(address: str) -> list[str]:
-    """The address as listed, then without unit parts, then without accents.
-    Nominatim returns nothing for '2424 Kalākaua Ave, Ste 220B, ...'."""
+    """The address as listed, then without unit parts, then without accents, then
+    with spelled ordinals as digits. Nominatim returns nothing for
+    '2424 Kalākaua Ave, Ste 220B, ...' or '100 First Ave SW, Rochester, ...'."""
     no_unit = re.sub(r"\s{2,}", " ", base.UNIT_RE.sub("", address))
     no_unit = re.sub(r"\s*,\s*(?=,)|,\s*$", "", no_unit).strip(" ,")
     plain = "".join(c for c in unicodedata.normalize("NFKD", no_unit)
                     if not unicodedata.combining(c))
+    digits = re.sub(ORDINAL_RE.pattern, lambda m: ORDINALS[m.group(1).lower()], plain,
+                    flags=re.I)
     out: list[str] = []
-    for v in (address, no_unit, plain):
+    for v in (address, no_unit, plain, digits):
         if v and v not in out:
             out.append(v)
     return out
