@@ -1,0 +1,203 @@
+# Research steps (§3.3)
+
+Each step gets its own signal and URL. Rate a step on what *that source* shows about
+*this* POI: same name, same address. Then rate the closure from all of them together.
+
+The workflow diagram (PDF page 22) runs top to bottom:
+
+```text
+Maintained official site or social?
+  yes → do they confirm closed / relocated / replaced? → yes: Temporarily/Permanently Closed
+  no / no ↓
+Replaced by a different POI on street imagery?           → yes: Permanently Closed
+  no ↓
+Wayback capture proves the POI used to be here?          → yes: Permanently Closed
+  no ↓
+Do recent user reviews say it closed?                    → yes: Temporarily/Permanently Closed ┐
+  no ↓                                                                                         ┆ dashed:
+Do other reliable sources say it closed?                 → yes: Temporarily/Permanently Closed ┤ keep checking
+  no ↓                                                                                         ┘
+Does any step show it active within the last 3 months?   → yes: Active · no: Can't Verify
+```
+
+The first three exits are **definitive**. They end the research, and the later
+steps become `N/A` in the examples. Reviews and other sources are **not
+definitive** when anything contradicts them, so finish the workflow (§3.3).
+
+---
+
+## Step 1: Official Website and Official Social (§3.3.1.1)
+
+Rated separately, by the same rules.
+
+| Signal | When |
+|---|---|
+| **Permanently / Temporarily Closed** | The official source **directly states** the POI closed, relocated, renamed, or was replaced. Primary evidence; nothing more is needed |
+| **Active** | Activity **dated within 3 months** on a source that carries the listed address: posts, testimonials, events, news. Then keep going; one source isn't enough for Active |
+| **No Signal** | The source exists and is readable, but has no dates or recency. Or it's maintained but **doesn't list this location**. Or the social page has gone quiet |
+| **Can't Verify** | No official source exists. Or it's expired, under construction, unavailable, or visible only after logging in. Or it's the parent's page with no list of locations |
+
+From the examples:
+
+- **Testimonials or posts from the past month with a matching address → Active**
+  (Exodus Barbershop, Lorain Ave).
+- **Maintained site, listed address missing → No Signal**, never closure (Exodus
+  1275 W 9th, Hawaiian Quilt, Ike's, Phillips 66). Wayback decides those.
+- **Expired site → Can't Verify** (Jeffrey's Toys). **"Under Construction" → Can't
+  Verify** (716 Studios). Both hint at closure; neither is a signal.
+- **Official social quiet since 2014 → No Signal** (716 Studios). Quiet since late
+  2022 → No Signal (Burraneer). Inactivity is implicit.
+- **The location's social page no longer exists → Can't Verify** (Bonnie's).
+- **The parent's social has no locations list → Can't Verify** (Ike's, Phillips 66).
+- **The listed URL names a related but different entity → Can't Verify**
+  (MacKerricher: the site is for the State *Park*, while the listing is the State
+  *Beach* with a beach category).
+
+**What counts as official social (§1.2.3).** It has posts and photos from the
+business itself, a verified or claimed badge, a custom URL such as
+`facebook.com/LaTaqSF`, and no "Claim this page" link. Stay logged out, and use only
+what's visible without logging in.
+
+**Multi-location brands (§1.2.2).** The listed URL may go to the parent or to another
+branch. Two branches rarely share an address. Use the store locator, and try the
+postal code or city alone if the full address finds nothing.
+
+**Parent site doesn't list the branch.** That's not closure unless Wayback shows
+the branch used to be listed (Step 3).
+
+**Locale block.** If the site won't open in the user's region, release the task
+under "Other" (note under §3.3.1.1).
+
+---
+
+## Step 2: Street Imagery (§3.3.1.2, §1.2.4.1)
+
+| Signal | When |
+|---|---|
+| **Permanently Closed** | A capture within 3 months shows the POI isn't where it should be. Or the POI is in **older** imagery and **gone or replaced** in newer imagery, at any age |
+| **Active** | A capture within 3 months shows the POI |
+| **No Signal** | A recent capture with the POI obstructed by trees or traffic. Or imagery exists but **nothing is recent** |
+| **Can't Verify** | No imagery exists at the location. In the examples, also a POI on an upper floor or inside a mall, where imagery can't see it |
+
+From the examples:
+
+- **Capture under 3 months old shows "for lease", and older imagery shows the POI →
+  Permanently Closed** (Jeffrey's Toys, Feb 2024 for a March 2024 rating).
+- **The default view had only 2019 imagery. The adjacent road had a 2024 capture
+  showing a different business → Permanently Closed** (Phillips 66). Always try the
+  other lane, the adjacent road and *See more dates*.
+- **"For lease" more than 3 months old, with no older image of the POI → No
+  Signal** (716 Studios). The business may be moving in, not out.
+- **Shows the POI but is older than 3 months → No Signal** (Exodus Aug 2022;
+  Bonnie's; Burraneer 2021; MacKerricher Nov 2024 for Mar 2025). A capture 4 months
+  old "just exceeds" the window (Banh Mi & Coffee, May 2025 for Sep 2025).
+- **Suite on a hotel's second floor → Can't Verify** (Hawaiian Quilt). **Inside a
+  mall → Can't Verify** (Ike's).
+
+URL box: the Street View link of the capture you used. Street Imagery as the primary
+evidence needs **no screenshot**.
+
+---
+
+## Step 3: Wayback Machine (§3.3.1.3, §1.2.4.1)
+
+| Signal | When |
+|---|---|
+| **Permanently Closed** | The listed address **isn't** on today's official source, but an **older capture listed it**. The POI moved or closed |
+| **No Signal** | Captures exist, but none lists the address |
+| **Can't Verify** | The official source has no captures at all |
+| **Address on Official Source** | Today's official source carries the address, so Wayback isn't needed |
+| **Official Source Does Not Exist** | There's no official website to look up |
+
+From the examples:
+
+- **The site is gone, and its oldest capture (2014) shows the POI at the address →
+  Permanently Closed** (716 Studios).
+- **Earliest capture (2019) lists the address, and today's site doesn't →
+  Permanently Closed** (Exodus 1275 W 9th).
+- **Today's contact page and its 2021+ captures don't list it. The URL list shows
+  the site's old map, with `ContactUs.htm` captured since 2001, and that lists it →
+  Permanently Closed** (Hawaiian Quilt).
+- **Store locator pages broke in Wayback, but the URL list had
+  `locations.ikessandwich.com/ca/bakersfield/` from 2021, which lists it.
+  Separately, the mall directory's 2019 capture lists it → Permanently Closed**
+  (Ike's).
+- **No official website, only a visible official social → Official Source Does Not
+  Exist** (Burraneer). Social posts are visible, so their history isn't needed.
+
+**How to search it.**
+
+- Start at the earliest capture, then the middle, then the middle of each half.
+  Captures close together rarely differ.
+- When the site's structure has changed, open the domain's **URL list** (the "URL"
+  link) and filter for `contact`, `location`, a state code, or the city.
+- Parent store locators and mall directories work the same way. The POI listed in
+  an old capture but missing today is a closure signal, even when the POI has its
+  own website (§3.3.1.6).
+- The recon does this automatically and reports which case the evidence matches.
+  Open the capture it names before relying on it.
+
+---
+
+## Step 4: Crowdsourced Review Site (§3.3.1.4)
+
+| Signal | When |
+|---|---|
+| **Permanently / Temporarily Closed** | The **most recent** written reviews say the POI closed. No 3-month limit applies to a review reporting closure (June 2024 change) |
+| **Active** | Written reviews **within 3 months** show customers still using it |
+| **No Signal** | No recency indication, or only old reviews |
+| **Can't Verify** | No review source for this POI |
+
+From the examples:
+
+- **Several reviews within the past month at this address → Active** (Banh Mi &
+  Coffee, the only Active source there).
+- **A Feb 2023 review says it closed → Permanently Closed** (Bonnie's, rated March
+  2024).
+- **Newest review is from 2019 → No Signal.** It hints at closure, but only
+  implicitly (Burraneer).
+- **A same-name review page at a different address → Can't Verify.** It isn't this
+  POI (Exodus, Lorain Ave).
+
+**What counts.** Crowdsourced review sites, social media pages, and booking,
+reservation or delivery sites with **timestamped written reviews**. **What doesn't:**
+"Closed" banners on review pages, and reviews shown inside a search results page
+(§1.2.6). The PDF doesn't address Google Maps place pages. Prefer another site, and
+name Google Maps in the comment if it's all there is.
+
+---
+
+## Step 5: Other Reliable Sources (§3.3.1.5)
+
+Optional when other steps gave adequate signals. **Required when they gave none.**
+
+Priority, by how often each is available and how strong it is:
+
+1. **Government business registries.** When the task shows country-specific
+   resources, check the local registry they name every time (Nov 2024 note).
+2. **Articles in primary publications**, meaning outlets that do their own reporting.
+3. **Postal authorities**, for postal codes and locality names.
+4. **Official government maps**: land registry, cadastre, GIS.
+
+From the examples:
+
+- **News articles say it was closing on Feb 10 2024 → Permanently Closed**
+  (Jeffrey's Toys). They were checked because the social page and street imagery
+  disagreed.
+- **News article about the closure → Permanently Closed, and it's the primary
+  evidence**, because it carries the business's own information (Bonnie's).
+
+Data aggregators and spammy directories are never used, and agreement among them
+counts for nothing (§1.2.4).
+
+---
+
+## Explicit vs implicit (§3.3.3)
+
+| Explicit: can decide a step | Implicit: never decides a step |
+|---|---|
+| The POI announcing it stopped trading, in a post, press release or site banner | No recent activity on official social |
+| Street imagery showing another business at the spot | An outdated copyright line |
+| A Wayback capture listing the address today's site lacks | The branch missing from the parent's site |
+| A news report of the closure | An expired or "under construction" website |
+| Written reviews reporting the closure | Old reviews, or a "Closed" banner on a review page |

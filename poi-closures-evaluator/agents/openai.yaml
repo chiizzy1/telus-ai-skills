@@ -1,0 +1,4 @@
+interface:
+  display_name: "TELUS POI Closures Evaluation"
+  short_description: "Decide whether a POI is closed by rating each research step, then the closure, primary evidence and matching"
+  default_prompt: "Use $poi-closures-evaluator to rate this POI Closures task against the TELUS POI Closures guidelines."

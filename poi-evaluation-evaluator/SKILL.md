@@ -24,6 +24,15 @@ If the listing shows **two pins** (red Pin 1, blue Pin 2), or Hours/Phone/URL of
 `../poi-corrections-2pins-evaluator/SKILL.md` as well: it keeps every rule here but
 changes the option sets, the Eligibility flow, and adds correction formats.
 
+## Not this skill: POI Closures
+
+If the task says *"This POI is believed to be closed"* and rates Research Steps
+(Official Website, Official Social, Street Imagery, Wayback Machine, Crowdsourced
+Review Site, Other Reliable Sources), it is *POI Closures Evaluation*. Use
+`../poi-closures-evaluator/SKILL.md` **instead of** this skill. Its rules contradict
+several of these: Home Based and Mobile are Ineligible there, and a POI that moved is
+Permanently Closed.
+
 ## File Locations
 
 - `references/...` paths are inside this skill's folder.

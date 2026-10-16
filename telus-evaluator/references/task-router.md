@@ -274,6 +274,23 @@ Guideline source: `TELUS-TASKS/POI with Corrections (2 pins)/POI with Correction
 
 Do not rate this with the base POI option sets. `OK Without` and `Missing` do not exist for Hours, Phone or URL here, and choosing them is not possible in the tool.
 
+### POI Closures Evaluation
+
+Use `poi-closures-evaluator` (read `../../poi-closures-evaluator/SKILL.md`). It stands alone and does not layer on `poi-evaluation-evaluator`.
+
+Task template: `TELUS-TASKS/task-templates/poi-closures.md`.
+
+Signals:
+
+- The prompt "This POI is believed to be closed. What is its current status?"
+- `POI Eligibility` offering `Eligible POI` / `Ineligible` / `Can't Verify`.
+- Research Step Ratings for Official Website, Official Social, Street Imagery, Wayback Machine, Crowdsourced Review Site and Other Reliable Sources, each with a URL box, and signals such as `No Signal`, `Address on Official Source` and `Official Source Does Not Exist`.
+- A Closure Rating with `POI Closure Status`, `Primary Evidence`, a `Primary Evidence URL (do not edit)` and a screenshot upload; then `POI Information Matching` with Address and Name as Match / No Match.
+
+Guideline source: `TELUS-TASKS/POI Closures Evaluation /POI Closures Evaluation.pdf` (the folder name ends in a space).
+
+Do not rate this with the POI Evaluation rules. Here a home-based, mobile or appointment-only business is Ineligible, a POI that moved or rebranded is Permanently Closed rather than an address or name error, and Active needs dated activity within 3 months.
+
 ## TELUS Families Without A Dedicated Skill
 
 The workspace contains guidelines for these TELUS task types, but no separate installed skill has been built yet:
