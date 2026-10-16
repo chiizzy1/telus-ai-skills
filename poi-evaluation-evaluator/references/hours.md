@@ -36,6 +36,18 @@ Explicitly barred, even here where they would be allowed for other dimensions:
 That last clause is the trap. An official site that says "see our hours on Google" does
 not license you to use Google's hours.
 
+## Workflow (§10.1.3, a diagram on PDF page 164)
+
+1. **Official website first.** Whenever possible, base the rating on it.
+2. **Official social page only when the website can't confirm the hours**, because
+   it's inconclusive or there is no website.
+3. **Neither confirms them → `Can't Verify`.** Yelp, Google Maps and search results
+   are never a step 4.
+
+TELUS repeated this to all raters in Oct 2026, using Applebee's at 2770 Taylor St.
+Yelp and Google both showed hours, "Confirmed by this business" included, and rating
+from them is penalised. Only the brand's own location page counted.
+
 ## Conflicts (§10.1.1.2)
 
 - Official **website** disagrees with official **social page** → rate on the **website**.

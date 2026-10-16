@@ -65,6 +65,7 @@ SOCIAL = ("facebook.com", "instagram.com", "x.com", "twitter.com", "linkedin.com
 # Barred as a source for HOURS by §10.1.1, even where the official site links to
 # them. Wider than WALLED: these are readable, they just may not be used.
 HOURS_BARRED = ("yelp.com", "tripadvisor.", "google.com/maps", "maps.google",
+                "maps.app.goo.gl", "goo.gl/maps", "google.com/search", "bing.com/search",
                 "bing.com/maps", "mapquest.com", "yellowpages.com", "foursquare.com",
                 "opentable.com", "doordash.com", "grubhub.com", "seamless.com",
                 "ubereats.com", "zomato.com", "here.com")
