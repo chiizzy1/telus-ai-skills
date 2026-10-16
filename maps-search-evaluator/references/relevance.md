@@ -12,7 +12,7 @@ Relevance measures how well a result satisfies the user's query intent. It is ra
 - [Distance](#distance)
 - [Distance by Viewport Position](#distance-by-viewport-position)
 - [Special Viewport Rules](#special-viewport-rules)
-- [Partial Address Does Not Exist](#partial-address-does-not-exist)
+- [Partial Address Does Not Exist](#partial-address-does-not-exist) · [Full Query Address Does Not Exist](#full-query-address-does-not-exist)
 - [City vs. Municipality](#city-vs-municipality)
 - [Unexpected Results](#unexpected-results)
 - [Transit-Specific Relevance Rules](#transit-specific-relevance-rules)
@@ -42,7 +42,7 @@ One Navigational result does **not** prevent other results from satisfying the q
 1. **Rate each result individually.** Ignore the order of results.
 2. **Do not demote duplicates.** Rate each duplicate on its own merits.
 3. **Always rate against the real world.** If a better result exists but isn't shown, demote the shown result(s) while considering the missing one(s).
-4. **Ignore closed/non-existent results when judging distance/prominence.** Only compare against open, existing results.
+4. **Ignore closed/non-existent results when judging distance/prominence.** Only compare against open, existing results (5.1, p33). A result whose name is wrong because the address, phone and pin belong to a different business counts here too: "When rating other results, treat this one as closed/does not exist and don't demote the relevance of other, more distant, results" (10.10, p270).
 5. **Adult content**: Navigational to Bad if the query clearly requests adult content; **Bad** if the query does not imply such intent.
 6. **Extremely inappropriate or illegal content**: Rate **Bad**. If the result would be embarrassing to show users, it's inappropriate.
 
@@ -81,8 +81,9 @@ The query is a category; the result belongs to that category.
 - `[food]` → "La Ciccia" (Italian restaurant) → Category connection.
 
 ### 4. Spell Correction Connection
-The query is misspelled; the result corrects the error. Applies only when no result for the actual misspelled query exists.
+The query is misspelled; the result corrects the error. The guideline's condition (5.1.4, p35): "This kind of connection only applies to obvious issues when no result for the actual query exists at the user's location or when the user intent is clearly satisfied by the spell-corrected results." It also applies "when a query address does not exist but the result address does, correcting the issue and creating a match."
 - `[aple store]` → "Apple Store" → Obvious spelling correction.
+- `[Lodz]` → "Łódź" → Adds the diacritics the user may have missed.
 - `[23 Clair street]` → "23 Clair Boulevard" → No "Clair St" exists near the viewport; "Clair Boulevard" is the most likely intent.
 
 ### 5. Transit Intent Connection
@@ -103,7 +104,7 @@ When query and result addresses differ:
 | Street query, result is just the locality | **Bad** (does not satisfy intent) |
 
 ### 8. Lack of Connection
-No logical relationship between query and result, or the connection won't be obvious to the user → **Bad**.
+No logical relationship between query and result, or the connection won't be immediately obvious to the user → **Bad** (5.1.8, p36–37).
 
 Key examples of lack of connection:
 - `[Raging Waters]` → "2333 South White Rd, San Jose" (address without business name) → **Bad** — users can't tell if this is the right place.
@@ -111,6 +112,9 @@ Key examples of lack of connection:
 - `[macy's]` → "Westfield Valley Fair" (the mall containing Macy's) → **Bad** — result is a mall, not a store.
 - `[costco]` → "Costco Gasoline" → **Bad** — gas station ≠ store, even at the same address.
 - `[costco gas]` → "Costco" (the store) → **Bad** — store ≠ gas station.
+- `[The Pruneyard]` → "Pruneyard Cinemas", same name and address → **Bad** (User Intent) (5.14, p54).
+
+These are Bad because the result doesn't give the user what the query asked for. Sharing a brand or an address is not Bad in itself: a bank query answered by that brand's ATM, an `[ATM]` query answered by a bank branch, an address query answered by the business at that address, and a transit POI at the queried POI are all rated well. See `decided-cases.md` → *Where the guideline rules the other way*, and [Service-Level Mismatch](#service-level-mismatch) below.
 
 ---
 
@@ -149,11 +153,26 @@ The farther a result is from the area of expected results, the less desirable it
 ### Demote for Distance When
 - Other results that satisfy the query and provide the same/similar service are **closer**.
 
+The guideline gives no distance figures for these demotions. "Defining what is close and what is far depends on the context of each individual query" (5.4, p40).
+
+### Category Queries: Significant Increases in Distance
+Category queries follow their own rule (10.7, p234). "Give prominence more weight than distance when rating them." And: "results for category queries are not demoted for distance simply because there is something closer (in the result set or in real life). Instead, use significant increases in distance to group possible results for the appropriate demotions." Judge "significant" against the real-world distribution of all possible results; the guideline says the point where demotion starts "will vary depending on how many or few results are available in a given area". "No results inside the fresh Viewport should be demoted to Bad for distance alone."
+
+| Worked example | Grouping | Source |
+|---|---|---|
+| `[pizza]`, user and fresh viewport in Campbell, CA (many options) | Among the closest results → **Excellent**, and "Other results in the same general range would also receive this rating". Significantly farther → **Good**, "as are all other results in this general range". Significantly farther than many other results → **Acceptable** (−2). | 10.7.1, p235–236 |
+| `[guns]`, fresh viewport in New Braunfels, TX, user outside it | Inside the viewport → **Excellent**. Very close to the viewport → **Excellent**. Significantly farther from the viewport, in a more rural area → **Good**. | 10.7.2, p237–238 |
+| `[bicycle path]`, user and fresh viewport in Kennesaw, GA (fewer possible results) | Closest group → **Excellent**. Significantly more distant group → **Good** (−1). Next group → **Acceptable** (−2) "given the smaller number of possible results in the area". | 10.7.3, p239–240 |
+
+The examples label these demotions "Significant Distance"; the tool's checkbox for them is Distance/Prominence (working practice, not in the guideline).
+
 ---
 
 ## Distance by Viewport Position
 
-> These ladders are restated from the guideline's worked examples. `decided-cases.md` holds them **verbatim with the guideline's own wording** and is the authority if the two ever differ.
+> These ladders restate the guideline's worked examples (5.6–5.11, p42–50). `decided-cases.md` quotes them verbatim. The guideline is the authority: if either file ever differs from it, follow the guideline.
+>
+> Which location to measure from is decided in `user-intent.md` → *Location Intent*. In short: the location intent is explicit when the query states a location: a locality, region, country, postal code or neighbourhood, or a business/chain/category with a street or address modifier (§10.6.3, p219). Then user and viewport are ignored. A query that is only a street name, a partial address, or a street address without a locality is implicit, and user location, viewport and viewport age decide.
 
 ### Many Possible Results (e.g., `[starbucks]`)
 
@@ -164,24 +183,29 @@ The farther a result is from the area of expected results, the less desirable it
 | Close to user, inside viewport | **Excellent** | Closest relevant results. |
 | Farther from user, inside viewport | **Good** (Distance/Prominence) | A bit farther from the closest options. |
 | Even farther, still inside viewport | **Acceptable** (Distance/Prominence) | Still inside viewport but far from user. |
-| Outside viewport, many closer options exist | **Bad** (Distance/Prominence) | Significantly farther with many closer alternatives. |
-| Close to user, outside viewport | **Excellent** | Proximity to user matters more than viewport boundary. |
+| Significantly farther **and** outside viewport, while many locations are close to the user | **Bad** (Distance/Prominence) | Both conditions are needed in this configuration (p43). |
+| Close to user, outside viewport | **Excellent** | "in close proximity to the user, even if they are outside the viewport" (p43). |
 
 **User OUTSIDE fresh viewport:**
 
 | Result Position | Rating | Explanation |
 |----------------|--------|-------------|
-| Inside viewport | **Excellent** | All results inside the viewport receive no distance demotion. |
-| Outside viewport, many results inside | **Bad** (Distance/Prominence) | Many closer options inside the viewport. |
+| Inside viewport | **Excellent** | All results inside the viewport receive no distance demotion (p44). |
+| Outside viewport, many possible results inside it | **Bad** (Distance/Prominence) | "rate Bad for results outside it", counting results not returned for rating too (p44). |
+| Outside a large viewport that holds a limited number of possible results; result relatively close | **Good** or **Acceptable** (Distance/Prominence) | "Because there are a limited number of possible results within the viewport and this one is relatively close, demote to Good or Acceptable" (`[great wolf lodge]`, 5.11, p49). |
+
+**Stale viewport:** "the user's position is considered the location intent whether the user is inside or outside of the viewport" (p41; 11.4, p275). Demote by distance from the user. If the user location is missing, use the stale viewport.
 
 ### Few Possible Results (e.g., `[zara]` with only a few stores)
-Be **more lenient** on distance. Because there are fewer options:
+Be **more lenient** on distance (5.7, p45). Results a bit farther away group together in Good; significantly farther ones drop further:
 
 | Result Position | Rating | Explanation |
 |----------------|--------|-------------|
-| Closest result (even outside viewport) | **Excellent** | Closest available, even if not in viewport. |
-| Second/third closest, moderate distance | **Good** (Distance/Prominence) | Fewer options justify leniency. |
-| Significantly farther than others | **Acceptable** (Distance/Prominence) | Still relevant given limited options. |
+| Closest result (even outside viewport) | **Excellent** | "the closest Zara location, even when outside the fresh viewport". |
+| A bit farther away from the user/viewport | **Good** (Distance/Prominence) | Several results can share Good: Zara ②, ③ and ④ all do. |
+| Significantly farther than the others | **Acceptable** (Distance/Prominence) | Zara ⑤: "located significantly further away than the second closest stores". |
+
+**User inside a large fresh viewport, few results** (`[great wolf lodge]`, 5.11, p50): the two closest → **Excellent**; inside the viewport but significantly farther with closer options → **Good**; inside the viewport but very far from the user → **Acceptable**; very far from the user **and** outside the fresh viewport → **Bad** (Distance/Prominence).
 
 ### Rural Areas
 Results are often farther away. Apply **greater leniency** on distance. Similar to "few possible results" but with emphasis on distance tolerance.
@@ -200,7 +224,7 @@ Results inside the fresh viewport can be demoted for distance, but **cannot be r
 Results inside the fresh viewport receive **no distance demotion**. Exception: If the viewport is extremely large (e.g., an entire continent), results within it that wouldn't realistically be useful can be demoted.
 
 ### Large Viewport Exception
-When the viewport is large but there are a limited number of relevant results within it, the results may still be useful and should not be automatically demoted.
+With the user outside a large fresh viewport that holds a limited number of possible results, the results within it "still might be useful or interesting" and are not demoted; results just outside it that are relatively close go to Good or Acceptable (5.11, p49).
 
 ---
 
@@ -210,6 +234,14 @@ Relevance is rated independently of data accuracy, including addresses that don'
 - **Do not demote existing addresses** because closer non-existent addresses are returned.
 - Evaluate distance **separately** for existent and non-existent addresses.
 - A non-existent address close to the user can still be rated **Excellent** for relevance (because relevance ignores data issues). Its address accuracy would be rated "Address Does Not Exist."
+- Worked example `[2373 chestnut]`, user and fresh viewport around Half Moon Bay, CA (5.12, p51): 2373 Chestnut St, San Francisco (the only one that exists) → **Excellent**; 2373 Chestnut St, Redwood City (closer, does not exist) → **Excellent**, Address Incorrect – Address does not exist; 2373 Chestnut St, Oakland (significantly farther, does not exist) → **Good/Acceptable** (Distance/Prominence).
+
+### Full Query Address Does Not Exist
+When research shows the full queried address doesn't exist (10.3, p202–203; 11.5, p275–276):
+- **The closest verified address on the same street, in the same city and state** → **Excellent**. "For a locale that uses the rule of even numbers on one side of the street and the odd numbers on the other, we need to return the closest existing address on the same side of the street as the query. If the rule of odds and evens does not apply then the closest numeric number will be considered correct." (`[2001 Duncan St, San Francisco]` → 1099 Duncan St, p276.)
+- **The same non-existent address** → **Excellent**; Address Incorrect – Address does not exist; Pin Can't Verify.
+- **The queried street without a street number** → **Acceptable** (User Intent).
+- The navigational question is always **No**.
 
 ---
 
@@ -233,25 +265,51 @@ When a straightforward query produces unexpected results:
 - Result can satisfy secondary intent due to **prominence** or **transit intent**.
 - Promoting for prominence → only for internationally prominent POIs.
 
-Key rules:
-- Street query → single business on that street → **Bad** (too specific for a broad query).
-- Street query → single address on that street → **Bad** (too specific).
-- POI query → transit stop at that POI → **Good/Acceptable** (secondary transit intent).
-- City query → famous landmark in that city → **Good** (prominence promotion, if internationally prominent).
+Key rules (5.14, p52–54):
+- Street query → single business on that street → **Bad** (User Intent), too specific for a broad query (`[stevens creek blvd cupertino]` → Happy Lamb Hot Pot).
+- Street query → single address on that street → **Bad** (User Intent), too specific.
+- Neighbourhood query → a single restaurant in it → **Bad** (User Intent) (`[soho]` → Mildreds Restaurant).
+- Intersection query → bus stop named after that intersection → **Good/Acceptable** (User Intent): "users tend to look for intersections when seeking transit POIs" (`[mission & 14th street]`). Choose Good when it is strongly likely to satisfy the intent, Acceptable when less likely (p53).
+- City query → the airport within that city → **Good** (User Intent), "which satisfies the secondary transit intent" (`[san francisco]` → San Francisco International Airport, p54).
+- Address query → the business at that address → **Navigational**: "Including the business name provides additional correct information" (`[One Ferry Building #3 San Francisco, California 94111]` → The Slanted Door, p54).
+- Business + address query → the bare address → **Bad** (User Intent) (`[The Slanted Door One Ferry Building #3 …]` → One Ferry Building #3, p54).
+- Mall query → a cinema inside it sharing its name and address → **Bad** (User Intent) (`[The Pruneyard]` → Pruneyard Cinemas, p54).
+- City query → famous landmark in that city → **Good** (User Intent), only if internationally prominent (`[Sydney]` → Sydney Opera House, p39; `[Agra]` → Taj Mahal, p40).
 
 ---
 
 ## Transit-Specific Relevance Rules
 
-### POIs and Transit Intent
-Non-transit POIs can be associated with transit POIs sharing the same name. Consider prominence to decide if both can be the intent.
-- `[Piccadilly Circus]` → Both the square AND the station are internationally prominent → Both **Excellent**.
-- `[Dam Square]` → The square is Navigational; the tram stop (Dam Square Line 2) is **Good/Acceptable** — not prominent.
+### Multiple Transit POIs with the Same Name (5.15, p54)
+Large transit POIs often hold several means of transport at one location (an airport with a train station, a station that is a hub for trains, metros and buses). "Other transit POIs at the queried transit POI should be treated as secondary intent with an initial rating of **Good**, but can also be considered **Acceptable** if the result is less likely to satisfy the user's intent. Additional demotions can be applied based on the prominence of the returned feature."
 
-### Transit Queries
-- If a query has clear navigational intent for a specific station, all other station results are **Bad**.
-  - `[12th st oakland bart]` → "12th St. Oakland Station" = **Navigational**; "19th St. Oakland Station" = **Bad** (different station, doesn't satisfy specific intent).
-- If the query names a locality + transit, results within the locality are Excellent; stations in neighboring localities are **Good** (distance demotion); far-away stations are **Bad**.
+### POIs and Transit Intent (5.16, p55–56)
+A non-transit POI can be associated with a transit POI with the same name. Use local knowledge and prominence research to learn whether the query has a distinct navigational intent or whether both POIs are prominent enough to be the intent.
+
+| Query | Result | Rating | Guideline's reason |
+|---|---|---|---|
+| `[hamburg airport]`, user and fresh viewport in Germany | Hamburg Airport | **Navigational** | The queried airport. |
+| | Hamburg Airport Station | **Good** (User Intent) | The train station at the airport. |
+| | Lufthansa Basis | **Bad** (User Intent) | A small bus stop serving the Lufthansa training center; it "does not share the same name as the queried transit. Therefore, the result is not relevant." |
+| `[Embarcadero Station]`, user and fresh viewport in San Jose, CA | Embarcadero Station (BART) | **Navigational** | A unique transit station. |
+| | Ferry Building & Embarcadero Station (historic streetcar) | **Acceptable** (User Intent & Distance/Prominence) | The name includes the queried station name, "but has low prominence, given that there is a unique Embarcadero Station". |
+| `[mall of America]`, user and fresh viewport in Minnesota | Mall of America | **Navigational** | The POI requested. |
+| | Mall of America Station | **Good/Acceptable** (User Intent & Distance/Prominence) | Same name as the POI, but "not prominent and therefore demoted". |
+| `[Piccadilly circus]`, user and viewport in London | Piccadilly Circus (square) and Piccadilly Circus Station | **Excellent** (both) | "As both features are equally prominent, it is hard to establish a distinct user intent." |
+| `[dam square]`, user and viewport in Amsterdam | Dam Square | **Navigational** | The famous square. |
+| | Dam Square Line 2 (tram stop) | **Good/Acceptable** (Distance/Prominence) | On an adjacent street and not prominent. |
+
+### Transit Queries (5.16.1, p56–59)
+"In general, the fewer the results that satisfy the user intent, the farther away the results can be and still be considered relevant. The more available results that can satisfy the user intent, the closer they need to be." When a result is promoted to Navigational, other results that could satisfy the intent "should be demoted further for distance and prominence".
+
+| Situation | Rating | Example |
+|---|---|---|
+| Clear navigational intent for one specific station | That station **Navigational**; every other result **Bad** | `[12th st oakland bart]` → 12th St. Oakland Station Navigational; 19th St. Oakland Station Bad (User Intent) (p57) |
+| Station query for a locality; one station's name matches the query exactly | That station **Navigational**; other stations inside the locality **Excellent** | `[BART daly city]` → Daly City Station (p57); `[stockport station]` → Stockport Station Navigational, Davenport and Heaton Chapel Excellent (p58) |
+| Station query for a locality; no station name matches exactly | Every station inside the locality **Excellent** | `[san jose station]` → San Jose Diridon and Tamien (p58) |
+| Station just outside the locality, in a neighbouring one | **Good** (Distance/Prominence) | Colma Station (p57); Burnage Station (p58); Lawrence Caltrain Station (p58) |
+| Station in a neighbouring locality but farther away than those | **Acceptable** (Distance/Prominence) | San Francisco International Airport Station for `[BART daly city]`, "farther away than the Colma station" (p57); Sunnyvale Caltrain Station for `[san jose station]` (p59) |
+| Station far from the queried one | **Bad** (Distance/Prominence) | Palo Alto Train Station for `[san jose station]` (p59) |
 
 ### Stops vs. Stations
 - **Station** = larger structure with platforms, ticketing, enclosed areas.
@@ -259,7 +317,9 @@ Non-transit POIs can be associated with transit POIs sharing the same name. Cons
 - All stations are stops, but NOT all stops are stations.
 - **Station query → stop result** = **Bad** (User Intent).
 - **Stop query → station result** = OK (stations satisfy stop intent).
-- **Category `[bus stops]`** → rate mainly on distance from user. Large bus hubs should be promoted even if farther; small stops close to user should not be demoted because a larger hub exists farther away.
+- **Category `[bus stops]`** → rate mainly on distance from the user location or fresh viewport and on the physical size of the stop. Large bus hubs should be promoted even if farther; small stops close to user should not be demoted because a larger hub exists farther away (5.16.2, p59).
+- `[bus station in san francisco]`, user and viewport in San Francisco (p60): Greyhound Lines, 200 Folsom St → **Excellent**; small local bus stops → **Bad** (User Intent); Sacramento Bus Station → **Bad** (Distance/Prominence), "quite far from San Francisco. There are closer real world results we could return."
+- `[bus stop]`, user and viewport in Chicago (p60): Chicago Bus Station (Greyhound) and a nearby stop → **Excellent**; a stop in Worth, IL → **Bad** (Distance/Prominence), "there are many bus stops closer to the user in the real world".
 
 ---
 
@@ -276,12 +336,18 @@ Non-transit POIs can be associated with transit POIs sharing the same name. Cons
 
 ## Service-Level Mismatch
 
+5.18, p61–63:
+
 | Scenario | Initial Rating |
 |----------|---------------|
-| Query asks for specific service level (e.g., `[walmart supercenter]`), result is a lower service level (e.g., Walmart Neighborhood Market) | **Good** (User Intent) — satisfies intent but to a lesser degree. |
+| Query asks for specific service level (e.g., `[walmart supercenter]`), result is a lower service level (e.g., Walmart Neighborhood Market) | **Good** (User Intent), then demote as needed for how well it satisfies the intent. |
+| Query asks for an outlet store (`[nordstrom rack]`), result is the full-price store (Nordstrom) | **Good** (User Intent): "The result satisfies the query intent, but to a lesser degree." |
 | Query asks for generic brand (e.g., `[walmart]`), result is a higher service level (e.g., Walmart Supercenter) | **Excellent** — more service than requested still satisfies intent. |
-| Query doesn't specify service type (e.g., `[bank of america]`), result is ATM or branch | **Excellent** — any relevant result is acceptable. |
-| Query asks for one specific brand, result is a competitor (e.g., `[burger king]` → McDonald's) | **Bad** — different business entirely, even if similar service. |
+| Query doesn't specify the type of service (`[walmart]` → Walmart Neighborhood Market) | **Excellent**: "any Walmart can be rated Excellent. Demote further for distance." |
+| Query is for a bank or general bank brand (`[bank of america]`), result is that brand's ATM or branch | **Excellent**: "an ATM or a branch location of that specific brand are equally relevant." |
+| `[ATM]`, result is a bank branch | **Excellent**: "Since many branches contain ATMs … this result usually fulfills the user's intent." If research shows the branch offers no cash services → **Bad**. |
+| `[ATM]`, result is an ATM inside another business (Citibank ATM 7-Eleven) | **Excellent** — satisfies the primary intent of the category. |
+| Query asks for one specific brand, result is a competitor (e.g., `[burger king]` → McDonald's) | **Bad** (User Intent) — different business entirely, even if similar service. |
 
 ---
 

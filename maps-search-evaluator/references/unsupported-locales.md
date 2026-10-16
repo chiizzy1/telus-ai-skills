@@ -43,8 +43,16 @@ Both are counter-intuitive and worth memorising:
 
 - An Irish **building or estate name** occupies the street-number slot. A wrong building
   name is `Incorrect – Street Number` even though a full address is otherwise present.
-- A missing **sub-locality** where the locale requires one is
-  `Incorrect – Country-Specific Issue`, not `Incorrect – Locality`.
+- The New Zealand row is the PDF's only sub-locality example: a suburban address whose
+  sub-locality (Caversham, confirmed on the official address-finder site) is missing is
+  rated `Incorrect – Country-Specific Issue`. Keep `Country-Specific Issue` to that case.
+
+**Everywhere else, a wrong or missing required sub-locality is `Incorrect – Sub-Locality`.**
+The global guideline (March 2025, 7.1.4, p93): "rate a wrong sub-locality as Incorrect –
+Sub-Locality. This is also true if the sub-locality is required but missing." The two
+sources conflict on this point, and the Unsupported Locales PDF (Version 1, file created
+August 2022) is the older one. Don't generalise the NZ example to other markets, and
+don't use `Incorrect – Locality` for a missing sub-locality.
 
 ## Diacritics, language and script
 
@@ -53,9 +61,9 @@ results without it generally are **not** — the user took the trouble to type i
 Exceptions: no matching result carries the diacritic, or omitting it is a common
 misspelling.
 
-**POI and business names.** Verify against official resources and treat a wrong or missing
-diacritic as a minor or moderate misspelling — so `Partially Correct`, not `Incorrect`,
-unless the name becomes unrecognisable.
+**POI and business names.** Verify against official resources and rate a wrong or missing
+diacritic "as a minor or moderate misspelling" (the PDF cites Search GLs 6.3; in the March
+2025 guideline that is 6.2.2.1, p76) — so `Partially Correct`.
 
 **Address components.**
 
@@ -70,9 +78,14 @@ unless the name becomes unrecognisable.
 
 - **Claimed social media pages are official resources**, and many markets use them instead
   of websites. See `research-evidence.md`.
-- **Government and cadastral maps** are the strongest pin resource in an unfamiliar market
-  — they carry property lines, which makes the correct rooftop identifiable in satellite
-  view. Reach for these before guessing from imagery alone.
+- **No official resources**: rate on consensus among multiple reliable sources. "Some
+  resources, like data aggregators, spammy directory sources, etc., are unreliable, and
+  consensus between unreliable resources should be disregarded" (PDF section 1, quoting
+  global 8.1.1, p101).
+- **Up-to-date government or cadastral maps** are reliable pin resources in a new market
+  — they usually carry property lines, which makes the correct rooftop easier to identify
+  in satellite view. Reaching for them before guessing from imagery alone is working
+  practice, not in the guideline.
 - Third-party map and street-imagery sites can be reliable; prefer the most recently
   updated one you can find.
 

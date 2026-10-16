@@ -78,17 +78,17 @@ The status field never decides the checkbox. The checkbox never decides relevanc
 
 ### What the checkbox means
 
-Check it when research shows the result is:
+Check it when research shows the result is (4.2, p30):
 
 - **Closed** — permanently shut down, no longer operating
-- **Non-existent** — no such business at the listed address, or never existed
+- **Non-existent** — no such business at the listed address, or never existed. **Not** when all the result's information except the name (address, phone, pin, URL) points to a real business at that address: that is a wrong name, so rate Name `Incorrect` (Name Issue) and rate address and pin as usual (The Lot Bar p267–268; Paula's Professional Dog Grooming p269–270). See [Closed/non-existent vs. merely wrong data](#closednon-existent-vs-merely-wrong-data).
 - **Randomly moving** — e.g. a food truck with no fixed schedule
 - **A non-recurring past event** with no remaining significance and no maps intent
 
 Requirements and consequences:
 
 - Applies to **business/POI results only** — never to address-type results.
-- Requires **evidence** that the business is no longer operational.
+- Requires **evidence**: "Use this checkbox to indicate a POI has closed only if there is evidence to prove the business indicated in the result is no longer operational" (4.3, p31). Working practice (not in the guideline): a 404 on a guessed URL proves nothing, and neither does a branch missing from a chain locator, an aggregator listing, or a search snippet on its own.
 - **Checking it leaves only relevance rateable.** Name, Address, and Pin are hidden. Do not produce those ratings, and do not describe what they would have been.
 - You must still give a relevance rating, made **as if the place were open and did exist**.
 
@@ -98,9 +98,13 @@ Closure is never by itself grounds for `Bad`. You may find independent reasons t
 
 ### Closed/non-existent vs. merely wrong data
 
-If the entity actually exists nearby but the result's name or address is wrong, that is a **data-accuracy problem**, not non-existence. Use the data drop-downs and leave the closure box unchecked.
+If the entity actually exists nearby but the result's name or address is wrong, that is a **data-accuracy problem**, not non-existence. Use the data drop-downs and leave the closure box unchecked (4.2.1, p31; 10.10, p265–272).
 
-Worked case from the guideline: a `Caribou Coffee` result carries the chain's official URL and a phone number matching a real nearby Caribou, but the street address belongs to a Nike store in the same shopping centre. The business plainly exists — so the box stays unchecked and the fault is recorded as `Address Accuracy: Incorrect – Street Number, Street Name`, with Name `Correct` and Pin `Perfect`.
+Worked cases from the guideline:
+
+- **Wrong address.** A `Caribou Coffee` result carries the chain's official URL and a phone number matching a real nearby Caribou, but the street address belongs to a Nike store in the same shopping centre. The business plainly exists — so the box stays unchecked and the fault is recorded as `Address Accuracy: Incorrect – Street Number, Street Name`, with Name `Correct` and Pin `Perfect` (p266). Pottery Barn, with its address belonging to a nearby Wells Fargo, is the same (p267).
+- **Wrong name.** `[bar]` → "The Lot Bar": the address, phone and pin all belong to Round Corner Tavern and there is no Lot Bar nearby. "Because all result information except for the name listed points to the Round Corner Tavern, we will consider the name incorrect for this result." Name `Incorrect` (Name Issue), Address `Correct`, Pin `Perfect`, relevance `Excellent` (p267–268). `[santa's dog grooming]` → "Santa's Professional Dog Grooming": address, URL and phone belong to Paula's Professional Dog Grooming, so the name is `Incorrect` and the box stays unchecked (p269–270).
+- **Effect on the other results.** For the wrong-name case: "When rating other results, treat this one as closed/does not exist and don't demote the relevance of other, more distant, results. This is so that a valid result that's farther away won't be demoted solely due to this naming error." (p270)
 
 ### Temporarily closed
 
@@ -108,10 +112,18 @@ Treat a temporarily closed business **as open** when the closure is announced on
 
 ### When evidence cannot settle it
 
-- Assume the business **could exist**.
-- Rate Name, Address, and Pin as `Can't Verify`.
-- Exception: an obvious data fault stays rateable — a missing mandatory address component, or a pin in the ocean.
-- If the evidence is genuinely **tied**, or you are rating **Search Relevance only**, check the closed/non-existent box and rate relevance as if the entity did exist.
+Two different situations, with different outcomes.
+
+**You can't decide for lack of resources** (4.3, p31): "assume the business could exist and rate the name, address, and pin accuracy as Can't Verify (unless there is an obvious data issue like a missing mandatory address component or a pin in the ocean)." Leave the box unchecked.
+
+**You researched it and the result's information conflicts** (10.10, p266–272). Check the closed/does not exist box and rate relevance as if the entity existed when:
+
+- the result information "does not overwhelmingly point" to that business at that location (`[holiday inn]`: address is a Sonesta, the phone belongs to no business, the URL points to no particular Holiday Inn, and there's no Holiday Inn nearby, p268);
+- "no clear consensus of what the result is pointing to can be made" (`[gas station]`: Shell name and URL, Mobil address and phone, p270–271);
+- the data belongs to other entities and there is no evidence the business exists, or the data is ambiguous and doesn't represent a single POI (`[dinosaur]` → Dinosaur Inc; a job-opening result, p272);
+- there is "a tie in the evidence", or you are rating **Search Relevance only** (p266).
+
+Before any of these, rule out the data-fault cases above: a same-name business close by means a wrong address, and all data except the name pointing to a real business means a wrong name.
 
 ---
 
@@ -131,7 +143,8 @@ Whatever the status says, research the real-world state. The status may be wrong
 | Closed / does not exist | none | **Yes** | Hidden |
 | Open / exists | `PERMANENT_CLOSURE` | No — it is open | Rateable |
 | Closed / does not exist | `PERMANENT_CLOSURE` | **Yes** | Hidden |
-| Cannot determine | either | No | `Can't Verify` |
+| Cannot determine, for lack of resources | either | No | `Can't Verify` (p31) |
+| Researched, information conflicts with no clear consensus | either | **Yes** | Hidden (p266–272) |
 
 The third row is the one people get wrong: a business that research shows is **open** does not get the closed box just because the tool displays `PERMANENT_CLOSURE`. Its data fields stay rateable.
 

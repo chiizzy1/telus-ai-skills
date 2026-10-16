@@ -20,6 +20,7 @@ Task file schema (see scripts/task.example.json):
 
     {
       "query": "Biggby Coffee",
+      "query_type": "chain",                # optional; "category" prints the p234 distance rule
       "viewport_age": "STALE",              # FRESH | STALE | MISSING
       "user": "44.7610473,-85.5889892",     # or null when not shown
       "user_in_viewport": false,            # from the Show All frame
@@ -89,6 +90,33 @@ CLOSURE_PATTERNS = [
     r"report(?:s|ed)? this location has closed",
 ]
 TEMP_PATTERNS = [r"temporarily closed", r"closed for renovation", r"reopening soon"]
+
+# Printed under every Phase 2 pin block. The recon measures distances and names the
+# nearest OSM feature; neither is a pin rating. A previous version turned "pin within
+# 40 m of the claimed address" into a "one multi-tenant building, not the wrong unit"
+# verdict, and a first-word name match into "corroborates Perfect". The guideline has
+# neither rule: pins are rated on the tool's layers, independently of the address.
+PIN_FACTS_NOTE = ("Facts only, not a rating. Rate the pin on the TryRating layers, on "
+                  "whichever of satellite/hybrid and vector is more generous to it (p125). "
+                  "Pins are rated independently of the address (p115), so neither the "
+                  "distance nor the OSM name decides the rating. Exception: a back office or "
+                  "business with no physical location is rated by the address in the result "
+                  "(p231).")
+
+# §10.7, p234, quoted. Printed next to the Phase 3 ranking whenever the query is, or
+# may be, a category query, because a distance-sorted table invites exactly the
+# demotion this rule forbids.
+CATEGORY_RULE = ("Category queries (§10.7, p234): give prominence more weight than distance. "
+                 "\"Results for category queries are not demoted for distance simply because "
+                 "there is something closer (in the result set or in real life). Instead, use "
+                 "significant increases in distance to group possible results for the "
+                 "appropriate demotions.\" No result inside the fresh viewport is demoted to "
+                 "Bad for distance alone.")
+
+# The guideline says "If no results can be found in or near the viewport, use the user
+# location as a secondary location intent" (p24-25) and gives no distance for "near".
+# 25 km is this script's working practice, not a guideline figure.
+VIEWPORT_FALLBACK_KM = 25
 
 
 # --------------------------------------------------------------------------
@@ -238,7 +266,22 @@ def phase0(task: dict) -> dict:
         if not coords:
             refuse("Query says 'near me' but `user` coordinates are missing.")
     else:
-        if age == "STALE":
+        if age not in ("FRESH", "STALE", "MISSING"):
+            refuse(f"Unrecognised viewport_age {age!r}. Use FRESH, STALE or MISSING.")
+        if not user:
+            # p24-25: "When the user is missing, the viewport is the location intent"
+            # (fresh) and "Use the stale viewport as location intent when the user
+            # location is missing" (stale). Refusing here used to claim the intent
+            # resolved to a user who was not there.
+            intent, basis, columns, coords = (
+                "the viewport",
+                "Rule 3 — user location is missing, so the viewport is the location "
+                "intent, fresh or stale (p24-25).",
+                "Distance to Viewport", task.get("viewport_coords"))
+            if not coords:
+                refuse("`user` is missing, so the viewport is the location intent and "
+                       "`viewport_coords` is required to rank candidates from it.")
+        elif age == "STALE":
             intent, basis, columns, coords = ("user location",
                                               "Rule 3 — a STALE viewport is ignored outright.",
                                               "Distance to User", user)
@@ -257,10 +300,6 @@ def phase0(task: dict) -> dict:
                 if not coords:
                     refuse("Intent resolves to the viewport, so `viewport_coords` "
                            "is required to rank candidates from it.")
-        else:
-            refuse(f"Unrecognised viewport_age {age!r}. Use FRESH, STALE or MISSING.")
-        if not coords:
-            refuse("Location intent resolves to the user but `user` is missing.")
 
     return {"intent": intent, "basis": basis, "columns_that_matter": columns,
             "intent_coords": coords, "user_coords": user,
@@ -291,11 +330,12 @@ def phase1(task: dict, run_id: str, fast: bool) -> tuple[dict, Path | None, list
             missing.append(f"#{r.get('n')} {r.get('name')}")
     if missing:
         refuse("These business results have no `url` and no `url_unavailable` reason: "
-               + "; ".join(missing) + ".\nPhase 1 is per-result and not optional. A "
-               "brand locator index does NOT stand in for a result's own listing — a "
-               "chain drops a closed store silently, so absence there produces no signal. "
-               "Give each result its own listing page (the operator's store page, or a "
-               "listing site that shows a closure banner).")
+               + "; ".join(missing) + ".\nPhase 1 is per-result and not optional. "
+               "Give each result the URL in its pop-up, or its own page found by search "
+               "(the operator's store page, or a listing that shows its status). Do not "
+               "build a URL from a pattern: a guessed URL that 404s proves nothing, because "
+               "closure needs evidence the business is no longer operational (p31). A brand "
+               "locator index does not stand in for a result's own page either.")
 
     urls += list(task.get("extra_urls") or [])
 
@@ -337,7 +377,8 @@ def phase1(task: dict, run_id: str, fast: bool) -> tuple[dict, Path | None, list
     # A file is not a fetch. Verify each one actually carries readable text and
     # was not a bot wall.
     parsed = [_read_page(p) for p in pages]
-    # A 404 is not an unchecked page — it is a finding, reported by Phase 4.
+    # A 404 is listed separately by Phase 4 as "page not found". It is neither a read
+    # page nor closure evidence.
     unchecked = [f"{d['url']} (HTTP {d['code'] or '?'}"
                  + (", blocked" if d["blocked"] else ", empty") + ")"
                  for d in parsed if not d["usable"] and d["code"] != 404]
@@ -352,13 +393,30 @@ def phase1(task: dict, run_id: str, fast: bool) -> tuple[dict, Path | None, list
 # Phase 2 — reverse-geocode every pin, with the delta
 # --------------------------------------------------------------------------
 
+def pin_note(row: dict) -> str:
+    """The Phase 2 note for one pin: what was measured, never what it means for the rating.
+
+    Pure function of the row so the tests can pin its wording down without a network.
+    """
+    if not row.get("reverse"):
+        return "Reverse lookup failed — judge the pin on the supplied frames alone."
+    nearest = row["reverse"].split(",")[0].strip()
+    parts = [f"OSM's nearest mapped feature is “{nearest}”."]
+    if row.get("pin_to_claimed_m") is not None:
+        parts.append(f"The pin is {row['pin_to_claimed_m']} m from where OSM geocodes "
+                     "the claimed address.")
+    return " ".join(parts)
+
+
 def phase2(results: list[dict]) -> list[dict]:
     out = []
     for r in results:
         row = {"n": r.get("n"), "name": r.get("name"), "claimed": r.get("address")}
         if not r.get("coords"):
             row.update(reverse=None,
-                       note="NO PIN SHOWN — a missing pin is Wrong (rating-contract.md)")
+                       note="NO PIN COORDINATES GIVEN. If the pin is truly missing (the tool "
+                            "then shows a map centred on De Anza Blvd and Stevens Creek "
+                            "Blvd), it is Wrong (p129); otherwise add its coordinates.")
             out.append(row)
             continue
         lat, lng = _coords(r["coords"])
@@ -372,11 +430,11 @@ def phase2(results: list[dict]) -> list[dict]:
             row["delta_m"] = round(
                 _km((lat, lng), (float(data["lat"]), float(data["lon"]))) * 1000)
 
-        # Forward-geocode the CLAIMED address and measure the pin against it.
-        # The reverse lookup only says what is nearest; this says whether the pin
-        # is where the result claims to be, which is the actual pin question.
-        # Without it, a pin resolving to a neighbouring door reads as "wrong unit"
-        # when the two addresses may be 4 m apart in one building.
+        # Forward-geocode the CLAIMED address and measure the pin against it, as
+        # context only. It is not the pin question: pins are rated against where the
+        # result really is, independently of its address (p115), and the claimed
+        # address may itself be wrong (Caribou Coffee, p266-267). The exception is a
+        # back office or business with no physical location, rated by its address (p231).
         if r.get("address"):
             time.sleep(PAUSE)
             fwd = _get(f"{NOMINATIM}/search?"
@@ -389,21 +447,7 @@ def phase2(results: list[dict]) -> list[dict]:
                 row["pin_to_claimed_m"] = None
                 row["claimed_geocode"] = "claimed address did not geocode"
 
-        name = (r.get("name") or "").lower().split()
-        rev = (row["reverse"] or "").lower()
-        if not row["reverse"]:
-            row["note"] = "reverse lookup failed — judge the pin on the frame alone"
-        elif name and name[0] in rev:
-            row["note"] = "pin resolves to the result itself — corroborates Perfect"
-        elif (row.get("pin_to_claimed_m") or 9999) <= 40:
-            row["note"] = (f"reverse names a different feature, but the pin is only "
-                           f"{row['pin_to_claimed_m']} m from the CLAIMED address — "
-                           "consistent with one multi-tenant building. Do not read this "
-                           "as the wrong unit")
-        else:
-            row["note"] = ("PIN RESOLVES TO A DIFFERENT FEATURE. Check whether they share "
-                           "one building before concluding Next Door; there is no Next Door "
-                           "inside a shared space")
+        row["note"] = pin_note(row)
         out.append(row)
         time.sleep(PAUSE)
     return out
@@ -412,6 +456,20 @@ def phase2(results: list[dict]) -> list[dict]:
 # --------------------------------------------------------------------------
 # Phase 3 — candidate set and ranking
 # --------------------------------------------------------------------------
+
+def category_note(task: dict) -> str | None:
+    """The p234 rule to print beside the ranking, or None when it cannot apply.
+
+    `query_type` is optional. When it is absent the rule is printed conditionally,
+    because the script cannot tell a category query from a chain query by itself.
+    """
+    qt = (task.get("query_type") or "").strip().lower()
+    if qt == "category":
+        return "This is a category query. " + CATEGORY_RULE
+    if not qt:
+        return "If this is a category query: " + CATEGORY_RULE
+    return None
+
 
 def phase3(task: dict, intent_coords: str, terms: list[str]) -> dict:
     ilat, ilng = _coords(intent_coords)
@@ -468,7 +526,7 @@ def phase3(task: dict, intent_coords: str, terms: list[str]) -> dict:
 # --------------------------------------------------------------------------
 
 def phase4(pages: list[Path], result_urls: dict[str, str], pins: list[dict]) -> dict:
-    hits, temp, scanned = [], [], []
+    hits, temp, scanned, not_found = [], [], [], []
     parsed = [_read_page(p) for p in pages]
 
     # Everything we actually READ. If a result's own name turns up in here, it is
@@ -479,9 +537,10 @@ def phase4(pages: list[Path], result_urls: dict[str, str], pins: list[dict]) -> 
     # BitBranding in a mixed-use development.)
     corpus = " ".join(d["body"].lower() for d in parsed if d["usable"])
 
-    # Cheapest closure signal there is, and it needs no fetch: the pin resolves to
-    # a DIFFERENT named business at the SAME street number. That is what a rebrand
-    # or a successor tenant looks like in the data.
+    # Cheapest closure lead there is, and it needs no fetch: the pin resolves to a
+    # DIFFERENT named business at the SAME street number. That is what a rebrand or
+    # a successor tenant looks like in the data, but a co-tenant looks the same, so
+    # it is a lead to research and never closure evidence by itself (p31).
     for row in pins:
         rev, claimed = row.get("reverse") or "", row.get("claimed") or ""
         m = re.match(r"\s*(\d+)", claimed)
@@ -512,15 +571,18 @@ def phase4(pages: list[Path], result_urls: dict[str, str], pins: list[dict]) -> 
         d = _read_page(p)
         url, owner = d["url"], result_urls.get(d["url"])
 
-        # A 404 on the operator's own store page is the strongest closure signal
-        # available, and it never appears in the body text. Chains delist a closed
-        # store rather than announcing it.
+        # A 404 is NOT a closure signal. A guessed, moved or mistyped URL 404s just
+        # the same, and the guideline asks for "evidence to prove the business
+        # indicated in the result is no longer operational" (p31). A previous version
+        # filed every 404 as "positive evidence of closure", which is how one wrong
+        # URL guess could tick the checkbox and wipe three data ratings.
         if d["code"] == 404:
-            hits.append({"url": url, "pattern": "HTTP 404 on the result's own listing",
-                         "owner": owner,
-                         "context": "The operator's page for this store no longer exists. "
-                                    "Chains delist closed stores silently — treat this as "
-                                    "positive evidence of closure and confirm."})
+            not_found.append({"url": url, "owner": owner,
+                              "context": "Page not found. This proves nothing about the "
+                                         "business: the URL may be guessed, moved or "
+                                         "mistyped. Find the result's current page by "
+                                         "search; closure needs evidence the business is "
+                                         "no longer operational (p31)."})
             continue
         if not d["usable"]:
             continue
@@ -538,7 +600,8 @@ def phase4(pages: list[Path], result_urls: dict[str, str], pins: list[dict]) -> 
             if re.search(pat, low):
                 temp.append({"url": url, "pattern": pat})
                 break
-    return {"scanned": scanned, "closed_signals": hits, "temporary_signals": temp}
+    return {"scanned": scanned, "closed_signals": hits, "temporary_signals": temp,
+            "not_found": not_found}
 
 
 # --------------------------------------------------------------------------
@@ -549,13 +612,24 @@ def write_report(run_dir: Path, run_id: str, task: dict, p0, p2, p3, p1, p4) -> 
     L = [f"# Maps recon — {run_id}", ""]
 
     if p4.get("closed_signals"):
-        L += ["## ⚠ CLOSURE SIGNALS FOUND", "",
-              "Research the real-world state before rating. A confirmed closure means the "
+        L += ["## ⚠ CLOSURE LEADS FOUND", "",
+              "Research each one before rating; none is closure evidence by itself. The "
+              "checkbox needs \"evidence to prove the business indicated in the result is "
+              "no longer operational\" (p31). A confirmed closure means the "
               "`Business/POI is closed or does not exist` checkbox and **only relevance "
-              "stays rateable**.", ""]
+              "stays rateable**. When research cannot decide, assume the business could "
+              "exist (p31).", ""]
         for h in p4["closed_signals"]:
             who = f"**{h['owner']}** via " if h.get("owner") else ""
             L += [f"- {who}{h['url']} — `{h['pattern']}`", f"  > …{h['context']}…"]
+        L += [""]
+    if p4.get("not_found"):
+        L += ["## Pages that returned 404 (not closure evidence)", "",
+              "A 404 proves nothing about the business. The URL may be guessed, moved or "
+              "mistyped. Find the result's current page by search.", ""]
+        for h in p4["not_found"]:
+            who = f"**{h['owner']}** — " if h.get("owner") else ""
+            L += [f"- {who}{h['url']}"]
         L += [""]
     if p4.get("temporary_signals"):
         L += ["## Temporary-closure signals", "",
@@ -574,7 +648,7 @@ def write_report(run_dir: Path, run_id: str, task: dict, p0, p2, p3, p1, p4) -> 
         L += ["> The query names its own location. Do NOT demote any result for "
               "distance to the user or the viewport.", ""]
 
-    L += ["## Phase 2 — pin reverse-geocode", ""]
+    L += ["## Phase 2 — pin reverse-geocode (facts only)", "", f"> {PIN_FACTS_NOTE}", ""]
     for row in p2:
         L += [f"**#{row['n']} {row['name']}**",
               f"- claimed: {row['claimed']}",
@@ -599,6 +673,9 @@ def write_report(run_dir: Path, run_id: str, task: dict, p0, p2, p3, p1, p4) -> 
                   "concluding a location does not exist._", ""]
     else:
         L += ["_No ranking produced._ " + str(p3.get("error", "")), ""]
+    cat = category_note(task)
+    if cat:
+        L += [f"> **{cat}**", ""]
 
     L += ["## Phase 1 — page fetches", "", f"- ran: {p1['ran']}"]
     for k in ("note",):
@@ -610,13 +687,16 @@ def write_report(run_dir: Path, run_id: str, task: dict, p0, p2, p3, p1, p4) -> 
         L += ["- **NOT ACTUALLY READ (do not cite these):** " + ", ".join(p1["unchecked"])]
     L += ["", "## Phase 4 — closure scan", "",
           f"- pages scanned: {len(p4.get('scanned', []))}",
-          f"- closure signals: {len(p4.get('closed_signals', []))}",
+          f"- closure leads: {len(p4.get('closed_signals', []))}",
           f"- temporary-closure signals: {len(p4.get('temporary_signals', []))}",
+          f"- pages not found (404): {len(p4.get('not_found', []))}",
           "", "A clean scan is **not** proof a business is open — it only means these "
-          "pages did not say otherwise. Absence from a chain locator is a closure signal "
-          "the scan cannot see.", "",
+          "pages did not say otherwise. Neither a 404 nor absence from a chain locator is "
+          "closure evidence on its own: closure needs evidence the business is no longer "
+          "operational (p31).", "",
           "## What this recon did NOT establish", "",
-          "- Rooftop vs parcel vs neighbour — decide on the supplied hybrid frame.",
+          "- Rooftop vs parcel vs neighbour — decide on the supplied TryRating frames, on "
+          "whichever of satellite/hybrid and vector is more generous to the pin (p125).",
           "- Whether a business meaningfully offers a queried product or service — "
           "read the MENU, not a directory description.",
           "- **Whether each returned result is trading**, beyond the scan above. Any "
@@ -627,6 +707,30 @@ def write_report(run_dir: Path, run_id: str, task: dict, p0, p2, p3, p1, p4) -> 
     path = run_dir / "recon.md"
     path.write_text("\n".join(L), encoding="utf-8")
     return path
+
+
+def apply_viewport_fallback(p0: dict, results: list[dict]) -> dict:
+    """Switch to the user as secondary intent when no result is in or near the viewport.
+
+    "If no results can be found in or near the viewport, use the user location as a
+    secondary location intent" (p24-25). The guideline gives no distance for "near";
+    VIEWPORT_FALLBACK_KM is working practice and the basis line says so. Measures the
+    RETURNED results, not swept candidates (see the test file for why).
+    """
+    if not p0.get("viewport_fallback_available"):
+        return p0
+    vp = _coords(p0["intent_coords"])
+    d = [_km(vp, _coords(r["coords"])) for r in results if r.get("coords")]
+    if d and min(d) > VIEWPORT_FALLBACK_KM:
+        p0["intent_coords"] = p0["user_coords"]
+        p0["intent"] = ("the viewport — but no returned result sits in or near it, so "
+                        "user location becomes the secondary intent")
+        p0["basis"] += (f" Fallback fired: nearest returned result is {min(d):.0f} km "
+                        f"from the viewport, so ranking is from the user (working practice: "
+                        f"{VIEWPORT_FALLBACK_KM} km cut-off; the guideline gives no distance "
+                        "for \"near the viewport\" — check the real-world candidates too).")
+        p0["columns_that_matter"] = "Distance to User (via the secondary-intent fallback)"
+    return p0
 
 
 def main(argv: list[str]) -> int:
@@ -657,22 +761,12 @@ def main(argv: list[str]) -> int:
     p2 = phase2(task["results"])
     p4 = phase4(pages, result_urls, p2)
     terms = task.get("candidate_terms") or []
-    # "If no results can be found in or near the viewport, use user location as
-    # secondary intent" (user-intent.md). Decide this BEFORE sweeping — it is pure
-    # arithmetic on coordinates already in hand, and sweeping twice gets the second
-    # Overpass call rate-limited into a silent Nominatim fallback.
-    if p0.get("viewport_fallback_available"):
-        vp = _coords(p0["intent_coords"])
-        d = [_km(vp, _coords(r["coords"])) for r in task["results"] if r.get("coords")]
-        if d and min(d) > 25:
-            p0["intent_coords"] = p0["user_coords"]
-            p0["intent"] = ("the viewport — but NO result sits in or near it, so "
-                            "user location becomes the secondary intent")
-            p0["basis"] += (f" Fallback fired: nearest result is {min(d):.0f} km from "
-                            "the viewport, so ranking is from the user.")
-            p0["columns_that_matter"] = "Distance to User (via the secondary-intent fallback)"
+    # Decide the fallback BEFORE sweeping — it is pure arithmetic on coordinates
+    # already in hand, and sweeping twice gets the second Overpass call rate-limited
+    # into a silent Nominatim fallback.
+    apply_viewport_fallback(p0, task["results"])
 
-    p3 = (phase3(task, p0["intent_coords"], terms) if terms
+    p3 =(phase3(task, p0["intent_coords"], terms) if terms
           else {"ranked": [], "candidates_found": 0, "error": "no candidate_terms given"})
 
     report = write_report(run_dir, run_id, task, p0, p2, p3, p1, p4)
@@ -683,19 +777,28 @@ def main(argv: list[str]) -> int:
     print(f"\nRUN ID: {run_id}")
     print(f"REPORT: {report}\n")
     if p4["closed_signals"]:
-        print(f"⚠  CLOSURE SIGNALS: {len(p4['closed_signals'])} — see the top of the report")
+        print(f"⚠  CLOSURE LEADS: {len(p4['closed_signals'])} — research each; none is "
+              "closure evidence by itself (p31)")
         for h in p4["closed_signals"]:
             who = f"{h['owner']} — " if h.get("owner") else ""
             print(f"     {who}{h['url']}  ({h['pattern']})")
+    if p4.get("not_found"):
+        print(f"   {len(p4['not_found'])} page(s) returned 404 — not closure evidence; "
+              "find the current page by search:")
+        for h in p4["not_found"]:
+            who = f"{h['owner']} — " if h.get("owner") else ""
+            print(f"     {who}{h['url']}")
     if p1.get("unchecked"):
         print(f"⚠  {len(p1['unchecked'])} URL(s) were NOT actually read — do not cite:")
         for u in p1["unchecked"]:
             print(f"     {u}")
-    flagged = [r for r in p2 if "DIFFERENT FEATURE" in (r.get("note") or "")]
-    if flagged:
-        print(f"⚠  {len(flagged)} pin(s) resolve to a different feature:")
-        for r in flagged:
-            print(f"     #{r['n']} {r['name']} — {r.get('delta_m','?')} m from {r['reverse']}")
+    if p2:
+        print("Pins (facts only; rate each on the more generous TryRating layer, p125):")
+        for r in p2:
+            print(f"     #{r['n']} {r['name']} — {r['note']}")
+    cat = category_note(task)
+    if cat and p3.get("ranked"):
+        print(f"\n{cat}")
     print(f"\nLocation intent: {p0['intent']} ({p0['columns_that_matter']})")
     print(f"Pins: {len(p2)}   Candidates swept: {p3.get('candidates_found', 0)}   "
           f"Ranked: {len(p3.get('ranked', []))}   Pages scanned: {len(p4.get('scanned', []))}")

@@ -118,44 +118,59 @@ A query can return one of three result types:
 
 ## Location Intent — Decision Table
 
-Location intent determines **where** the user expects to find results. Use this table to decide which location to measure distance from.
+Location intent determines **where** the user expects to find results (2.3, p24–25). Use this section to decide which location to measure distance from.
 
-### Explicit Location
-When the query includes a specific location (e.g., `[kfc Philadelphia]`, `[Boston museums]`, `[bubble tea tully road san jose]`):
-- **Ignore** the user location and viewport entirely.
-- Use the stated location as location intent.
+### Explicit Location (2.3.1, p24)
+The location intent is explicit **only when the query states the area**: a locality, region, country, postal code or neighbourhood, or a street/address together with its locality. Examples from the guideline: `[bubble tea tully road san jose]`, `[Boston museums]`, `[kfc Philadelphia]`; a full address that names its locality is explicit too (10.1, p179).
+- **Ignore** the user location and viewport entirely. "The user has told you exactly where they want to find results."
+- Use the stated area as location intent.
+
+### Implicit Location (2.3.2, p24)
+"If the user's location intent is not expressly stated in the query, for example `[chinese]` or `[479 margarita ave]`, use the user location, viewport location, and viewport age to determine the area of expected results."
+
+Implicit includes:
+- queries with no location at all (`[chinese]`, `[starbucks]`);
+- a query that **is only** a street name, with no locality (`[Wartestraße]`, p46);
+- a query that **is only** a partial address, or a street address without a locality (`[479 margarita ave]`, p24; `[154 orchard st]`, 10.2, p194).
+
+**Not implicit:** a business, chain or category *plus* a street or address. That street or address is a location modifier, and "User and viewport location should always be ignored when there is a location modifier" (§10.6.3, p219). For `[tacodeli burnet rd]` both branches on Burnet Rd are primary intent and every other location is Bad (p229). Working practice: when the street name alone is ambiguous, the user's area only tells you *which* Burnet Rd is meant.
+
+Use the decision table below for these.
 
 ### "Near me" / "nearby" / "nearest" Queries
 When the query includes "near me," "nearby," "nearest," or "food near me":
 - Use the **user location** as location intent.
-- **Ignore** the viewport, even if fresh.
+- **Ignore** the viewport, even if fresh (p24).
 
 ### "My location" Queries
 - Use the **user location** as location intent.
 - Result should be placed on the user's location.
-- **Ignore** the viewport, even if fresh.
+- **Ignore** the viewport, even if fresh (p24).
 
-### Implicit Location (no location stated in query)
-Use the following decision table:
+### Unique Places and Full Addresses Are Navigational Logic
+A query for one unique place (`[mount rushmore]`, 10.4, p204) or a full address has a navigational result wherever the user is. For `[mount rushmore]` the guideline says that "although the query terms do not contain an explicit location", the monument's own location "should be considered the primary location intent", and user and viewport are irrelevant (p204). That comes from the query's uniqueness and prominence (the navigational question, Chapter 3, p25), not from an area stated in the query. A partial address can still be Navigational when the exact location is very close to the user or inside a fresh viewport and no other matching address is also very close (10.2, p194).
 
-| Viewport Status | Viewport Age | User Position | Location Intent |
+### Implicit Location Decision Table (p24–25, p41)
+
+| Viewport | Viewport Age | User Location | Location Intent |
 |----------------|-------------|---------------|-----------------|
-| Present | **Fresh** | **Inside** viewport | **User location**. Results inside the viewport may be demoted for distance to the user but CANNOT be rated Bad for distance alone. Consider the viewport fresh when viewport age is missing. |
-| Present | **Fresh** | **Outside** viewport | **Fresh viewport**. All relevant results inside the viewport receive no distance demotion. If no results can be found in or near the viewport, use user location as secondary intent. |
+| Present | **Fresh** | **Inside** viewport | **User location**. "Results are generally expected in or near the viewport, and results inside the area cannot be rated Bad because of distance alone." |
+| Present | **Fresh** | **Outside** viewport | **Fresh viewport**. "All relevant results inside the viewport are eligible for a rating of Excellent." If no results can be found in or near the viewport, the user location is a secondary location intent. |
 | Present | **Fresh** | **Missing** | **Viewport** is location intent. |
-| Present | **Stale** | **Inside** viewport | **User location** (ignore stale viewport). |
-| Present | **Stale** | **Outside** viewport | **User location** (ignore stale viewport). |
+| Present | **Stale** | **Inside** viewport | **User location** (consider only the user location). |
+| Present | **Stale** | **Outside** viewport | **User location** (consider only the user location). |
 | Present | **Stale** | **Missing** | **Stale viewport** is location intent. |
-| Missing (viewport age also missing) | — | **Present** | Treat viewport as fresh → same as "Fresh, User Inside" above. |
+| Present | **Missing** | Inside, outside, or missing | "Consider the viewport fresh when the viewport age is missing" (p25, p41). Then use the matching **Fresh** row: user inside → user location; user outside → fresh viewport; user missing → viewport. |
 | Missing entirely | — | **Present** | **User location** sets location intent. |
 | Missing entirely | — | **Missing** | **Test locale** becomes location intent, with strong focus on prominent results. |
 
 ### Key Rules for Distance Demotion
 
-- **Fresh viewport, user inside**: Results inside the viewport may be demoted for distance to the user, but they **cannot be rated Bad for distance alone**.
-- **Fresh viewport, user outside**: Results inside the fresh viewport receive **no distance demotion**.
-- **Stale viewport**: Always use user location (unless user is missing, then use stale viewport).
-- **Distance is measured as a straight line** — no need to account for driving distance.
+- **Fresh viewport, user inside**: Results inside the viewport may be demoted for distance to the user, but they **cannot be rated Bad for distance alone** (p41: "cannot be demoted by 3 (to Bad) for distance alone").
+- **Fresh viewport, user outside**: Results inside the fresh viewport receive **no distance demotion** (p41). Exception: a viewport so large it covers something like an entire continent, where results within it wouldn't realistically be useful (5.11, p49).
+- **Viewport age missing**: treat the viewport as fresh, with or without a user location (p25).
+- **Stale viewport**: Always use user location, inside or outside the viewport (unless user is missing, then use stale viewport) (p41; 11.4, p275).
+- **Distance is measured as a straight line** — no need to account for driving distance (5.4, p40).
 
 ---
 

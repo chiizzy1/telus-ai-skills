@@ -54,30 +54,32 @@ Not an unexpected-language issue: missing or added diacritics (`e` for `é`), an
 
 Address details in an unexpected language are a different thing entirely — those go to `Incorrect – Language/Script Issue` under Address Accuracy.
 
-> Checking this box **completes the result**. Every other field becomes unavailable.
+> Checking this box **completes the result**. Every other field becomes unavailable (p14). The checkbox itself still needs a comment (p18): say what language or script the name is in and what was expected.
 
 **2. `Business/POI is closed or does not exist`**
 
 Applies to business/POI results only — **never** to address-type results. Use it when research shows the result is closed or never existed, is randomly moving (a food truck with no fixed schedule), or is a non-recurring past event with no remaining maps intent.
 
-Requires evidence that the business is no longer operational. When resources cannot settle it, assume the business could exist and rate Name, Address, and Pin as `Can't Verify` — unless there is an obvious data error such as a missing mandatory address component or a pin in the ocean, which stays rateable.
+Requires evidence that the business is no longer operational (p31). The skill does not treat any of these as that evidence on its own: a 404 on a URL you guessed, a branch missing from a chain locator, aggregator or directory listings, search snippets. When resources cannot settle it, assume the business could exist and rate Name, Address, and Pin as `Can't Verify` — unless there is an obvious data error such as a missing mandatory address component or a pin in the ocean, which stays rateable (p31).
+
+When the result's data points to a real business at that spot under a different name, that is a data fault, Name `Incorrect`, not a closure (§4.2.1, p31; The Lot Bar, p268). When the evidence is tied, when you are rating Search Relevance only, or when the result's data points at two different businesses with no clear consensus, tick the box and rate relevance as if the entity existed (§10.10, p266, p271).
 
 Treat a temporary closure as open when the business announces it on its own webpage or managed social account. There is no limit on how long that closure may last.
 
-> Checking this box leaves **only relevance** rateable. Rate relevance as if the place were open and did exist. Never invent Name, Address, or Pin ratings for a gated result.
+> Checking this box leaves **only relevance** rateable (p15). Rate relevance as if the place were open and did exist (p30). The exception is an unexpected `PERMANENT_CLOSURE` status, which is demoted by 2 (§5.19.2, p69). Never invent Name, Address, or Pin ratings for a gated result. The checkbox needs a comment even when relevance is `Excellent` or `Navigational` (p18).
 
 ## Field availability matrix
 
-| Condition | Navigational Q | Relevance | Name/Category | Address | Pin |
-|---|---|---|---|---|---|
-| Search Relevance task | Yes | Yes | — | — | — |
-| Search 2.0, no gate triggered | Yes | Yes | Yes | Yes | Yes |
-| `Unexpected language or script` checked | Yes | **Hidden** | **Hidden** | **Hidden** | **Hidden** |
-| `Closed or does not exist` checked | Yes | Yes | **Hidden** | **Hidden** | **Hidden** |
-| Result shown with no rating fields | Yes | — | — | — | — |
-| UI simply omits a dimension | Yes | as shown | as shown | as shown | as shown |
+| Condition | Navigational Q | Relevance | Name/Category | Address | Pin | Comment |
+|---|---|---|---|---|---|---|
+| Search Relevance task | Yes | Yes | — | — | — | When relevance is `Good` or below |
+| Search 2.0, no gate triggered | Yes | Yes | Yes | Yes | Yes | Per the triggers below |
+| `Unexpected language or script` checked | Yes | **Hidden** | **Hidden** | **Hidden** | **Hidden** | **Required** |
+| `Closed or does not exist` checked | Yes | Yes | **Hidden** | **Hidden** | **Hidden** | **Required**, whatever the relevance |
+| Result shown with no rating fields | Yes | — | — | — | — | — |
+| UI simply omits a dimension | Yes | as shown | as shown | as shown | as shown | Per the triggers below |
 
-A hidden field gets no rating and no comment. Say it was gated; do not guess what it would have been.
+A hidden field gets no rating. Say it was gated; do not guess what it would have been. The checkbox that hid it still needs its comment (p18).
 
 ## Relevance
 
@@ -152,7 +154,7 @@ A missing **required** component is `Incorrect`, not `Correct with Formatting Is
 
 ## Pin Accuracy
 
-Rated on its own evidence. A pin can be correct while the address is wrong.
+Rated on its own evidence. Pin ratings are "evaluated individually and not influenced by address or other data", so a pin can be correct while the address is wrong (p115). When satellite/hybrid and the vector map disagree, rate on whichever TryRating layer is more generous to the pin (§9.3.3.1, p125).
 
 | Label | When |
 |---|---|
@@ -167,33 +169,48 @@ Rated on its own evidence. A pin can be correct while the address is wrong.
 | Answer | When |
 |---|---|
 | `Yes` | The best available evidence pins down the precise location |
-| `No` | A shared rooftop is identified, but there is no strong evidence of where under it the result sits |
+| `No` | A shared rooftop is identified, but there is no strong evidence of where under it the result sits; or the result is one business across several buildings and it isn't clear which rooftop it is under (p116) |
 
-**Do not answer `No` when you cannot tell which *building* the result occupies — that is `Can't Verify`, not `Perfect`.** The guideline escalates in three steps (§9.2.2):
+p116 gives two `No` scenarios: a parcel with multiple rooftops where it isn't clear which rooftop the result is under, and a shared rooftop with several POIs where it isn't clear where under it the result is. **Which rating a multi-rooftop parcel gets depends on what the parcel is:**
 
-| What evidence establishes | Rating |
+| What the parcel is, and what the evidence establishes | Rating |
 |---|---|
-| The result's specific spot under a shared rooftop | `Perfect`, follow-up `Yes` |
-| The right rooftop, but not the position under it | `Perfect`, follow-up `No` |
-| Neither — several rooftops share the address and nothing says which one the result is under | **`Can't Verify`** |
+| A shared rooftop; the result's specific spot under it | That spot `Perfect`, follow-up `Yes`. The rest of the connected rooftop and the parcel is `Approximate`, including the same roof over a different unit (§9.2.2, p119; p223) |
+| A shared rooftop; the right rooftop, but not the position under it | The whole rooftop `Perfect`, follow-up `No` (§9.2.2, p119) |
+| **One business across several buildings**: a factory, gas station, apartment complex, company headquarters, lumberyard or brewery (§9.5.1) | Every primary rooftop `Perfect`, follow-up `No` when it's unclear which one the result is under (p116). The rest of the parcel and auxiliary buildings `Approximate`, the next-door property `Next Door` (p144–145) |
+| **Several rooftops share the address with different occupants**, and nothing shows which one the result is under | Those rooftops **`Can't Verify`** (§9.2.2, p119). The rest of the parcel `Approximate` (p136). Outside the shared space `Wrong` (§9.3.2.1, p124) |
+| A campus: a university, or a medical, retail or other complex containing other public-facing POIs | The whole parcel, every rooftop included, `Perfect`. No `Approximate`, no `Next Door` (§9.5, p144) |
 
-The exception is a result whose type *is* the shared address — an apartment complex queried as `12112 Sugarloaf Key St`, where every building genuinely carries that address (§10.1). There is no "which building" question to answer, so a pin on any of those rooftops is `Perfect`. That exception applies to address-type results, **not** to a business or POI that occupies one building among several.
+The apartment complex queried as `12112 Sugarloaf Key St`, where every building carries that address, is the §9.5.1 case. A pin on any of its rooftops is `Perfect` (§10.1, p179).
 
 **Two hard rules:**
 
 - A missing pin is `Wrong`. If pins are missing **five or more times in a row**, release the task for technical reasons and explain in the comment.
-- There is no `Next Door` inside a shared space. Two buildings sharing a parcel or parking lot can never be `Next Door` to each other, and nothing outside the Approximate area gets `Next Door` — it is `Wrong`.
+- There is no `Next Door` inside a shared space. Two buildings sharing a parcel or parking lot can never be `Next Door` to each other. For a shared space, nothing outside the Approximate area gets `Next Door` either — it is `Wrong` (§9.3.2.1, p124).
 
 ## Comment triggers
 
-A comment is mandatory for:
+A comment is mandatory for (§1.3.6, p17; the table on p18):
 
 - Any relevance rating of `Good`, `Acceptable`, or `Bad`.
 - Any data rating that is not `Correct` (Name/Category, Address) or `Perfect` (Pin).
-- `Incorrect – Other Issue`, which additionally requires links to the resources used.
-- A release for technical reasons.
+- The `Business/POI is closed or does not exist` checkbox, even when relevance is `Excellent` or `Navigational`.
+- The `Result name/title is in unexpected language or script` checkbox, even though every other field is hidden.
+- `Incorrect – Other Issue`, which additionally requires links to the resources used (§7.5, p97).
+- A release for `Technical Issue` or `Other` (p277–278).
 
-Every comment: state the user intent, name the guideline section behind the demotion, give the correct information and a direct source link when you found something wrong, shorten long URLs, stay concise, write in English whatever the test locale, and include no PII.
+Every required comment:
+
+1. **States the user intent** (p17).
+2. **States the demotion and its size**, as on p18: "Demoted -1 for a few closer real world locations in the Middletown/Anchorage area". See also p226.
+3. **Names the guideline section** behind any demotion or any data rating that is not `Correct`/`Perfect`, written `(Guideline 5.5)` (p17: "note the guideline section you used to make your decision").
+4. **For incorrect information, gives the correct value and its source**, with a link that leads directly to it, or the link plus how to get to the value from that page (p17). The p18 model: "Correct street number is: 332 W El Camino Real, Sunnyvale, CA 94087 as found on the official site: https://www.patelco.org/locations/sunnyvale".
+5. **For any pin that is not `Perfect`, gives the correct coordinates**: "Wrong pin: correct location is: 52.368067, 4.895389" (p18). When the pin was hard to determine or could not be verified, it also gives links to the resources used (p119).
+6. **Says so when closure is part of the reason**: an unexpected `PERMANENT_CLOSURE` demoted by 2 (§5.19.2), or the evidence behind a ticked closure checkbox. Closure alone never makes a result `Bad` (§4.2.2, p31).
+7. **Handles long links properly.** Strip tracking parameters first. If the link is still long, p17 says to use a URL shortener, which the rater does. Never trim a link so far that it stops landing on the evidence.
+8. **Is concise, and in English** whatever the test locale (p17). Leaving out personal data is working practice.
+
+`comment-examples.md` has a worked example for each trigger.
 
 ## Release Survey
 

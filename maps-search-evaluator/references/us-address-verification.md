@@ -1,8 +1,12 @@
 # US Address Verification
 
-Source: **Country Specific Guidelines – en_US** (March 2022), supplemental to the global
-Maps Search guidelines. This file governs US address ratings. Where it and
-`address-accuracy.md` differ on a US result, this file wins.
+Source: **Country Specific Guidelines – en_US** (March 2022). It says it is "supplemental to
+the Global Search and Autocomplete Guidelines" (en_US p2), and the global guideline is
+dated March 2025. This file adds the US-specific rules: the component table, the USPS
+check, the two validation flowcharts and the US addressing systems. Read it together with
+`address-accuracy.md`, not instead of it. Where the global guideline's own US worked
+examples rule on a case, follow them; each conflict with the en_US document is written
+down where it occurs (see [Street results](#street-results-the-two-guidelines-disagree)).
 
 ## Contents
 
@@ -18,14 +22,15 @@ Maps Search guidelines. This file governs US address ratings. Where it and
 
 ## Essential components by result type
 
-Mandatory components for **Maps Search**. Missing a mandatory component is `Incorrect`,
-never `Correct with Formatting Issue`.
+Mandatory components for **Maps Search** (en_US p3, with the Street row taken from the
+global guideline's US examples). Missing a mandatory component is `Incorrect`, never
+`Correct with Formatting Issue`.
 
 | Result type | POI name | Street # | Unit # | Street name | Locality | State | Postal code | Country |
 |---|---|---|---|---|---|---|---|---|
 | **Business / POI** | Yes | Yes | if applicable | Yes | Yes | Yes | Yes | see note |
 | **Full address** | n/a | Yes | if applicable | Yes | Yes | Yes | Yes | see note |
-| **Street** | n/a | n/a | n/a | Yes | Yes | Yes | Yes | see note |
+| **Street** | n/a | n/a | n/a | Yes | Local road: Yes. Highway: optional, accurate if present | Local road: Yes. Highway: optional, accurate if present | Optional; if present, part of the street must lie in it | see note |
 | **Locality** | n/a | n/a | n/a | n/a | Yes | Yes | No | see note |
 | **Postal code** | n/a | n/a | n/a | n/a | Yes | Yes | Yes | see note |
 | **State** | n/a | n/a | n/a | n/a | n/a | Yes | No | see note |
@@ -35,27 +40,65 @@ never `Correct with Formatting Issue`.
 > when the result is outside it. So a US result on an en_US task does not need "United
 > States" — but a Canadian result on that same task does.
 
-Features and POIs with no expected address — parks, natural features — are exempt; see
-`address-accuracy.md`.
+Features and POIs with no expected address (parks, natural features, transit POIs and
+the rest of the p110 list) follow the global guideline, as en_US p3 says ("See Global
+Guidelines"). See `address-accuracy.md`.
+
+### Street results: the two guidelines disagree
+
+- **en_US p3 (March 2022)** marks Street name, Locality and State "Yes" for every street
+  result, and Postal code "MS: Yes".
+- **The global guideline (March 2025)** rules on US streets directly:
+  - p186 rates "Stevens Creek Blvd, Cupertino, CA" (no postal code) `Correct`: "The postal
+    code is optional for such results, but if the postal code is returned, any portion of
+    the street has to belong to that postal code area."
+  - p107: highways and interstates "don't require a locality or state component. If such
+    components are present, they must be accurate." For U.S. Route 395 it lists "U.S.
+    Route 395 or US 395", "U.S. Route 395, California" and "US 395, Big Pine, California,
+    United States" as appropriate. For a short local road the only expected form is "N
+    Main St, Big Pine, CA United States", with locality and state and no postal code.
+  - p107: local roads that stay within a locality or county "should carry the appropriate
+    locality and state name."
+
+This file follows the global examples, because they are the newer source and rule on
+these exact cases. So: don't demote a US street result for a missing postal code; don't
+demote a highway for a missing locality or state; do demote a local road that is missing
+its locality or state; and demote any postal code, locality or state that is present but
+wrong.
 
 ---
 
 ## The USPS gate — when to check at all
 
 **You are only required to check USPS when the result address differs from the official
-website.** If they match, no check is needed and the address is `Correct`.
+website** on city, postal code, or street direction/type (en_US 4.1, p4). "If the result
+address is identical to the official website, then no further research is expected."
+
+**Exception: the official address must be where the POI is.** Addresses that point to a
+different location or building, "such as management offices, P.O. Boxes, mailing
+addresses, or shared office spaces, are not valid and are rated Incorrect – Other Issue"
+(global 8.1.2.3, p104). John F. Kennedy International Airport listed at the Port
+Authority's office, 4 World Trade Center, 150 Greenwich St., New York, NY 10007, is
+`Incorrect – Other Issue`: "Even though the result address matches the address listed on
+the official site, it is a different location and does not refer to the location of the
+result POI" (p105). Before you call a match `Correct`, check that the official address is
+the POI's physical location.
 
 This is a gate, not a habit. It exists because a discrepancy between the result and the
 official site is *not by itself* a fault — USPS frequently recognises both forms.
 
 | Result vs official website | Action |
 |---|---|
-| Identical | No USPS check. Rate on the official source |
+| Identical, and the official address is the POI's physical location | No USPS check. Rate on the official source |
+| Identical, but the official address is a management office, P.O. Box, mailing address or shared office | `Incorrect – Other Issue` (p104–105) |
 | Differs on **locality** | Check USPS |
 | Differs on **postal code** | Check USPS |
 | Differs on **cardinal direction** (E/W/N/S), either direction | Check USPS |
 | Differs on **street type** (Blvd/St, Rd/Dr) | Check USPS |
 | Differs on anything else | `Incorrect` + the component(s) — no USPS check needed |
+
+A result that matches another official address for the same location, or uses a valid
+alternate street or locality name, counts as a match (global 8.1, p100–101).
 
 Tool: USPS **Look Up a ZIP Code™** — by address, cities by ZIP, or find by business.
 
@@ -79,8 +122,14 @@ neighbourhood alongside the official postal city.
 
 ### Postal code
 
-Found on USPS → `Correct`. Not found → `Incorrect – Postal Code`. Verify before demoting;
-several ZIPs can be valid for one address.
+Input the full result address. If the postal code USPS returns matches the result's,
+`Correct`. If USPS returns the official website's code, `Incorrect – Postal Code`
+(en_US 4.1.2, p5). Several ZIPs can be valid for one address, so check before demoting.
+
+| Result | Official site | USPS returns | Rating |
+|---|---|---|---|
+| 2455 State Road 16, Saint Augustine, FL **32092** | 32084 | 32092 | **Correct** |
+| 5433 Park Pl, Rosemont, IL **60126** | 60018 | 60018 | **Incorrect – Postal Code** |
 
 ### Cardinal directions and street types
 
@@ -115,35 +164,76 @@ returned *without* a +4 designation likely does not exist.
 **Error message.** USPS returning an error means non-existent — but check first for
 misspellings and mismatched street types, which produce false negatives.
 
-**USPS is not the only word.** Rural homes, PO Box holders and parks can lack mail
-service while plainly existing. When USPS cannot validate but other sources show the
-address is real — cabins, gated communities — search the number and street in quotes
-(`"11413 N Lake Rd" Espyville, PA`) and seek consensus across county assessor or real
-estate databases carrying exterior property photos.
+**USPS is not the only word** (en_US 6.2.1 and 6.2.3, p10–12). Homes without mailboxes
+(P.O. Box holders) and POIs without expected mailing addresses (parks, etc.) may not be
+deliverable via USPS. "Always perform research via web sources and street level imagery to
+ensure that the entity does not have a physical address." For cabins, rural homes and
+gated communities without mail service, search the number and street in quotes followed
+by locality and state (`"11413 N Lake Rd" Espyville, PA`) and look for direct matches. The
+guideline's example validates the property through "a combination of 3 trustworthy
+realtor websites with pictures of the homes exterior."
 
 ---
 
 ## Business/POI validation flow
 
-1. **Official website?**
-   - **Yes** → does the result address match it?
-     - Match → **Correct**
-     - Mismatch is locality, postal code, cardinal direction or street type → **check USPS** → confirmed → **Correct**; not confirmed → **Incorrect + component(s)**
-     - Mismatch is anything else → **Incorrect + component(s)**
-   - **No** → recent **claimed social media**? (an official resource — see `research-evidence.md`)
-     - **No** → name and address visible in recent **street imagery**?
-       - **No** → seek consensus among **three** unofficial sources → agree → **Correct**; conflicting → **Can't Verify**
+The en_US p8 flowchart ("Address Validation Process - Business/ POI"), in full. Start at
+step 1.
 
-Applies only to POIs where a full address is expected.
+1. **POI has official website?**
+   - **Yes** → go to step 4 (result address & source match?).
+   - **No** → step 2.
+2. **POI has recent, claimed social media?** (an official resource — see `research-evidence.md`)
+   - **Yes** → go to step 4.
+   - **No** → step 3.
+3. **Name & address visible in recent street imagery?**
+   - **Yes** → go to step 4.
+   - **No** → **research for consensus among unofficial sources (3)**, then step 6.
+4. **Result address & source match?**
+   - **Yes** → **Correct**
+   - **No** → step 5.
+5. **Mismatch is locality, postal code, cardinal direction, or street type?**
+   - **Yes** → **check/verify all result components on USPS** → **USPS confirmed address?**
+     - **Yes** → **Correct**
+     - **No** → **Incorrect + Component(s)**
+   - **No** → **Incorrect + Component(s)**
+6. **Result address & 3 unofficial sources match?**
+   - **Yes** → **Correct**
+   - **No** → go to step 5 (the same locality / postal code / cardinal direction / street type check, then USPS).
+   - **Conflicting information** → **Can't Verify**
+
+The chart's note: "The workflow chart above is only meant for Business/POIs where we would
+expect a full address. The chart is not meant to be used for section 8.3. Features Without
+an Expected Address & 8.3.2. POIs Without an Expected Address."
+
+The chart has no branch for an official address that is a management office or mailing
+address. The global rule applies on top of it: that is `Incorrect – Other Issue` even
+when it matches (p104–105, JFK above). Unofficial sources only count when they are
+reliable ones; consensus among data aggregators and spammy directories is disregarded
+(global 8.1.1, p101).
 
 ## Address-type validation flow
 
-1. **Is it a P.O. Box?** → **Incorrect – Address does not exist**
-2. Otherwise **check USPS**:
-   - Validates → **Correct**
-   - Does not validate → research other map providers and sources:
-     - Address is associated with some entity → **Incorrect – Other Issue**
-     - No entity can be confirmed → **Incorrect – Address does not exist**
+The en_US p8 flowchart ("Address Validation Process - Address"), in full.
+
+1. **Address is a P.O. Box?**
+   - **Yes** → **Incorrect + Other** (`Incorrect – Other Issue`). The global guideline
+     agrees: "P.O. boxes are not valid addresses in the map context. Rate such addresses
+     as Incorrect – Other Issue" (8.2.1, p106).
+   - **No** → step 2.
+2. **Check address on USPS.** **USPS validates address?**
+   - **Yes** → **Correct**
+   - **No** → **research other map providers & sources**, then step 3.
+3. **Address associated to any entity?**
+   - **Yes** → **Correct**
+   - **No** → **Incorrect + Address Does Not Exist** (`Incorrect – Address does not exist`)
+
+The chart's note: "If USPS does not recognize the address and you cannot confirm that the
+address belongs to an entity, this means the address most likely does not exist."
+
+The global guideline adds (7.2, p96): when there are not enough resources for an informed
+decision, rate `Can't Verify`; when you rate `Address does not exist`, leave a detailed
+comment with links.
 
 ---
 

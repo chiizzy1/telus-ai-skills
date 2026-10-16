@@ -15,9 +15,9 @@ description: Evaluate TELUS Maps Search Evaluation tasks. Use when rating map se
 
 ## Source Hierarchy
 
-1. The rendered official PDF page: `TELUS-TASKS/Maps Search Evaluation/telus - Maps Search Evaluation Guidelines.pdf` (March 2025, 278 pages), including its tables, screenshots, and labels.
+1. The rendered official PDF page: `TELUS-TASKS/Map Search Requalification /Maps Search Evaluation Guidelines.pdf` (March 2025, 278 pages; the folder name ends in a space), including its tables, screenshots, and labels. It is the copy TELUS issued for the October 2026 requalification. It matches the August copy in `TELUS-TASKS/Maps Search Evaluation/` except p17 (the PII note is gone) and p89 (a missing street number is now stated as `Incorrect – Street Number`).
 2. The current task UI and any visible task-specific instructions.
-3. `TELUS-TASKS/maps-extracted/text.md` as a search and navigation aid only.
+3. `TELUS-TASKS/maps-requal-extracted/text.md` as a search and navigation aid only. It has one `## Page N` heading per PDF page, and its page numbers are the PDF's.
 4. This skill's reference files.
 5. User memory, previous chat, or general judgment.
 
@@ -36,7 +36,7 @@ The extraction loses table cells, labels, and layout in places. It locates conte
 
   | Question | Maps Search | POI Evaluation |
   |---|---|---|
-  | Overly broad category | `Correct` (§6.3.1) | **`Approximate`** (§9.1) — a band Maps lacks |
+  | Slightly too broad or too specific category, not misleading | `Correct` (§6.3.1); misleading or not the nature of the result → `Incorrect` (§6.3.2) | **`Approximate`** (§9.1) — a band Maps lacks |
   | Official website vs claimed social account disagree | peers; prefer the more recent | **website wins** (§10.1.1.2) |
 
   POI Evaluation also rates **Hours**, a dimension Maps Search does not have at all.
@@ -85,21 +85,30 @@ The script **refuses** rather than guessing when an input that changes the ratin
 
 The script computes this, but you must be able to defend it. Work top-down, stop at the first match:
 
-1. **The query names a place** — a locality, full address, street or named POI → that place is the intent. **Ignore the user location and the viewport entirely**; both distance columns become irrelevant.
-2. **The query says "near me" / "my location"** → user location, ignoring the viewport even when FRESH.
-3. **Otherwise** → the decision table in `references/user-intent.md`.
+1. **The query pairs what it wants with a location** — a locality, region, country, postal code or neighbourhood (`[kfc Philadelphia]`, `[Boston museums]`), or a business, chain or category plus a street or full address (`[bubble tea tully road san jose]`, `[tacodeli burnet rd]`, `[kate spade 789 Madison Ave, New York]`) → that location is the intent. **Ignore the user location and the viewport** for distance (§2.3.1; §10.6.3, p219: "User and viewport location should always be ignored when there is a location modifier"). For `[tacodeli burnet rd]`, both Tacodelis on Burnet Rd are primary intent and every other location is Bad (p229).
+2. **The query says "near me", "nearby", "nearest" or "my location"** → user location, ignoring the viewport even when FRESH (§2.3).
+3. **Otherwise the location is implicit** → the decision table in `references/user-intent.md` (§2.3.2). This includes a query that **is** a street or an address with no locality and nothing else. The guideline's own examples of implicit queries are `[chinese]` and `[479 margarita ave]`, and `[Wartestraße]` is ranked by distance from the user (p46).
 
-Rule 1 is the commonest way a Maps rating goes wrong: demoting an exact-match result for sitting far from a user the query never referred to. The guideline lists it as a "common wrong answer" in its own right.
+Two ways this goes wrong, in opposite directions:
 
-### Decided cases outrank your reasoning
+- **Treating an implicit query as explicit.** A bare street or address on its own does not say which town it means. Dropping the user and viewport throws away the distance ranking the guideline uses.
+- **Treating a location modifier as implicit.** `[tacodeli burnet rd]` names where. Demoting the Burnet Rd branches for distance from the user, or rating a closer branch on another street above Bad, ignores §10.6.3.
+- **Demoting the one result that is the query.** A query for a single unique place has a navigational result, and that result is not demoted for distance wherever the user is. That is the navigational question (§3), not location intent.
 
-Before forming any view on relevance, look the query/result **shape** up in `references/decided-cases.md`. The guideline has already ruled on the common ones, and those rulings are not open to re-argument.
+### Decided cases before first principles
 
-The failure this prevents: building a plausible case from first principles and letting it override a worked example that already considered — and rejected — the exact argument. `[costco]` returning "Costco Gasoline" is **Bad**, and the guideline says so *while acknowledging* that the two share an address and a brand name. "Same address", "same brand", and "it's inside the thing they asked for" are all explicitly overruled defences.
+Before forming any view on relevance, look the query/result **shape** up in `references/decided-cases.md`. The guideline has already ruled on the common ones.
 
-If you find yourself explaining why a decided case should not apply here, stop. That reasoning is the error.
+The failure this prevents: building a plausible case from first principles and letting it override a worked example that already considered the exact argument. `[costco]` returning "Costco Gasoline" is **Bad**, and the guideline says so *while acknowledging* that the two share an address and a brand name.
 
-> **Searching the source needs care.** `TELUS-TASKS/maps-extracted/text.md` uses non-breaking spaces, so `grep "Rate Bad"` returns **zero hits** despite seven Bad rulings. Use the normalising recipe in `decided-cases.md`.
+The failure in the other direction is just as real: stretching a ruling to a shape it does not cover. A decided case applies when the shape **truly** matches. When the guideline has a more specific ruling for the shape in front of you, that ruling wins. The guideline itself rates as relevant several pairs that look like "inside / same brand / same address":
+
+- a bank query and that brand's ATM or branch — "equally relevant" (p62)
+- `[ATM]` and a bank branch — usually Excellent, since "many branches contain ATMs" (p63)
+- an address query answered by the business at that address — Navigational (p54)
+- other transit POIs at the queried transit POI — secondary intent, starting at Good (§5.15, p54)
+
+> **Searching the source needs care.** The extraction keeps a few non-breaking spaces, so a phrase search can miss. Normalise first: `python3 -c "import sys;print(open(sys.argv[1]).read().replace(chr(0xa0),' '))" TELUS-TASKS/maps-requal-extracted/text.md | grep -n "Rate Bad"`.
 
 ### US addresses — check USPS before demoting
 
@@ -110,8 +119,13 @@ you must check USPS and rate on what it returns for the *result* address — not
 website. In the guideline's own five worked cases, **three rate `Correct` despite
 contradicting the official site.**
 
-Any other kind of difference is `Incorrect` + component, with no USPS check needed. Full
-rules, the component matrix and the US addressing systems: `references/us-address-verification.md`.
+Any other kind of difference is `Incorrect` + component, with no USPS check needed.
+
+For a US **address-type** result (en_US p8 flowchart): a P.O. Box is `Incorrect – Other
+Issue`. Otherwise check USPS. If it doesn't validate, check other sources. An address that
+belongs to a real entity is `Correct`, and one tied to nothing is `Incorrect – Address
+does not exist`. Full rules, the component matrix and the US addressing systems:
+`references/us-address-verification.md`.
 
 ### Category fit for product and service queries
 
@@ -119,7 +133,7 @@ rules, the component matrix and the US addressing systems: `references/us-addres
 
 - Establish it from a **menu or service listing**, not a description.
 - If the queried thing is incidental to what the business does — a coffee bar selling drinks and pastries for `[breakfast]`, a steakhouse with one salad for `[salads]` — that is a **partial fit**. Demote on `User Intent`; do not rate it `Excellent`.
-- If the menu cannot be reached, say so and rate the partial fit. The burden is on confirmation, so unconfirmed does not mean full credit.
+- If the menu cannot be reached, use the next best evidence: other official pages, the result category, reliable sources, and what the chain is known to sell. A blocked fetch is not evidence of a partial fit — `[vanilla latte]` at a Starbucks is a full fit even when its menu page refuses the script. Demote only on evidence that the offering is incidental or missing, and say in the evidence line what could not be opened.
 
 ## Required Task Inputs
 
@@ -135,7 +149,7 @@ Before rating, read and record every input the task actually provides:
 | User viewport | Purple box on map | See the location-intent table |
 | Result name/title, address, category, status | Result block | Note which fields are absent |
 | **Show All screenshot** | The tool's Show All button | Ask for it — it settles user-vs-viewport for every result at once |
-| **Per-result pin screenshot** | Zoomed, satellite or hybrid layer | Ask for it — Pin Accuracy cannot be judged without seeing the map |
+| **Per-result pin screenshot** | Zoomed, satellite or hybrid layer; plus the vector layer when the pin is off the rooftop | Ask for it — Pin Accuracy cannot be judged without seeing the map |
 
 Measure distance from the **outer edge of the user viewport**, not from the device icon. The device icon only helps you find the viewport and has no rating significance. A pin's **tip** marks the location; the head is only an indicator.
 
@@ -143,10 +157,11 @@ Measure distance from the **outer edge of the user viewport**, not from the devi
 
 You cannot see the rating tool. When Pin Accuracy is requested, the user supplies screenshots and those images **are** the tool's map layer — the surface the guideline requires the pin to be reconciled against. Judge them; do not ask the user to pre-judge them for you.
 
-- Judge the **tip**. Apply the real tests: on the listed result's rooftop for `Perfect`; inside the property boundary, same side of the street, same block for `Approximate`; the first property to either side, same street name, same side, same block for `Next Door`; outside the result's property and its neighbours for `Wrong`.
-- A usable frame is **satellite or hybrid**, zoomed enough to show the result's building and its immediate neighbours on both sides. The vector layer renders no rooftops, so pin accuracy cannot be judged from it at all.
-- **A screenshot carries no scale.** Distance always comes from the coordinates via `../tools/maps_distance.py`, never from eyeballing an image.
-- You see one frame and cannot zoom, pan, or switch layers. If the frame is ambiguous, wrongly zoomed, or vector-only, **ask for another** — do not guess, and do not fall back to `Can't Verify` when a better frame would settle it.
+- Judge the **tip**. Apply the real tests (§9.1): on the result's rooftop, or over the feature when it has no rooftop, for `Perfect`; inside the result's property boundaries but outside the Perfect area for `Approximate`; on the first property to either side — same street name, same side, same block — for `Next Door`; anywhere else for `Wrong`.
+- **Rate on the more generous layer** (§9.3.3, p125): "always use the map layer in the TryRating tool that is more generous toward the pin", satellite/hybrid or vector, even when the layers disagree by a lot. Where the vector map shows no building contours, use the satellite imagery to locate the buildings on it.
+- A usable frame is zoomed enough to show the result's building and its immediate neighbours on both sides. Start from **satellite or hybrid**. **When the pin is off the rooftop there, ask for the vector frame too** before rating: it can lift the pin to `Perfect`.
+- **A screenshot carries no scale.** Distance always comes from the coordinates via `../tools/maps_distance.py`, never from eyeballing an image. Distance never decides a pin rating: the guideline has no distance rule for pins except 50 m for transit stops and coordinate or "my location" queries (pp. 168, 263–264).
+- You see one frame and cannot zoom, pan, or switch layers. If the frame is ambiguous or wrongly zoomed, or the other layer could change the rating, **ask for another** — do not guess, and do not fall back to `Can't Verify` when a better frame would settle it.
 - Say in the evidence line that the pin was judged from a screenshot. Never phrase it so it reads as though you explored the map yourself.
 
 **When the user corrects you.** A correction about *what is in the frame* — that is a car park not a rooftop, those are two separate buildings — wins immediately: they can zoom and switch layers, you only have the image you were sent. A disagreement about *the rating* is re-checked against the guideline first and changes only if the guideline supports it. The quality gate's "do not be agreeable" rule applies in full to the second case and not at all to the first.
@@ -176,18 +191,24 @@ Work these in order. Each step says what to do next, including when to stop.
 2. **Determine the task type.** Search Relevance rates relevance only. Search 2.0 also rates Name and Category Accuracy, Address Accuracy, and Pin Accuracy.
 3. **Inventory the fields the UI actually requests.** For any result you may be asked for all ratings, some, one, or none. Rate only what is shown. Never invent a rating for a field the UI does not offer.
 4. **Read the query inputs.** Query, locale, user location, viewport, viewport age — per the table above.
-5. **Classify the query and determine location intent** — workflow **Phase 0**. Query type and the full viewport/user-location decision table are in `references/user-intent.md`. Explicit location in the query overrides viewport and user location. "Near me" uses user location and ignores the viewport even when fresh. If the query has **no maps intent**, every result is rated `Bad`.
-6. **Answer the query-level navigational question once.** "Is there a navigational result for this query?" — `Yes` when exactly one real-world result could completely satisfy the intent; `No` when more than one could. Answer it **before** looking at results, and answer it even when the task shows no results at all.
+5. **Classify the query and determine location intent** — workflow **Phase 0**. Query type and the full viewport/user-location decision table are in `references/user-intent.md`. A location stated in the query overrides viewport and user location. That covers a locality, region or postal code, and a business or category with a street or address modifier (§10.6.3). A query that is only a street or an address, with no locality, is implicit. "Near me" uses user location and ignores the viewport even when fresh. A missing viewport age means the viewport is treated as fresh (p25). If the query has **no maps intent**, every result is rated `Bad`.
+6. **Answer the query-level navigational question once.** "Is there a navigational result for this query?" — `Yes` when exactly one real-world result could completely satisfy the intent; `No` when more than one could, or when no real-world navigational result exists at all (§3). Answer it **before** looking at results, and answer it even when the task shows no results at all.
 
 **Result level — repeat for every result**
 
 7. **Check unexpected language or script first.** Judge the result **name/title** only, not the address details beneath it. Expected = language/script of the test locale, the query, the result region, any combination of those, or an official brand/chain name used in that market. Missing or added diacritics are not an unexpected-language issue.
-8. **If unexpected language applies → select the checkbox and STOP this result.** Every other field becomes unavailable. Do not rate relevance or any data dimension. Move to the next result.
-9. **Research closure and actual existence** — workflow **Phases 1 and 4**. Always research the real-world state regardless of what the status field shows. Batch this: collect the pop-up URL from every result and run `../tools/check_urls.py` once, in parallel, before reading any of them. Where a pop-up carries no URL, guess the chain's official locator page — a 404 there is positive evidence of closure. Aggregator listings persist for years after a store closes and prove nothing on their own. Treat a temporary closure as open when the business announces it on its own webpage or managed social account — there is no time limit on this. Distinguish genuinely closed/non-existent from a result whose name or address is merely wrong; the latter is a data-accuracy problem, not a closure.
-10. **Apply the closed/non-existent checkbox only when the evidence supports it.** It applies to business/POI results only, never to address-type results. Use it for closed/non-existent entities, randomly moving entities such as an unscheduled food truck, and non-recurring past events with no remaining maps intent. **If you check it, only relevance remains rateable** — do not produce Name, Address, or Pin ratings. When the status shows `PERMANENT_CLOSURE`, the relevance rating depends on whether the result is expected or unexpected; follow `references/result-level-issues.md`.
-11. **Rate relevance, independently of data accuracy** — workflow **Phase 3**. **First look the shape up in `references/decided-cases.md` and apply the ruling verbatim.** Only when no decided case matches do you reason from the general rules. Always assume the result exists and its displayed data is correct, even when research proved otherwise. Closure alone is never grounds for `Bad`. Rate against the real world: build the full candidate set from the location intent and rank it, counting only open candidates. If a better result exists but is not shown, demote the shown results accordingly; if a result **is** the closest that exists, do not demote it for distance at all. Ignore result order and never demote for duplication. Any rating of `Good` or below requires a demotion checkbox and a comment.
-12. **Rate each requested data dimension independently — Search 2.0 only, and only if step 10 did not gate them.** Name and Category Accuracy, Address Accuracy, Pin Accuracy. Each is judged on its own evidence; a pin can be correct while the address is wrong. Reverse-geocode every pin first (workflow **Phase 2**) to establish which parcel it sits on, then decide rooftop-vs-parcel on the supplied frame. If Pin Accuracy is `Perfect`, answer the follow-up "Does the available evidence indicate the result's precise location?" with `Yes` or `No`.
-13. **Write the mandatory comments.** Required for any relevance rating of `Good` or below, and for any data rating that is not `Correct` or `Perfect`.
+8. **If unexpected language applies → select the checkbox, write its comment, and STOP this result.** Every other field becomes unavailable. Do not rate relevance or any data dimension. The checkbox still needs a comment (p18): say what script the name is in and what was expected. Move to the next result.
+9. **Research closure and actual existence** — workflow **Phases 1 and 4**. Always research the real-world state regardless of what the status field shows. Batch this: collect the pop-up URL from every result and run `../tools/check_urls.py` once, in parallel, before reading any of them. Where a pop-up carries no URL, search for the business's official page or locator entry and open it. **Closure needs evidence that the business is no longer operational** (p31): its own announcement, a news report, recent street imagery showing another business, or written reviews reporting the closure. Several things prove nothing on their own:
+   - a 404 on a URL you guessed, which may simply be the wrong URL
+   - absence from a chain locator
+   - aggregator listings, which persist for years after a store closes
+   - search snippets
+
+   When research cannot decide for lack of resources, assume the business could exist (p31). Treat a temporary closure as open when the business announces it on its own webpage or managed social account — there is no time limit on this. Distinguish genuinely closed/non-existent from a result whose name or address is merely wrong. When everything but the name points to a real business at that spot, the name is `Incorrect` and the rest is rated (The Lot Bar, p268). For results whose evidence points nowhere clearly, follow Unclear Results (§10.10, pp. 268–271) in `references/query-family-playbook.md`.
+10. **Apply the closed/non-existent checkbox only when the evidence supports it.** It applies to business/POI results only, never to address-type results. Use it for closed/non-existent entities, randomly moving entities such as an unscheduled food truck, and non-recurring past events with no remaining maps intent. **If you check it, only relevance remains rateable** — do not produce Name, Address, or Pin ratings — and the checkbox needs a comment (p18). With **no status shown**, rate relevance as if the business were open (§4.3.1). When the status shows `PERMANENT_CLOSURE`, the rating depends on whether the result is expected or unexpected (§5.19): expected → rate as if open; unexpected → demote by 2, so the highest rating is `Acceptable`. Follow `references/result-level-issues.md`.
+11. **Rate relevance, independently of data accuracy** — workflow **Phase 3**. **First look the shape up in `references/decided-cases.md`**, and apply a ruling when the shape truly matches. Where the guideline has a more specific ruling for the shape, that ruling wins. Always assume the result exists and its displayed data is correct, even when research proved otherwise. Closure alone is never grounds for `Bad`. Rate against the real world: build the full candidate set from the location intent and rank it, counting only open candidates. If a better result exists but is not shown, demote the shown results accordingly (§5). **Category queries are the exception**: they "are not demoted for distance simply because there is something closer (in the result set or in real life)". Group the candidates by *significant* increases in distance, and give prominence more weight than distance (§10.7, p234). If a result **is** the closest that exists, do not demote it for distance at all. Ignore result order and never demote for duplication. Any rating of `Good` or below requires a demotion checkbox and a comment.
+12. **Rate each requested data dimension independently — Search 2.0 only, and only if step 10 did not gate them.** Name and Category Accuracy, Address Accuracy, Pin Accuracy. Each is judged on its own evidence; a pin can be correct while the address is wrong, because pin ratings are "not influenced by address or other data" (p115). Reverse-geocode every pin first (workflow **Phase 2**) to establish which parcel it sits on, then decide rooftop-vs-parcel on the supplied frames, rating on the more generous layer. If Pin Accuracy is `Perfect`, answer the follow-up "Does the available evidence indicate the result's precise location?" with `Yes` or `No`.
+13. **Write the mandatory comments.** Required for any relevance rating of `Good` or below, for any data rating that is not `Correct` or `Perfect`, and whenever the **Closed/Does not exist** or **Unexpected Language** checkbox is ticked (§1.3.6, p18). The last two hold even when relevance is `Excellent` or `Navigational`.
 
 **Before submitting**
 
@@ -211,16 +232,18 @@ There is no `Acceptable` pin rating. A missing pin is `Wrong`; if pins are missi
 
 ## Comment Requirements
 
-**`references/comment-examples.md` carries the required form, with a worked example per trigger. Re-read it immediately before writing, not from memory.** The shape is two plain sentences: open with `The query is …` naming the intent, then say what the result does and why it was demoted. Name a competing result by its name or street, never by a distance figure.
+**`references/comment-examples.md` carries the required form, with a worked example per trigger. Re-read it immediately before writing, not from memory.** The shape is two or three plain sentences, and every item below comes from §1.3.6 (p17) and the examples on p18:
 
-- State the user intent you concluded.
-- **When you found something wrong, give the corrected value and a direct source link.** Shorten long URLs.
-- Be short and specific; write in English regardless of test locale.
-- Never include PII — no names, contact details, account numbers, or private data.
+- **User intent.** Open with `The query is …`, naming what the user wants.
+- **The demotion and its size**, in the guideline's own form: "Demoted -1 for a few closer real world locations in the Middletown/Anchorage area" (p18). Name a competing result by its name or street.
+- **The guideline section** behind any demotion or any data rating that is not `Correct`/`Perfect`, written `(Guideline 5.5)`. §1.3.6: "If the demotion is due to a guideline instruction, note the guideline section you used to make your decision." The skill used to leave this out on purpose; it no longer does, because reviewers judge the rating against that section.
+- **Corrections with their source.** When something is wrong, give the correct value and a link that "lead[s] directly to the information". If the link doesn't, say how to get there from it. Model: "Correct street number is: 332 W El Camino Real, Sunnyvale, CA 94087 as found on the official site: https://www.patelco.org/locations/sunnyvale". `Incorrect – Other Issue` requires links in every case.
+- **Pins carry coordinates.** Any pin that is not `Perfect` gets the correct location: "Wrong pin: correct location is: 52.368067, 4.895389" (p18). When the pin was hard to determine or could not be verified, add the coordinates and links to the resources used (p119).
+- **Closure is stated when it is the reason.** An unexpected `PERMANENT_CLOSURE` demoted by 2 says so; the closure checkbox's comment says what showed the business closed.
+- **Long links:** strip tracking parameters first. If the link is still long, the guideline asks for a URL shortener (p17) — the rater makes it. Never trim a link so far that it no longer lands on the evidence.
+- **Short, specific, in English** regardless of test locale. Keep personal data out (working practice; the new p17 dropped the PII note).
 
-**Links attach to corrections, not to demotions.** A relevance demotion on distance or intent needs no link — nothing is factually wrong, so there is nothing to source. A wrong name, a wrong address component or a wrong category does: give the corrected value and where it came from. `Incorrect – Other Issue` requires links in every case.
-
-**One deliberate divergence from the guideline.** The contract also says to *name the guideline section behind the demotion*. We do not — a section number in a pasted comment reads as machine output and slows the reviewer down without telling them anything the checkbox has not already said. Every other item on the contract's comment checklist is followed. This is the single line to reverse if a reviewer asks for citations.
+A relevance demotion on distance or intent carries no source link — nothing is factually wrong — but it still names its section.
 
 Full trigger list in `references/rating-contract.md`.
 
@@ -239,20 +262,23 @@ State each of these in the output before presenting ratings. **If the recon RUN 
 1. Recon gate run; RUN ID and candidate ranking quoted.
 2. Every URL cited in an evidence line was fetched in that run and read.
 3. Task type identified and requested dimensions inventoried.
-4. Query classified and location intent determined.
+4. Query classified and location intent determined. A query that is only a street or address is implicit; a business or category with a street modifier is not.
 5. Navigational question answered exactly once.
 6. Every result evaluated independently.
-7. Unexpected-language and closure gates checked before any rating.
+7. Unexpected-language and closure gates checked before any rating; any closure rests on evidence the business stopped operating, not on a 404 or a missing locator entry.
 8. Relevance separated from data accuracy.
-9. Decided-case lookup done; the matching case named in the evidence line, or "no decided case matches" stated.
-10. Category fit for a product/service query confirmed from a menu, not a description.
-11. Exact rating labels used.
-12. Every `Good`-or-lower relevance rating carries a demotion checkbox and a comment.
-13. Every non-`Correct`/non-`Perfect` data rating carries a comment.
-14. Pin ratings drawn from the full five-level scale.
-15. Missing or unusable evidence disclosed.
-16. No rating invented for a hidden or unavailable field.
-17. TELUS quality gate passed.
+9. Decided-case lookup done; the matching case named in the evidence line, or "no decided case matches" stated. Checked that no more specific guideline ruling covers the shape.
+10. Category fit for a product/service query confirmed from a menu or the next best evidence. A blocked fetch is not a partial fit.
+11. Category query: results grouped by significant distance increases, not demoted for anything closer.
+12. Exact rating labels used.
+13. Every `Good`-or-lower relevance rating carries a demotion checkbox and a comment.
+14. Every non-`Correct`/non-`Perfect` data rating carries a comment, and so does every ticked Closed/Does not exist or Unexpected Language box.
+15. Every comment states the intent, the demotion size where there is one, and the guideline section `(Guideline X.Y)`.
+16. Every pin that isn't `Perfect` has its correct coordinates in the comment; every correction has its source link.
+17. Pins rated on the more generous layer, from the full five-level scale; the vector frame requested when the pin was off the rooftop.
+18. Missing or unusable evidence disclosed.
+19. No rating invented for a hidden or unavailable field.
+20. TELUS quality gate passed.
 
 ## Output Template
 
@@ -262,8 +288,8 @@ The template is **conditional**. Render only what the task actually offered:
 
 - Search Relevance task → omit the Name/Category, Address, and Pin lines entirely.
 - A dimension the UI did not request → omit that line.
-- `Unexpected language or script` checked → render the issue line and nothing else for that result.
-- `Closed or does not exist` checked → render relevance, then `Data dimensions: gated by closure checkbox` in place of the three data lines.
+- `Unexpected language or script` checked → render the issue line and its comment, nothing else.
+- `Closed or does not exist` checked → render relevance, then `Data dimensions: gated by closure checkbox` in place of the three data lines, then the comment.
 - Pin not rated `Perfect` → omit the precise-location follow-up.
 - Result shown with no rating fields → one line saying so; no ratings.
 
@@ -272,7 +298,7 @@ Never render a line with a guess, a dash, or "N/A" where a gate or the UI remove
 Two formatting rules make the output usable rather than merely correct:
 
 - **Put every task-facing comment in backticks.** It gets pasted into the rating tool verbatim, so it must be selectable as one block with no surrounding prose.
-- **Drop a line entirely when it does not apply.** No `Checkbox: none`, no `Comment: n/a`, no dashes. A result rated `Excellent` has no checkbox line and no comment line at all.
+- **Drop a line entirely when it does not apply.** No `Checkbox: none`, no `Comment: n/a`, no dashes. A result rated `Excellent` with every data rating `Correct`/`Perfect` has no checkbox line and no comment line. If its Closed/Does not exist or Unexpected Language box is ticked, it does get a comment.
 
 **Header, once per task:**
 
@@ -301,25 +327,32 @@ Two formatting rules make the output usable rather than merely correct:
 - Evidence: MAC counter/listing at 1544 Travis Blvd is supported by accessible listings; pin is on the supplied hybrid rooftop view, but exact position inside the shared retail building is not pinned down.
 ```
 
-**The precise-location follow-up is conditional — usually absent.** §9.1.1.1 says that after a `Perfect` pin you *may* be required to answer *"Does the available evidence indicate the result's precise location?"*. It does not render on every task. Include the line **only when the task actually presents that question**, and omit it otherwise, exactly as with any other field the UI did not offer. When it is present it is its own bullet, never appended to the Pin line:
+**The precise-location follow-up is conditional.** §9.1.1.1 says that after a `Perfect` pin you *may* be required to answer *"Does the available evidence indicate the result's precise location?"*. It does not render on every task. Include the line **only when the task actually presents that question**, and omit it otherwise, exactly as with any other field the UI did not offer. When it is present it is its own bullet, never appended to the Pin line:
 
 ```
 - Pin Accuracy: **Perfect**
 - Precise location evidence?: **No**
 ```
 
-Answer `No` when the rooftop is right but the position under it is not established — a unit inside a shared retail building, for instance. Answer `Yes` when the evidence pins the exact spot. Not knowing *which building* is a different problem: that is `Can't Verify` on the pin itself, not a `No` here.
+Answer `Yes` when the evidence pins the exact spot. Answer `No` when the pin is `Perfect` but the evidence doesn't establish the precise spot (p116). Two cases:
+
+- **A shared rooftop.** The rooftop is known but the unit under it is not (§9.2.2).
+- **One business across several buildings** — a factory, gas station, apartment complex, brewery. Every primary rooftop is `Perfect`, and it isn't clear which one the result is under (§9.5.1).
+
+**Several occupants sharing one address** is different. If nothing shows which rooftop the result is under, those rooftops are `Can't Verify`, the rest of the parcel is `Approximate`, and outside it is `Wrong` (§9.2.2, p136).
 
 **Search 2.0 with a demotion and a data fault:**
 
 ```
-**Result 2: 7-Eleven — 834 E Fremont Ave, Sunnyvale**
+**Result 2: 7-Eleven — 836 E Fremont Ave, Sunnyvale**
 - Relevance: **Navigational**
 - Name Accuracy: **Correct**
 - Address Accuracy: **Incorrect** — Street Number
 - Pin Accuracy: **Perfect**
-- Comment: `User intent is the 7-Eleven on Fremont Ave in Sunnyvale. The result shows 834 E Fremont Ave but the official store locator lists 836; 834 is a separate parcel occupied by a dry cleaner. Correct address: 836 E Fremont Ave, Sunnyvale, CA 94087.`
-- Evidence: official store locator; street imagery of the storefront at 836; aerial imagery places the pin on the 7-Eleven rooftop.
+- Comment: `The query is for the 7-Eleven on E Fremont Ave in Sunnyvale. Correct street number is: 834 E Fremont Ave, Sunnyvale, CA 94087 as found on the official store page: <official store page URL> (Guideline 7.1.1).`
+- Evidence: the result-vs-official pair is the guideline's own p89 example (result 836, official 834). In a real task the link is the official page you opened.
+
+A pin comment follows the same pattern with coordinates — `Wrong pin: correct location is: <lat>, <lng> (Guideline 9.1.4)` — see `references/comment-examples.md`.
 ```
 
 **Search Relevance task — the three data lines and the follow-up are absent entirely:**
@@ -328,29 +361,30 @@ Answer `No` when the rooftop is right but the position under it is not establish
 **Result 3: M·A·C — 1200 Broadway Plz, Walnut Creek**
 - Relevance: **Good**
 - Checkbox: **Distance/Prominence issue**
-- Comment: `The query is for a MAC Cosmetics location near the user; this result satisfies the chain intent but is farther than the closer Fairfield result.`
+- Comment: `The query is for a MAC Cosmetics location near the user. Demoted -1 because the Fairfield location on Travis Blvd is closer (Guideline 5.4).`
 - Evidence: distance user to pin computed at 21.4 km via maps_distance.py; two closer M·A·C locations exist.
 ```
 
 **When a gate fires, say so instead of rating:**
 
 ```
-**Result 4: Buffalo Exchange — 1318 14th St NW, Washington DC**
+**Result 4: Buffalo Exchange — 1318 14th St NW, Washington DC — status PERMANENT_CLOSURE**
 - Result-level issue: **Business/POI is closed or does not exist** — checked
 - Relevance: **Acceptable**
 - Checkbox: **User Intent issue**
 - Data dimensions: gated by the closure checkbox, not rated.
-- Comment: `User intent is a vintage clothing store near the user in Washington DC. This result is permanently closed and open alternatives sit within 1 km, so it is an unexpected closure and demotes two steps from Excellent.`
-- Evidence: chain locator omits the branch; local press reports permanent closure; recent street imagery shows the unit vacant.
+- Comment: `The query is for a vintage store near the user in Washington DC. This result shows PERMANENT_CLOSURE and has closed, while open vintage stores such as Meeps Vintage and Miss Pixie's sit near the user, so it is an unexpected closure demoted by 2 (Guideline 5.19.2). Closure confirmed by local press: <link>.`
+- Evidence: the guideline's own p70 example, which allows "Bad or Acceptable (User Intent)". Without a PERMANENT_CLOSURE status the same closed shop would be rated as if open (§4.3.1), with the checkbox still ticked.
 
 **Result 5: ဈေးကွက် — 1875 S Bascom Ave, Campbell**
-- Result-level issue: **Result name/title is in unexpected language or script** — checked. Rating complete; no further fields are available.
+- Result-level issue: **Result name/title is in unexpected language or script** — checked. No further fields are available.
+- Comment: `The query is for a market in Campbell, CA. The result name is in Burmese script, which is not expected for the en_US locale, the query or the result's region (Guideline 4.1).`
 ```
 
 **Close with:**
 
 ```
-**Pre-Submission Audit**: [confirm the 13 points]
+**Pre-Submission Audit**: [confirm the 20 points]
 ```
 
 ## References
@@ -363,7 +397,7 @@ Load these deliberately rather than all at once.
 |---|---|
 | `scripts/maps_recon.py` | The recon gate itself. Run it before rating; quote its RUN ID and ranking table. Task file format in `scripts/task.example.json` |
 | `scripts/test_maps_recon.py` | Regression tests for the gate — no network, runs in under a second. **Run after any edit to `maps_recon.py`.** Every case in it is a bug that shipped once |
-| `references/decided-cases.md` | Cases the guideline has already ruled on, verbatim. Look the shape up **before** forming a view on relevance — these outrank your reasoning |
+| `references/decided-cases.md` | Cases the guideline has already ruled on, verbatim. Look the shape up **before** forming a view on relevance, and apply a ruling when the shape truly matches |
 | `references/research-workflow.md` | Manual fallback and interpretation — phase detail, the fallback ladder when a source blocks you, how to read a reverse-geocode |
 | `references/rating-contract.md` | Every exact label, checkbox, and field-hiding rule. The authority — no label exists unless it appears here |
 | `references/user-intent.md` | Query types, explicit vs implicit location, the viewport/user-location decision table, "near me" |
@@ -387,4 +421,4 @@ Load these deliberately rather than all at once.
 
 **Tool:** `../tools/maps_distance.py` computes straight-line distance between coordinates. It informs a rating; it never decides one.
 
-Full extracted source for lookups: `TELUS-TASKS/maps-extracted/text.md` (14,038 lines, 367 images). It is a search aid — a rendered PDF page always outranks it.
+Full extracted source for lookups: `TELUS-TASKS/maps-requal-extracted/text.md` (watermark-free, one `## Page N` per PDF page). It is a search aid — a rendered PDF page always outranks it. Render a page with `pdftoppm -r 80 -png -f N -l N "TELUS-TASKS/Map Search Requalification /Maps Search Evaluation Guidelines.pdf" <out-prefix>`.

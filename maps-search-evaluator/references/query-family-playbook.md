@@ -6,6 +6,7 @@ Find the branch that matches the query, then apply its **initial rating** and wo
 
 ## Contents
 
+- [The navigational question](#the-navigational-question)
 - [Address queries](#address-queries) — [specific](#specific-address) · [non-specific](#non-specific-partial-address) · [does not exist](#query-address-does-not-exist) · [street / locality / region](#street-locality-region-country)
 - [POI queries](#poi-queries) — [prominent POI](#prominent-poi) · [multiple interpretations](#multiple-query-interpretations)
 - [Business queries](#business-queries) — [non-chain](#non-chain-business) · [chain](#chain-business) · [general modifier](#chain-with-general-location-modifier) · [specific modifier](#chain-with-specific-location-modifier) · [back office](#back-office-and-no-physical-location) · [does not exist](#businesspoi-does-not-exist)
@@ -13,6 +14,15 @@ Find the branch that matches the query, then apply its **initial rating** and wo
 - [Other query types](#other-query-types) — [routing](#routing-queries) · [coordinates and my location](#coordinate-and-my-location-queries)
 - [Unclear results](#unclear-results)
 - [Top Rating Tips](#top-rating-tips)
+
+## The navigational question
+
+Answered once per query, before rating any results, "whether or not any results are shown" (Chapter 3, p25). It asks whether the intent is unique and clear enough that only a single result in the real world could fully satisfy it:
+
+- "If there is a real-world navigational result for the query, answer Yes"
+- "If there are no possible real-world navigational results for the query, answer No"
+
+It depends on the real world, not on what was returned: you "don't need to know what the results are". A query can be Yes even when no returned result is the navigational one.
 
 ## Address queries
 
@@ -30,15 +40,19 @@ Find the branch that matches the query, then apply its **initial rating** and wo
 
 ### Non-Specific / Partial Address
 
-**Cues** — An address with no stated locality. Could refer to many places. Infer intent from viewport and user location.
+**Cues** — An address with no stated locality: a partial address, or a street address without its locality (`[479 margarita ave]`, p24). Could refer to many places. The location intent is implicit, so user location, viewport and viewport age decide (10.2, p194).
 
-**Initial rating** — `Navigational` is available when the exact location exists and is very close to the user, or sits inside a fresh viewport — **unless** other addresses satisfying the same intent are equally close, which removes the uniqueness that Navigational needs.
+**Initial rating** — `Navigational` is available when the exact location exists and is very close to the user, or sits inside a fresh viewport — **unless** other addresses satisfying the same intent are also very close, which removes the uniqueness that Navigational needs.
 
 **Demotions** — Demote on distance, and on the **density** of potential results in the area. A farther result that could still satisfy intent goes as high as `Good` (`Distance/Prominence`). Too far → `Bad` (`Distance/Prominence`).
 
 **Common wrong answer** — Awarding `Navigational` to a partial address when several equally close candidates exist.
 
-> `[154 orchard st]` with a fresh viewport over Midtown Manhattan: the 154 Orchard St inside the viewport is eligible for the top rating; same-numbered addresses in other boroughs are demoted by distance.
+> `[154 orchard st]`, user and fresh viewport over Midtown Manhattan (p195–197): 154 Orchard St, New York (Lower Manhattan, very close to the user) → `Navigational`; 154 Orchard St in Newark, NJ and in Garfield, NJ → `Good` (`Distance/Prominence`); 154 Orchard **Dr**, Levittown, PA → `Bad` (`Distance/Prominence`).
+>
+> Same query, user and viewport in Maine, with no matching address nearby (p198–200): navigational question `No`; the three 154 Orchard St results are each "among the closest possible results" → `Excellent`; 154 Orchard Dr is farther and the wrong street type → `Bad` (`User Intent`).
+>
+> `[1600 pennsylvania ave]` (p201–202): it "overwhelmingly refers to the location of the White House", so the White House is `Navigational` unless the query adds a locality or another 1600 Pennsylvania Ave is in or very near the location intent. With a fresh viewport in Los Angeles, the Richmond, CA address is `Acceptable/Bad` (`Distance/Prominence`); with a fresh viewport in San Francisco (near Richmond), both are `Excellent` and the navigational question is `No`.
 
 ### Query Address Does Not Exist
 
@@ -50,7 +64,7 @@ Three result shapes, each with a fixed treatment:
 
 | Result shown | Relevance | Notes |
 |---|---|---|
-| Closest verified address — same street, same city/state | `Excellent` | — |
+| Closest verified address — same street, same city/state | `Excellent` | Where odd and even numbers sit on opposite sides, it must be "the closest existing address on the same side of the street as the query"; otherwise the closest number (p203, p276) |
 | The same non-existent address as queried | `Excellent` | Address → `Incorrect – Address does not exist`; Pin → `Can't Verify` |
 | The queried street with no street number | `Acceptable` | Technically satisfies a broad intent |
 
@@ -60,9 +74,11 @@ Three result shapes, each with a fixed treatment:
 
 **Cues** — The query names a whole street, locality, postal code, region, or country.
 
+**Location intent** — A locality, postal code, region or country names the area itself, and a street given with its locality (`[Stevens Creek Blvd, Cupertino CA]`) is explicit. A bare street name with no locality is **implicit**: user location, viewport and viewport age decide which street the user means, and same-named streets elsewhere are demoted by distance (`[Wartestraße]`, user and fresh viewport close to Berlin, 5.8, p46).
+
 **Initial rating** — The matching feature result is the intended answer.
 
-**Demotions** — A **single business or single address on** a queried street is too specific for a broad intent → `Bad` (`User Intent`). Name, address, and pin are still rated as usual.
+**Demotions** — A **single business or single address on** a queried street is too specific for a broad intent → `Bad` (`User Intent`). Name, address, and pin are still rated as usual. A street query answered by just the locality → `Bad` (5.1.7, p36).
 
 **Common wrong answer** — Treating a well-known business on the street as a good answer to a street query.
 
@@ -114,19 +130,31 @@ Three result shapes, each with a fixed treatment:
 
 **Cues** — Modifier is a locality or area — `[kfc philadelphia]`.
 
-**Initial rating** — `Excellent` for results **inside** the named location, with **no distance demotion** inside it.
+**Initial rating** — Results **inside** the named location get **no distance demotion**: `Excellent` when there are several, `Navigational` when there is only one (10.6.3.1, p219–220). User and viewport are ignored.
 
-**Demotions** — Outside the named location, demote by distance from it and by how many real-world candidates exist inside.
+**Demotions** — Outside the named location, demote by distance from it and by how many real-world candidates exist inside (p220–221):
+
+| Chain locations inside the named location | Results outside it |
+|---|---|
+| None | Demoted less severely, by closeness to the named location and how many branches exist; "Ratings may range from Excellent to Bad." |
+| Few | Demoted less severely; "Ratings may range from Good to Bad." |
+| Many | `Bad` — "there's no need to look outside it." |
+
+> `[Starbucks san francisco]` (p222–224): every Starbucks in San Francisco → `Excellent`; those in Emeryville, Daly City and Pacifica → `Bad` (`Distance/Prominence`).
+>
+> `[Aldi waco tx]`, user and fresh viewport in Houston (p225–227): the one Aldi in Waco → `Navigational`; Temple, nearby → `Good` (−2, `Distance/Prominence`); Corsicana, significantly farther → `Acceptable` (−3, `Distance/Prominence`), because Aldi stores are sparse around Waco.
 
 ### Chain With Specific Location Modifier
 
-**Cues** — Modifier is a street, full address, or a named POI — `[university of kentucky starbucks]`.
+**Cues** — Modifier is a street, full address, or a named POI — `[university of kentucky starbucks]` (10.6.3.2, p227).
 
-**Initial rating** — `Navigational` becomes available, since the modifier points at one unique location. Results satisfying the location intent are **not** demoted for distance.
+**Initial rating** — Results satisfying the location intent are **not** demoted for distance. One result there → `Navigational`; several → all `Excellent`; none → treat the modifier as a general one and demote by distance from the specified location (p227–228).
 
-**Demotions** — Scale to how far the result sits from the expected area and how sparse the chain is there.
+**Demotions** — A branch that doesn't satisfy the specific modifier → `Bad`.
 
-> An Aldi well outside Waco, where Aldi stores are sparse, is demoted **−3** from an initial `Navigational` to `Acceptable` (`Distance/Prominence`).
+> `[kate spade 789 Madison Ave, New York]` (p228): the branch at that address → `Navigational`; another Manhattan branch → `Bad` (`User Intent`).
+>
+> `[tacodeli burnet rd]`, user and fresh viewport in Austin (p229–230): two branches on Burnet Rd → both `Excellent`; the one on N. Lamar Blvd → `Bad` (`User Intent`). "if there are no results present on this road, consider the location modifier as a general one and demote results based on distance to the road".
 
 ### Back Office and No Physical Location
 
@@ -140,7 +168,7 @@ Three result shapes, each with a fixed treatment:
 
 ### Business/POI Does Not Exist
 
-**Cues** — Research shows the business is closed or never existed.
+**Cues** — Research shows the business is closed or never existed. That needs evidence the business is no longer operational (p31). A result whose data points to a real business under another name is a data fault, not closure — see [Unclear Results](#unclear-results).
 
 **Initial rating** — Rate relevance **as if it were open**. Check `Business/POI is closed or does not exist`.
 
@@ -154,27 +182,43 @@ Expected vs unexpected `PERMANENT_CLOSURE` is a separate axis — see `result-le
 
 ## Category queries
 
-A category query asks for a group of entities sharing characteristics. There are always many possible results, so **`Navigational` is normally unavailable** — see the exception below.
+A category query asks for a group of entities sharing characteristics. "The highest relevance rating most category query results will receive is Excellent." Only category queries with a location modifier are eligible for `Navigational` — see the exception below (10.7, p234).
+
+"Give prominence more weight than distance when rating them" (p234).
+
+Intent bands (p234): primary intent → up to `Excellent`; secondary intent (fits the category but not the user's first choice) → −1, initial `Good`; unlikely intent (technically matches but not an obvious or even secondary intent) → −2, initial `Acceptable`.
 
 ### Category Distance Demotion
 
-Three configurations, all demoting via `Distance/Prominence`:
+The rule, verbatim (10.7, p234): "Given how many results are often within close proximity to the location intent, results for category queries are not demoted for distance simply because there is something closer (in the result set or in real life). Instead, use significant increases in distance to group possible results for the appropriate demotions."
 
-| Configuration | Behaviour |
-|---|---|
-| User **inside** a fresh viewport | User location is the intent. Demote by distance from the user. |
-| User **outside** a fresh viewport | Results are expected in or near the viewport, however far the user is. Demote by distance from the viewport. |
-| **Fewer possible results** in the area | Tolerance widens. In a sparse or rural area a farther result stays high, because there is nothing closer to prefer. |
+- Understand the real-world distribution of all possible results first; that sets what counts as a significant increase. The guideline says the point where demotion starts "will vary depending on how many or few results are available in a given area". Don't carry a distance from one task to another.
+- Results in the same general range get the same rating. A result is not demoted just because another one is a little closer.
+- "No results inside the fresh Viewport should be demoted to Bad for distance alone."
 
-**Common wrong answer** — Applying dense-urban distance expectations to a rural query. Density sets the scale.
+Worked examples:
+
+| Configuration | Example | Grouping |
+|---|---|---|
+| User **inside** a fresh viewport (10.7.1, p235–236) | `[pizza]`, user and fresh viewport in Campbell, CA, many pizza options | ① Domino's, among the closest → `Excellent`; "Other results in the same general range would also receive this rating." ② Luigi's, significantly farther → `Good`, "as are all other results in this general range". ③ Pizza My Dear, "significantly further than many other results" → `Acceptable`, demoted −2. |
+| User **outside** a fresh viewport (10.7.2, p237–238) | `[guns]`, fresh viewport in New Braunfels, TX, user north of San Antonio | ① EDC TX, inside the viewport → `Excellent`. ② Freddy's Pawn, very close to the viewport → `Excellent`. ③ Guntrap and ④ River City Pawn, significantly farther from the viewport ("in a more rural area, with fewer such stores close by" for ③) → `Good`. |
+| **Fewer possible results** (10.7.3, p239–240) | `[bicycle path]`, user and fresh viewport in Kennesaw, GA | ① Deerfield Park, among the closest group → `Excellent`. ② Allatoona Creek, "significantly more distant than the closest group of results" → `Good` (−1), "and others in the same general range". ③ Iron Hill Trail Head → `Acceptable` (−2), "still within the Acceptable group … given the smaller number of possible results in the area". |
+
+The examples label these demotions "Significant Distance"; the tool's checkbox for them is `Distance/Prominence` (working practice, not in the guideline).
+
+**Common wrong answer** — Demoting each result one step for every closer competitor, or applying dense-urban distance expectations to a sparse area. Group by significant jumps in distance, and let density set the scale.
 
 ### Category Intent Fit
 
 Results must actually belong to the category. Demote via `User Intent` when a result only partly fits, independent of any distance demotion.
 
+> `[art]`, user in Chicago, stale viewport (10.7.4, p241): The Art Institute of Chicago → `Excellent`; Arts & Artisans, an art gallery → `Good` (`User Intent` & `Distance/Prominence`), demoted for distance "as there are many other possible art-related matches in the user's area"; The Art of Pizza → `Bad` (`User Intent`) despite "art" in its name.
+
 ### Category Prominence
 
-A markedly more prominent member of the category outranks a merely nearer one. Demote a result that is less prominent than the query intent implies via `Distance/Prominence`.
+Prominence carries more weight than distance for category queries (p234). Demote a result that is much less prominent than other possible results via `Distance/Prominence`.
+
+> `[museum]`, fresh viewport, no user location (p242): Solomon R. Guggenheim Museum and 9/11 Memorial & Museum, "highly prominent" → `Excellent`; Houdini Museum, "a small museum that's much less prominent" → `Good/Acceptable` (`Distance/Prominence`); Museum of the Moving Image, much less prominent **and** outside the viewport while there are many options inside it → `Bad` (`Distance/Prominence`).
 
 ### Category With Location Modifier
 
@@ -183,6 +227,8 @@ A markedly more prominent member of the category outranks a merely nearer one. D
 **Demotions** — Outside the location, demote by distance from it and by how many real-world candidates it contains. Further demote on category fit.
 
 Modifiers take many forms — cities, neighbourhoods, streets, and POIs, as in `[aeropuerto barcelona gasolinera]`.
+
+> `[Food montgomery tx]`, user and viewport outside Montgomery (p243–244): any food provider inside Montgomery → `Excellent`; Taco Bell in Conroe, outside it → `Bad` (`Distance/Prominence`), "Given the large number of places to get food in Montgomery".
 
 ### Navigational Result for a Category Query
 
@@ -222,7 +268,7 @@ Draw a **50 m radius** around the queried coordinates, or around the user locati
 
 | Dimension | Rule |
 |---|---|
-| Relevance | Exists and within 50 m → `Excellent`. Does not exist, or outside 50 m → `Bad`. **No Navigational results, ever.** |
+| Relevance | Exists and within 50 m → `Excellent`. Does not exist, or outside 50 m → `Bad`. **No Navigational results, ever.** A result with any part of its Perfect area inside the circle counts as inside (p265). "If no result can be found within 50m, then the closest address or street up to 100m away will be accepted. If no address or street can be found within 100m, depending on the market, a locality or sub-locality will also be accepted." (p264) |
 | Pin Accuracy | Within 50 m → `Perfect`. Outside → `Wrong`. |
 | Name and Address Accuracy | Normal guidelines |
 
@@ -230,17 +276,23 @@ Draw a **50 m radius** around the queried coordinates, or around the user locati
 
 ## Unclear Results
 
-When the entity cannot be identified with certainty, or does not correspond to the given location and cannot be confirmed closed, use **all** available information — including fields you do not rate, such as URL and phone number. **Never call a business.**
+10.10, p265–272. When the business name can't be identified with certainty, or the business does not correspond with the given location and can't be confirmed as closed, use **all** provided information, including fields you do not rate such as URL and phone number. **Never call a business.**
 
-Procedure:
+Gather every signal (name, URL, phone, category, pin, street imagery, surrounding entities), then match the outcome the guideline shows. Relevance is always rated as if the result's name and category were correct and the business existed.
 
-1. Gather every signal — name, URL, phone, category, pin, and surrounding entities.
-2. If the evidence shows the business **exists nearby** but the result's data is wrong, record it as a **data-accuracy** fault, not non-existence.
-3. If the evidence is **tied**, or you are rating **Search Relevance only**, check `Business/POI is closed or does not exist` and rate relevance as if the entity did exist.
+| What the research shows | Rating | Guideline case |
+|---|---|---|
+| A business with the result's name and phone is found in the immediate surrounding area, at a different address | Business exists → no closure box. Name `Correct`, Address `Incorrect`, pin rated on its own. | `[caribou]` → Caribou Coffee, address belongs to the Nike store (p266); `[furniture store]` → Pottery Barn, address belongs to Wells Fargo (p267) |
+| All the result's information **except the name** (address, phone, pin, URL) points to a real business at that address under a different name | **Data fault, not closure.** Name `Incorrect` (Name Issue); address and pin rated as usual. When rating the other results, "treat this one as closed/does not exist and don't demote the relevance of other, more distant, results" (p270). | `[bar]` → The Lot Bar, all data points to Round Corner Tavern (p267–268); `[santa's dog grooming]` → Santa's Professional Dog Grooming, data belongs to Paula's Professional Dog Grooming (p269–270) |
+| The result's information "does not overwhelmingly point" to the business at that location | Check `Business/POI is closed or does not exist`. | `[holiday inn]` → address is a Sonesta, phone belongs to no business, URL points to no particular Holiday Inn, no Holiday Inn nearby (p268) |
+| The data points to two different businesses and "no clear consensus of what the result is pointing to can be made" | Check `Business/POI is closed or does not exist`. | `[gas station]` → Shell name and URL, Mobil address and phone (p270–271) |
+| The data belongs to other entities and there is no evidence the business exists, or the data is ambiguous and does not represent a single POI | Check `Business/POI is closed or does not exist`. | `[dinosaur]` → Dinosaur Inc (p272); a job-opening result for `[Salon di jalan tebet timur dalam raya jakarta selatan]` (p272, relevance `Bad` on intent) |
+| "a tie in the evidence", or you are rating Search Relevance only | Check `Business/POI is closed or does not exist`, then rate relevance as if it existed. | p266 |
+| You can't decide about closure "due to lack of resources" | Assume the business could exist; Name, Address and Pin `Can't Verify`, unless there is an obvious data issue (a missing mandatory address component, a pin in the ocean). | 4.3, p31 |
 
-For locating-by-proximity cases, the guideline uses the same 50 m circle as coordinate queries: a result with any part of its Perfect area inside the circle is `Excellent`; one with none is `Bad`.
+The checkbox needs evidence: "Use this checkbox to indicate a POI has closed only if there is evidence to prove the business indicated in the result is no longer operational" (p31). Working practice (not in the guideline): a 404 on a guessed URL, a branch missing from a chain locator, aggregator listings and search snippets are not that evidence on their own.
 
-> A `Caribou Coffee` result carries Caribou's official URL and a phone number matching a real nearby Caribou, but its street address belongs to the Nike store in the same shopping centre. The business exists → no closure checkbox. Relevance `Excellent`, Name `Correct`, Pin `Perfect`, Address `Incorrect – Street Number, Street Name`.
+The 50 m circle belongs to coordinate and "my location" queries (10.9.2, p263–265), not to unclear results.
 
 ## Top Rating Tips
 
@@ -251,7 +303,7 @@ Official Chapter 11 — the most common rating dilemmas.
 
 **Query is a street name, result is a single business on that street.** Relevance `Bad` (`User Intent`) — too specific for a broad intent. Name, address, and pin as usual.
 
-**Location intent with a fresh viewport.** User **inside** → the user's location is the intent. User **outside** → results are expected in or near the viewport, no matter how far away the user is.
+**Location intent with a fresh viewport.** User **inside** → the user's location is the intent. User **outside** → results are expected in or near the viewport, no matter how far away the user is. User **missing** → the viewport remains the location intent (p274). When the viewport age is missing, consider the viewport fresh (p25).
 
 **Location intent with a stale viewport.** Consider only the user location. When the user location is missing, fall back to the stale viewport.
 

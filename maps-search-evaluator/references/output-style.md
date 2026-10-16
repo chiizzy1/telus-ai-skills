@@ -2,7 +2,7 @@
 
 `comment-examples.md` governs the **task-facing comment** — the backticked block pasted into the rating tool. This file governs everything else in the chat response: the evidence lines, the tables, and the commentary that follows the rating blocks.
 
-The two are written for different readers and must not be blended. The comment goes to a reviewer inside the tool and stays bare. The chat output goes to the human rater, who needs enough to **check your work and overrule you** — so it carries the distances, the sources, the tiers and the reasoning that the comment deliberately omits.
+The two are written for different readers and must not be blended. The comment goes to a reviewer inside the tool and carries what the guideline asks for: the intent, the demotion and its size, the guideline section, corrected values with their source links, and corrected coordinates for any pin that is not `Perfect` (p17, p18). The chat output goes to the human rater, who needs enough to **check your work and overrule you**. So it also carries what the comment leaves out: distances, every source consulted, the evidence tiers and the reasoning.
 
 ## Contents
 
@@ -23,8 +23,8 @@ One per result, after the ratings. **One clause per dimension it supports, semic
 Four habits make these useful:
 
 - **Tie each source to a dimension.** "Locator confirms the address *and* the category" beats "checked the locator".
-- **Give the numbers.** Coordinates, offsets in metres, distances. These are exactly what the comment must not carry, so this is where they live.
-- **Name a weak tier honestly.** `eight independent directory headings all render "degrees" plural; this is not a Tier-1 confirmation` tells the rater how hard to defend it.
+- **Give the numbers.** Coordinates, offsets in metres, distances. Distances and offsets live here, not in the comment. Corrected pin coordinates go in **both**: the pin comment must carry them (`correct location is: <lat>, <lng>`, p18), and the evidence line shows how you got them.
+- **Name a weak tier honestly.** `eight directory headings render "degrees" plural, but directories don't count toward consensus (p101), so the name rests on the restaurant's own Facebook page alone` tells the rater how hard to defend it.
 - **Say when a pin was judged from a screenshot**, never phrasing it as though you explored the live map.
 
 When a source could not be reached, say which one and what you did instead. `The official locator and the mall directory were both bot-walled, so the unit number rests on directory silence` is a passing answer. Implying you read a page you did not is a critical failure.
@@ -35,13 +35,13 @@ When research turns up something that determines the whole task, open with it, a
 
 > **The best result wasn't returned.** Your Show Viewport frame has a "The Cheesecake Factory" POI sitting inside the purple box, right beside the user icon… That's **87 metres**.
 
-> **Result 2 is permanently closed** — that's the headline finding. Safeway's own locator returns 404 for that store…
+> **Result 2 is permanently closed** — that's the headline finding. The MoCo Show, a local outlet doing its own reporting, covered the April 2025 closure of the 1800 Rockville Pike store… The 404 on the Safeway locator URL I guessed only told me to keep looking. It proves nothing on its own.
 
 If nothing decisive turned up, skip this and go straight to the header.
 
 ## The candidate ranking table
 
-Whenever a distance demotion is in play, show the ranking from Phase 3 — including candidates the task did **not** return. It is the evidence for every distance call in the task, and it lets the rater check the demotion at a glance.
+Whenever a distance demotion is in play, show the ranking from Phase 3 — including candidates the task did **not** return. It is the evidence for every distance call in the task, and it lets the rater check the demotion at a glance. For a category query, group the rows into distance bands rather than ranking them one by one, because category results are demoted only at significant increases in distance (p234).
 
 | Cheesecake Factory | Distance to user | Returned? |
 |---|---|---|
@@ -69,7 +69,7 @@ Close with short titled paragraphs — normally two or three, never a wall. Thre
 
 **3. Hand back what only the human can settle.** Frame ambiguity, a cut-off header, anything you inferred rather than saw. Say what you rated, what would change it, and why they can see what you cannot.
 
-> **The pin is the one call I'd like you to check.** At the frame's scale the tip looks to land roughly 20–25 ft west of the roofline… If you zoom and the tip is touching the roof, switch to **Perfect** and drop the comment. You can see the live map and I'm reading one fixed frame.
+> **The pin is the one call I'd like you to check.** At the frame's scale the tip looks to land roughly 20–25 ft west of the roofline… If you zoom in, or switch to the more generous layer (p125), and the tip touches the roof, switch to **Perfect** and drop the pin sentence from the comment. You can see the live map and I'm reading one fixed frame.
 
 Do not write commentary for its own sake. A task where every result is Excellent and every dimension Correct needs none.
 
