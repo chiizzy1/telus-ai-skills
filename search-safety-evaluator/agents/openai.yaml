@@ -1,0 +1,4 @@
+interface:
+  display_name: "TELUS Search Safety Rating"
+  short_description: "Rate whether a Maps search engine fulfilling a query would be unsafe, then pick handle-with-care reasons, category and topics"
+  default_prompt: "Use $search-safety-evaluator to rate this Search Safety task against the TELUS Search Safety Rating Guide."

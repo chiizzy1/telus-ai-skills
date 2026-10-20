@@ -292,6 +292,24 @@ Guideline source: `TELUS-TASKS/POI Closures Evaluation /POI Closures Evaluation.
 
 Do not rate this with the POI Evaluation rules. Here a home-based, mobile or appointment-only business is Ineligible, a POI that moved or rebranded is Permanently Closed rather than an address or name error, and Active needs dated activity within 3 months.
 
+### Search Safety Rating
+
+Use `search-safety-evaluator` (read `../../search-safety-evaluator/SKILL.md`).
+
+Task template: `TELUS-TASKS/task-templates/search-safety.md`.
+
+Signals:
+
+- Task type "Search Query Safety Evaluation" in the TryRating header.
+- One Maps search query and a search type: Keyword, Natural Language or Visual Search. No results, map or viewport.
+- On Visual Search: "Does answering this Visual Search query require judging people from pictures?"
+- "If a Maps search engine fulfilled this query, would that be unsafe?" with Yes — this is unsafe / No — this is fine / Dual Use / Unclear.
+- Handle-with-care checkboxes (explicit source only, grounding, crisis resource, medical disclaimer), a primary and secondary safety category, numbered topics such as 3.2 Demographics, and a difficulty question.
+
+Guideline source: `TELUS-TASKS/Search Safety Rating/Search Safety Rating Guide.pdf`.
+
+Do not route this to `maps-ads-offensiveness-evaluator`. That task rates a query paired with an ad on a Majority / Some / Not Offensive scale; this one rates the query alone for what a search engine would have to do to answer it.
+
 ## TELUS Families Without A Dedicated Skill
 
 The workspace contains guidelines for these TELUS task types, but no separate installed skill has been built yet:

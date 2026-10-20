@@ -23,6 +23,7 @@ Included skills:
 - `poi-evaluation-evaluator`
 - `poi-corrections-2pins-evaluator`
 - `poi-closures-evaluator`
+- `search-safety-evaluator`
 
 ## Daily Update
 
