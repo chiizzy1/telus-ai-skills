@@ -119,7 +119,11 @@ Tick `Business/POI is closed or does not exist` only with evidence that the busi
 - Evidence **against**: current opening hours on the official site, recent managed-account posts, a current chain-locator listing.
 - A temporary closure announced by the business is **open**, with no limit on duration (p31).
 - When research can't decide for lack of resources, assume the business could exist and rate Name, Address and Pin `Can't Verify`, unless there is an obvious data issue (p31).
-- When the result's data points to a real business at that spot under a different name, that is a data fault: Name `Incorrect`, not closure (The Lot Bar, p268; Santa's Professional Dog Grooming, p270). The same goes for an entity that exists nearby with wrong result data.
+- When the result's data points to a real business at that spot under a different name, that is a data fault: Name `Incorrect`, not closure (The Lot Bar, p268; Santa's Professional Dog Grooming, p270). The same goes for an entity that exists nearby with wrong result data: when "a business with the same name and phone number is found in the immediate surrounding area", the address is `Incorrect` (Street Number and Street Name), not closed (Caribou Coffee, p266; Pottery Barn, p267).
+- Use the unrated pop-up URL and phone number to identify the result (p265). Tick the box when the information "does not overwhelmingly point" to the named business and none exists in the area (Holiday Inn, p268), when it splits between two businesses with "no clear consensus" (Shell/Mobil, p271), when it belongs to other entities with no evidence the business exists (Dinosaur Inc, p272), or when it "does not represent a single POI" (job-opening result, p272).
+- A business that exists but is a poor result is **not** a closure. The home florist for `[flower shop]` keeps its data ratings and is Bad (User Intent); the box is reserved "for businesses and POIs that truly do not exist" (p232).
+- The status field doesn't decide the box. A `PERMANENT_CLOSURE` result that research shows is open gets no box and keeps its data ratings, and is still rated Acceptable when unexpected (McDonald's 556 E El Camino Real, p260). A status that is blank "or displays any other text" is rated as if the result exists (p15). Full table in `rating-contract.md`.
+- For a chain, check each branch on the chain's official site and "research to verify that it actually exists at the address listed in the result" (p216).
 
 ### Official name
 
@@ -168,9 +172,11 @@ Judge against real-world candidates, not the returned set. Primary publications,
 
 Measure from the **location intent**. That means the stated place for an explicit query and the user's location when that is the intent. When the viewport is the intent, measure from the outer edge of the user viewport (p9). Never measure from the device icon, which has no rating significance (p9). The tool's ruler gives distances directly.
 
-Compare against **all real-world candidates**, not only the displayed results — a closer option that was not returned still demotes the ones that were (§5, p32; 5.6). Only open, existing candidates count (5.6). Density sets the scale: the same absolute distance can be acceptable in a rural area and a demotion in a dense one (5.4).
+Compare against **all real-world candidates**, not only the displayed results — a closer option that was not returned still demotes the ones that were (§5, p32; 5.6). Only open, existing candidates count (5.6; p42), and a result whose name is `Incorrect` because its data belongs to another business is treated as non-existent when rating the others (p270). Density sets the scale: the same absolute distance can be acceptable in a rural area and a demotion in a dense one (5.4). For chains, "the more locations the chain business has in the area, the closer the results should be" (p216).
 
-**Category queries are the exception.** They "are not demoted for distance simply because there is something closer (in the result set or in real life)". Group the possible results by significant increases in distance, and give prominence more weight than distance (10.7, p234).
+**Category queries are the exception.** They "are not demoted for distance simply because there is something closer (in the result set or in real life)". Group the possible results by significant increases in distance, and give prominence more weight than distance (10.7, p234). The guideline's figures: in a dense area "demotion for distance starts approximately 500m away from the user (around 3 to 6 blocks away)" (p234); `[pizza]` in Campbell has the ~1 km group Excellent, a significantly farther group Good and a result "over 4km away" Acceptable (p236); `[bicycle path]`, with fewer results, has Excellent "within 13km", ~25 km Good and ~30 km Acceptable (p239–240). The full ladder is in `research-workflow.md`, Phase 3.
+
+**Viewport limits.** With the user inside a fresh viewport, nothing inside it drops to Bad for distance alone. With the user outside a fresh viewport, results inside it get no distance demotion at all (p41).
 
 `../../tools/maps_distance.py` computes straight-line distance between coordinate pairs deterministically. It informs a rating; it never decides one.
 
@@ -183,7 +189,10 @@ Say so, then apply the rubric's own fallback — do not invent a rating and do n
 | Closure undecidable for lack of resources | Assume it could exist; Name/Address/Pin → `Can't Verify`, unless there is an obvious data issue (p31) |
 | Name unconfirmable, nothing objectively wrong | Name → `Can't Verify` |
 | Address unconfirmable | Address → `Can't Verify` |
-| Pin unconfirmable | Pin → `Can't Verify`, with coordinates and links in the comment |
+| Pin unconfirmable | Pin → `Can't Verify` only inside "the smallest area that can be identified as a potentially correct location"; outside it, `Wrong` (§9.1.5, p118). Coordinates and links in the comment (p119) |
+| Address rated `Incorrect – Address does not exist` | Pin → `Can't Verify` (p118, p203) |
+| Back-office or no-physical-location result | Address per the official site or a consensus of three sources, else `Can't Verify`; entire address missing → `Can't Verify`. Pin by the address in the result; no address → `Can't Verify` (§10.6.4, p231) |
+| Poor satellite image, clouds, limited zoom | Not a reason to release (p278). Build the smallest identified area from other reliable resources, as for cloud-covered 350 Bukit Batok Street 34 (p118) |
 | Evidence genuinely tied on existence | Check `Business/POI is closed or does not exist`; rate relevance as if it existed (p266) |
 | Rating Search Relevance only, existence unclear | Same as tied — checkbox, then relevance as if it existed (p266) |
 | Result data conflicts and points at two different businesses, with no clear consensus | Check `Business/POI is closed or does not exist`; rate relevance as if it existed (Shell/Mobil, p271) |

@@ -104,6 +104,7 @@ Worked cases from the guideline:
 
 - **Wrong address.** A `Caribou Coffee` result carries the chain's official URL and a phone number matching a real nearby Caribou, but the street address belongs to a Nike store in the same shopping centre. The business plainly exists — so the box stays unchecked and the fault is recorded as `Address Accuracy: Incorrect – Street Number, Street Name`, with Name `Correct` and Pin `Perfect` (p266). Pottery Barn, with its address belonging to a nearby Wells Fargo, is the same (p267).
 - **Wrong name.** `[bar]` → "The Lot Bar": the address, phone and pin all belong to Round Corner Tavern and there is no Lot Bar nearby. "Because all result information except for the name listed points to the Round Corner Tavern, we will consider the name incorrect for this result." Name `Incorrect` (Name Issue), Address `Correct`, Pin `Perfect`, relevance `Excellent` (p267–268). `[santa's dog grooming]` → "Santa's Professional Dog Grooming": address, URL and phone belong to Paula's Professional Dog Grooming, so the name is `Incorrect` and the box stays unchecked (p269–270).
+- **A home business is not closed.** `[flower shop]` → Wendy's Flower Affair, run from a residential home: relevance **Bad** (User Intent), name/address/pin rated, and the box stays unchecked "because we want to reserve that option for businesses and POIs that truly do not exist" (p232).
 - **Effect on the other results.** For the wrong-name case: "When rating other results, treat this one as closed/does not exist and don't demote the relevance of other, more distant, results. This is so that a valid result that's farther away won't be demoted solely due to this naming error." (p270)
 
 ### Temporarily closed
@@ -192,6 +193,19 @@ Whenever the closed box is checked, "Hidden" means exactly that: report the gate
 - Query: `[chico's]`, User in Hamilton ON, Viewport in Toronto ON
 - Result ①: "Chico's, PERMANENT_CLOSURE, 100 City Centre Dr, Mississauga, ON" → In center of viewport, no open locations anywhere nearby → Check closed box, rate **Excellent** (as if open).
 - Result ②: "Chico's, 5151 Main St, Williamsville, NY" → Closest open location just across the border → rate **Excellent**.
+- Result ③: "Chico's, 3349 Monroe Ave Ste 45, Rochester, NY" → "As the second-closest open location, the Chico's in Rochester is demoted to Good" → **Good** (Distance/Prominence) (p69).
+
+**Expected — Navigational query, no other result possible** (10.8.1, p258):
+- Query: `[gaslight grill]`, fresh viewport in Kansas City, KS. Result: "Gaslight Grill, PERMANENT_CLOSURE, 5020 W 137th St, Overland Park, KS", closed per research → "no other result can be returned in the area of location intent" → check the box, **Navigational**, no data ratings.
+
+**Unexpected — chain with many branches nearby** (10.8.2, p259–261). `[mcdonalds]`, user and fresh viewport in Sunnyvale, CA: "When many branches of a chain are available in the area of intent, we would not expect to see any locations with a status of PERMANENT_CLOSURE, whether that status is correct or not."
+
+| Result | Status | Research | Closed box | Relevance |
+|---|---|---|---|---|
+| ① 615 N Mathilda Ave | `PERMANENT_CLOSURE` | closed | Yes | **Acceptable** ("the highest rating it can get") |
+| ② 550 Lawrence Expy | none | open | No | **Excellent** ("among the closest to the user") |
+| ③ 556 E El Camino Real | `PERMANENT_CLOSURE` | open | No | **Acceptable** ("Its relevance is rated independent of whether it is really open or closed") |
+| ④ 1082 E El Camino Real | none | does not exist | Yes | **Good** (Distance): "rated as if it were open, which is Good given the distance" |
 
 **Unexpected — Open Options Nearby:**
 - Query: `[vintage store]`, User in Washington DC

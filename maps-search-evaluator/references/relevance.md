@@ -134,6 +134,11 @@ After establishing initial intent, consider prominence. Prominence refers to a f
 - `[Sydney]` → "Sydney Town Hall" → NOT internationally prominent → stays **Bad**.
 
 **When NOT to promote**: Only internationally prominent POIs get promoted. Regional or local prominence is not enough.
+- `[japan]`, user in Seattle → Japan **Navigational**; Sarku Japan, 401 NE Northgate Way, Seattle → **Bad** (User Intent): "A chain restaurant with "Japan" in its name does not satisfy the query's primary intent (the country of Japan) or any secondary intent (entities with international prominence)" (p40).
+- `[upper east side]` → the neighbourhood **Navigational**; Metropolitan Museum of Art → **Good** (User Intent), "extremely high international prominence"; Boqueria Upper East Side → **Bad** (User Intent), "Even though the business name contains the query terms … not internationally prominent enough"; 1596 2nd Ave → **Bad** (User Intent), "too specific for the broader query" (10.1, p188–190).
+- `[Cork]` → Cork **Navigational**; Cork Airport → **Good** (User Intent), "a transit POI, which satisfies a secondary query intent"; Cork City Library → **Bad** (User Intent), "neither internationally prominent nor a transit POI" (10.1, p190–191).
+
+**A business named after the place can be an exception to "no promotion".** `[Machu Picchu]` → Machu Picchu Restaurant, "reasonably close to the fresh user viewport" → **Good** (User Intent) (p207); the same kind of business far away is Bad, and Sarku Japan above shows a nearby name match can still be Bad. See `query-family-playbook.md` → *Multiple Query Interpretations* for `[Machu Picchu]`, `[europe]`, `[route 66]` and `[Hong Kong]`.
 
 ---
 
@@ -153,18 +158,29 @@ The farther a result is from the area of expected results, the less desirable it
 ### Demote for Distance When
 - Other results that satisfy the query and provide the same/similar service are **closer**.
 
-The guideline gives no distance figures for these demotions. "Defining what is close and what is far depends on the context of each individual query" (5.4, p40).
+"Defining what is close and what is far depends on the context of each individual query" (5.4, p40). Distance matters most for "queries highly driven by distance to the user/viewport, such as chain businesses, hospitals, pharmacies, or grocery stores" (p40), and "City dwellers are less willing to travel longer distances than suburban and rural users" (10.6, p211).
+
+**The guideline's own figures.** It does not give one universal threshold, but its worked examples do carry distances. Use them as the scale, and never carry one task's figure to another without checking how many candidates there are:
+
+| Figure | Where | Source |
+|---|---|---|
+| "demotion for distance starts approximately 500m away from the user (around 3 to 6 blocks away) due to the high number of possible results. This distance will vary depending on how many or few results are available in a given area." | Category query, dense area | 10.7, p234 |
+| "At about 1 km away" → **Excellent**; "significantly further away" → **Good**; "over 4km away from the user, which is significantly further than many other results" → **Acceptable**, "demoted -2" | `[pizza]`, Campbell, CA, many options | 10.7.1, p236 |
+| "other possible results that are within 13km" → **Excellent** group; "about 25km away" → **Good** (−1); "about 30km away" → **Acceptable** (−2) "given the smaller number of possible results in the area" | `[bicycle path]`, Kennesaw, GA, few options | 10.7.3, p239–240 |
+| 50 m radius (100 m fallback for the closest address or street) | Coordinate and "my location" queries only | 10.9.2, p263–264 |
+| Demotion sizes: "Demoted -1 for a few closer real world locations" (example comment); Temple Aldi "demoted -2 … rated Good"; Corsicana Aldi "demoted -3 … to Acceptable"; unexpected PERMANENT_CLOSURE "demoted by 2 … the highest rating starts at Acceptable"; inside a fresh viewport with the user inside, results "cannot be demoted by 3 (to Bad) for distance alone" | — | p18; p226–227; p69; p41 |
 
 ### Category Queries: Significant Increases in Distance
 Category queries follow their own rule (10.7, p234). "Give prominence more weight than distance when rating them." And: "results for category queries are not demoted for distance simply because there is something closer (in the result set or in real life). Instead, use significant increases in distance to group possible results for the appropriate demotions." Judge "significant" against the real-world distribution of all possible results; the guideline says the point where demotion starts "will vary depending on how many or few results are available in a given area". "No results inside the fresh Viewport should be demoted to Bad for distance alone."
 
-**The scale (p234, p236).** In a dense area "demotion for distance starts approximately 500m away from the user (around 3 to 6 blocks away) due to the high number of possible results". The [pizza] ladder (p236): about 1 km and among the closest → Excellent; significantly farther → Good (-1); over 4 km → Acceptable (-2). The broader the category, the more results there are and the sooner the steps come. For [food] or [restaurants] in a city, results 2 km or more out are -2 (TELUS reviewer feedback, Oct 2026: [Food], stale viewport, Anaheim/Garden Grove, Puesto at 2.4 km = **Acceptable**, "Since there are plenty of restaurants and cafes that are near the user"). Count the swept candidates closer than the result: dozens closer means a big step, not a small one.
+**The scale (p234, p236).** In a dense area "demotion for distance starts approximately 500m away from the user (around 3 to 6 blocks away) due to the high number of possible results". The [pizza] ladder (p236): about 1 km and among the closest → Excellent; significantly farther → Good (-1); over 4 km → Acceptable (-2). The [bicycle path] ladder (p239–240) is the sparse counterpart: Excellent within the closest group (13 km), Good at about 25 km, Acceptable at about 30 km. The more possible results, the sooner the steps come. **Reviewer-confirmed (TELUS feedback, Oct 2026):** `[Food]`, stale viewport, user in Garden Grove, CA with 100+ food places nearby → Puesto at 2.4 km = **Acceptable** (Distance/Prominence), "Since there are plenty of restaurants and cafes that are near the user" (10.7). That sits between the [pizza] Good band and its 4 km Acceptable point because `[food]` has far more candidates than `[pizza]`. Count the swept candidates closer than the result: dozens closer means a big step, not a small one.
 
 | Worked example | Grouping | Source |
 |---|---|---|
-| `[pizza]`, user and fresh viewport in Campbell, CA (many options) | Among the closest results → **Excellent**, and "Other results in the same general range would also receive this rating". Significantly farther → **Good**, "as are all other results in this general range". Significantly farther than many other results → **Acceptable** (−2). | 10.7.1, p235–236 |
+| `[pizza]`, user and fresh viewport in Campbell, CA (many options) | Domino's "At about 1 km away … among the closest results" → **Excellent**, and "Other results in the same general range would also receive this rating". Luigi's, significantly farther → **Good**, "as are all other results in this general range". Pizza My Dear, "over 4km away … significantly further than many other results" → **Acceptable** (−2). | 10.7.1, p235–236 |
 | `[guns]`, fresh viewport in New Braunfels, TX, user outside it | Inside the viewport → **Excellent**. Very close to the viewport → **Excellent**. Significantly farther from the viewport, in a more rural area → **Good**. | 10.7.2, p237–238 |
-| `[bicycle path]`, user and fresh viewport in Kennesaw, GA (fewer possible results) | Closest group → **Excellent**. Significantly more distant group → **Good** (−1). Next group → **Acceptable** (−2) "given the smaller number of possible results in the area". | 10.7.3, p239–240 |
+| `[bicycle path]`, user and fresh viewport in Kennesaw, GA (fewer possible results) | Deerfield Park, closest group ("other possible results that are within 13km") → **Excellent**. Allatoona Creek, "about 25km away" → **Good** (−1). Iron Hill Trail Head, "about 30km away" → **Acceptable** (−2) "given the smaller number of possible results in the area". | 10.7.3, p239–240 |
+| `[art]`, user in Chicago, **stale** viewport | Art Institute, "very close to the user's location" → **Excellent**. Arts & Artisans gallery → **Good** (User Intent & Distance/Prominence), "demoted due to distance to user as there are many other possible art-related matches in the user's area". | 10.7.4, p241 |
 
 The examples label these demotions "Significant Distance"; the tool's checkbox for them is Distance/Prominence (working practice, not in the guideline).
 
@@ -187,6 +203,16 @@ The examples label these demotions "Significant Distance"; the tool's checkbox f
 | Even farther, still inside viewport | **Acceptable** (Distance/Prominence) | Still inside viewport but far from user. |
 | Significantly farther **and** outside viewport, while many locations are close to the user | **Bad** (Distance/Prominence) | Both conditions are needed in this configuration (p43). |
 | Close to user, outside viewport | **Excellent** | "in close proximity to the user, even if they are outside the viewport" (p43). |
+
+**A chain with fewer branches than Starbucks, user inside the fresh viewport** (`[whole foods]`, user and fresh viewport in Irvine, CA, 10.6.2, p217–219). Outside the viewport is not automatically Bad here:
+
+| Result | Rating | The guideline's words |
+|---|---|---|
+| ① Whole Foods, The District, Tustin | **Excellent** | "within the user's viewport as well as the closest Whole Foods location to Irvine" |
+| ② Whole Foods, Fashion Island, Newport Beach | **Good** (Distance/Prominence) | "in the same metro area, but is outside the user's viewport" |
+| ③ Whole Foods, Aliso Village, Laguna Niguel | **Acceptable** (Distance/Prominence) | "in a neighboring city, outside of the viewport and a considerable distance away" |
+
+"The more locations the chain business has in the area, the closer the results should be in order to be considered relevant. The fewer locations the chain business has in the area, the more you can widen the distance for relevant results." (p216) Starbucks ④ is Bad because "there are many locations close to the user"; with a chain as sparse as Whole Foods the same position is Good or Acceptable.
 
 **User OUTSIDE fresh viewport:**
 
@@ -254,9 +280,10 @@ When city and state/county/municipality share a name:
 - The state/county/municipality → **Good** (secondary intent).
 - If the query specifically requests the county/municipality, that result is **Navigational** and the city is **Bad**.
 
-Examples:
-- `[new york]` → "New York City" = **Navigational**, "New York State" = **Good** (Distance/Prominence).
-- `[santa clara county]` → "Santa Clara County" = **Navigational**, "Santa Clara" (city) = **Bad** (User Intent).
+Examples (5.13, p52):
+- `[new york]` → "New York City" = **Navigational**, "New York State" = **Good** (Distance/Prominence), "less prominent than the city". The same pair with user and viewport in France is rated State **Good** (User Intent), "satisfies a secondary intent of the query" (10.5, p208). Either checkbox is the guideline's; choose by the reason you write.
+- `[santa clara]` → "Santa Clara" (city) = **Navigational**, "Santa Clara County" = **Good** (Distance/Prominence), "the city … is considered more prominent than the county".
+- `[santa clara county]` → "Santa Clara County" = **Navigational**, "Santa Clara" (city) = **Bad** (User Intent), "a result for the city is considered irrelevant for the query".
 
 ---
 
@@ -270,10 +297,15 @@ When a straightforward query produces unexpected results:
 Key rules (5.14, p52–54):
 - Street query → single business on that street → **Bad** (User Intent), too specific for a broad query (`[stevens creek blvd cupertino]` → Happy Lamb Hot Pot).
 - Street query → single address on that street → **Bad** (User Intent), too specific.
+- Street query → a bus stop on that street → **Bad** (User Intent): "This random result does not satisfy the user's intent and lacks prominence compared to the very long street" (`[stevens creek blvd cupertino]` → Stevens Creek and De Anza Blvd. Stop, 10.1, p188). The intersection-to-bus-stop rule below does not extend to a street query.
+- Street query → the locality → **Bad** (User Intent) (`[stevens creek blvd cupertino]` → Cupertino, p187).
+- Intersection query → only one of its streets → **Bad** (User Intent): "we return just one of the streets from the query. This does not satisfy user intent" (`[Stevens Creek and De Anza]` → Stevens Creek Blvd, p193).
+- Address query shared by many businesses (`[220 yonge st toronto]`, user in Toronto, 10.1, p181–184): the dominant mall CF Toronto Eaton Centre → **Navigational** "due to its prominence"; Indigo bookstore inside → **Good**, "less prominent than the Eaton Centre"; Moneysworth & Best shoe repair inside → **Acceptable** (Distance/Prominence), "much less prominent and a much less likely intent than other stores in the mall"; Subway at 260 Yonge St → **Bad** (User Intent), "not located at 220 Yonge Street".
+- Address query shared by businesses **of similar prominence** → all **Excellent**, none Navigational: `[1141 Highbury Ave, London, Ontario]` → Swiss Chalet, Wings Kitchen, Fast Photo, Globally Local "are of similar prominence. They are all equally likely to be the intent … all results can be rated Excellent" (10.1, p185). "Compare this example to the Eaton Centre example … where there is a single most prominent POI at the address that is the dominant user intent."
 - Neighbourhood query → a single restaurant in it → **Bad** (User Intent) (`[soho]` → Mildreds Restaurant).
 - Intersection query → bus stop named after that intersection → **Good/Acceptable** (User Intent): "users tend to look for intersections when seeking transit POIs" (`[mission & 14th street]`). Choose Good when it is strongly likely to satisfy the intent, Acceptable when less likely (p53).
 - City query → the airport within that city → **Good** (User Intent), "which satisfies the secondary transit intent" (`[san francisco]` → San Francisco International Airport, p54).
-- Address query → the business at that address → **Navigational**: "Including the business name provides additional correct information" (`[One Ferry Building #3 San Francisco, California 94111]` → The Slanted Door, p54).
+- Address query → the business at that address → **Navigational**: "Including the business name provides additional correct information" (`[One Ferry Building #3 San Francisco, California 94111]` → The Slanted Door, p54). When several businesses share the address, see the `[220 yonge st toronto]` and `[1141 Highbury Ave]` rows above.
 - Business + address query → the bare address → **Bad** (User Intent) (`[The Slanted Door One Ferry Building #3 …]` → One Ferry Building #3, p54).
 - Mall query → a cinema inside it sharing its name and address → **Bad** (User Intent) (`[The Pruneyard]` → Pruneyard Cinemas, p54).
 - City query → famous landmark in that city → **Good** (User Intent), only if internationally prominent (`[Sydney]` → Sydney Opera House, p39; `[Agra]` → Taj Mahal, p40).
@@ -374,5 +406,11 @@ Open alternatives exist nearby.
 ## Location – User Intent Deviation
 
 When user/viewport are in an atypical location (e.g., middle of the ocean) and the query doesn't match:
-- Rate with a focus on **high prominence**.
-- `[Hong Kong]` with user near Naples, Italy → "Hong Kong" (territory) = **Navigational**; businesses named "Hong Kong" near the user = depends on prominence and distance.
+- Rate with a focus on **high prominence**. "There is no real change in rating if the user is inside or outside of the viewport, or if the viewport is fresh or stale" (5.10, p48).
+- `[Hong Kong]`, test locale en_US, user and fresh viewport close to Naples, Italy (p48):
+
+| Result | Rating | The guideline's words |
+|---|---|---|
+| Hong Kong, the territory | **Navigational** | "The most prominent result" |
+| Businesses/locations named Hong Kong inside the viewport or close to the user, and prominent | **Excellent** | "(This will be rare.)" |
+| A restaurant in Rome named "Hong Kong" | **Bad** (Distance/Prominence) | "too far away and less prominent to be considered relevant … very far away from the user location, which is in Naples" |

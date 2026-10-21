@@ -80,6 +80,8 @@ Contain two locations, implying driving directions. Returning either individual 
 | Query | Explanation |
 |-------|-------------|
 | `[london, brighton]` | Two cities — likely a routing query. Either result is Excellent. |
+| `[66 Chandos Pl, London WC2N 4HG Oxford]` | Two locations "very far away from each other" — Oxford and 66 Chandos Pl are each **Excellent**; navigational question No (10.9.1, p261–262). |
+| `[route to Oxford]` | "This routing query contains only one location" — Oxford is **Navigational**; navigational question Yes (p262). |
 
 ### Queries with No Maps Intent
 Some queries have no maps intent. **Rate ALL results Bad.** Includes:
@@ -171,6 +173,7 @@ A query for one unique place (`[mount rushmore]`, 10.4, p204) or a full address 
 - **Viewport age missing**: treat the viewport as fresh, with or without a user location (p25).
 - **Stale viewport**: Always use user location, inside or outside the viewport (unless user is missing, then use stale viewport) (p41; 11.4, p275).
 - **Distance is measured as a straight line** — no need to account for driving distance (5.4, p40).
+- **How far is far** depends on the number and spread of possible results and on density: "City dwellers are less willing to travel longer distances than suburban and rural users" (p211). The guideline's own distance figures (500 m, ~1 km, 4 km+, 13/25/30 km) are tabled in `relevance.md` → *Distance*.
 
 ---
 

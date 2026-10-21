@@ -16,6 +16,7 @@ Look the shape up here **before** forming a view on relevance, not after.
 - [The three defences the guideline rejects for these shapes](#the-three-defences-the-guideline-rejects-for-these-shapes)
 - [Distance ladder — many possible results](#distance-ladder--many-possible-results)
 - [Distance ladder — few possible results](#distance-ladder--few-possible-results)
+- [Distance ladder — category queries](#distance-ladder--category-queries)
 - [Applying a case to a new task](#applying-a-case-to-a-new-task)
 
 ---
@@ -75,6 +76,8 @@ These results also share a brand, an address or a location with what the query n
 | `[One Ferry Building #3 San Francisco, California 94111]` | The Slanted Door, the business at that address | "The query is for an address and the result is the business at this address. Including the business name provides additional correct information." (5.14, p54) | **Navigational** |
 | `[12112 sugarloaf key st tampa fl 33626]` | Camden Westchase Park Apartments, at that address | "The result includes the name of the business, which is located at this address." (10.1, p180) | **Navigational** |
 | `[220 yonge st toronto]` | CF Toronto Eaton Centre / Indigo inside it, same address | The mall is Navigational "due to its prominence"; the bookstore "is demoted to Good because it is less prominent than the Eaton Centre" (10.1, p181–182) | **Navigational** / **Good** |
+| `[220 yonge st toronto]` | Moneysworth & Best shoe repair, same address; Subway at 260 Yonge St | The shoe repair is "much less prominent and a much less likely intent than other stores in the mall"; Subway "is not located at 220 Yonge Street" (p183–184) | **Acceptable** (Distance/Prominence) / **Bad** (User Intent) |
+| `[1141 Highbury Ave, London, Ontario]` | Swiss Chalet, Wings Kitchen, Fast Photo, Globally Local, all at that address | "of similar prominence. They are all equally likely to be the intent of a user with this query. This means that all results can be rated Excellent." (p185) | **Excellent** (all four) |
 | a transit POI | another transit POI at the queried one | "Other transit POIs at the queried transit POI should be treated as secondary intent with an initial rating of Good, but can also be considered Acceptable if the result is less likely to satisfy the user's intent." (5.15, p54) | initial **Good** |
 | `[hamburg airport]` | Hamburg Airport Station | "Result refers to the train station at Hamburg Airport." (5.16, p55) | **Good** (User Intent) |
 | `[san francisco]` | San Francisco International Airport | "the airport within the queried locality, which satisfies the secondary transit intent" (5.14, p54) | **Good** (User Intent) |
@@ -126,6 +129,7 @@ That two-condition test belongs to this configuration only. Others work differen
 |---|---|---|
 | User **outside** the fresh viewport, many possible results inside it | Every result inside the viewport is Excellent. "When there are many possible results within the viewport, including those not returned for rating (purple dots), rate Bad for results outside it." The same ⑤ 140 Mason Street that was Excellent above is **Bad** here. | 5.6, p44 |
 | User **outside** a large fresh viewport with a limited number of possible results in it | A result outside the viewport that is relatively close: "Because there are a limited number of possible results within the viewport and this one is relatively close, demote to Good or Acceptable." | 5.11, p49 |
+| User **inside** a fresh viewport, a chain much sparser than Starbucks (`[whole foods]`, Irvine) | Closest, inside the viewport → **Excellent**; "in the same metro area, but is outside the user's viewport" → **Good**; "in a neighboring city, outside of the viewport and a considerable distance away" → **Acceptable**. Outside the viewport is not Bad here. | 10.6.2, p217–219 |
 | User **inside** a large fresh viewport, few results (`[great wolf lodge]`) | A result inside the viewport but very far from the user is Acceptable (Niagara Falls). Results "very far away from the user" and "also outside the fresh viewport" are **Bad** (Pocono Mountains, Traverse City). | 5.11, p50 |
 | **Stale** viewport | "the user's position is considered the location intent whether the user is inside or outside of the viewport." Demote by distance from the user; the fresh-viewport rules above don't apply. | p41; 11.4, p275 |
 | **Explicit** location in the query | User and viewport are ignored. `[bus station in san francisco]` → Sacramento Bus Station is **Bad** (Distance/Prominence): "quite far from San Francisco. There are closer real world results we could return." `[Starbucks san francisco]` → Starbucks in Emeryville, Daly City and Pacifica are **Bad** "since there are so many Starbucks to choose from in San Francisco." | p60; 10.6.3.1, p223–224 |
@@ -150,9 +154,21 @@ That two-condition test belongs to this configuration only. Others work differen
 | `[american legion]`, Bismarck, ND (rural) | Excellent / Good / Acceptable / Acceptable | 5.9, p47 |
 | `[great wolf lodge]`, user inside a large fresh viewport | Excellent / Excellent / Good / Acceptable / Bad / Bad | 5.11, p50 |
 
-**Reviewer-decided (Oct 2026):** `[Food]`, stale viewport, user in Garden Grove CA with 100+ food places nearby → Puesto 2.388 km away = **Acceptable** (Distance/Prominence), "Since there are plenty of restaurants and cafes that are near the user" (10.7).
+## Distance ladder — category queries
 
-Category queries have their own grouping rule ("significant increases in distance", 10.7, p234). See `query-family-playbook.md` → Category Distance Demotion.
+Category queries have their own grouping rule ("significant increases in distance", 10.7, p234): "In this example, demotion for distance starts approximately 500m away from the user (around 3 to 6 blocks away) due to the high number of possible results. This distance will vary depending on how many or few results are available in a given area." Verbatim ladders:
+
+| Example | Result | Rating | The guideline's words |
+|---|---|---|---|
+| `[pizza]`, user and fresh viewport in Campbell, CA (10.7.1, p236) | ① Domino's | **Excellent** | "At about 1 km away, this pizza place is among the closest results to the user, who is in an area with many pizza options. Other results in the same general range would also receive this rating." |
+| | ② Luigi's | **Good** (Significant Distance) | "significantly further away from the user … as are all other results in this general range" |
+| | ③ Pizza My Dear | **Acceptable** (Significant Distance) | "over 4km away from the user, which is significantly further than many other results. It is demoted -2 for distance." |
+| `[bicycle path]`, user and fresh viewport in Kennesaw, GA (10.7.3, p239–240) | ① Deerfield Park | **Excellent** | "among the closest results … other possible results that are within 13km" |
+| | ② Allatoona Creek | **Good** (Significant Distance) | "about 25km away … significantly more distant than the closest group … demoted by -1" |
+| | ③ Iron Hill Trail Head | **Acceptable** (Significant Distance) | "about 30km away … given the smaller number of possible results in the area … a demotion of -2" |
+| **Reviewer-decided (Oct 2026):** `[Food]`, stale viewport, user in Garden Grove, CA, 100+ food places nearby | Puesto, 2.388 km | **Acceptable** (Distance/Prominence) | "Since there are plenty of restaurants and cafes that are near the user" (10.7) |
+
+"No results inside the fresh Viewport should be demoted to Bad for distance alone" (p234). More category examples (`[guns]`, `[art]`, `[museum]`, `[Food montgomery tx]`) are in `query-family-playbook.md` → Category Distance Demotion.
 
 ## Applying a case to a new task
 
@@ -161,7 +177,7 @@ Match on **shape**, never on the business:
 1. Does the guideline have a specific ruling for this shape: bank or ATM, an address query answered by the business at that address, a transit POI at the queried POI, a service-level mismatch between two versions of the **same kind of store**? A department or a different function at the same site is not one; go to step 2. → [Where the guideline rules the other way](#where-the-guideline-rules-the-other-way). That ruling wins.
 2. Does the query name entity A while the result is B (inside A, containing A, or a same-brand sibling with a different function), and B doesn't serve what the query asked for? → the lack-of-connection table. **Bad.**
 3. Does the query name a business *and* an address, while the result is the bare address? → `[Raging Waters]`, 11.1. **Bad.**
-4. Is this a distance call? → count the real-world candidates from the recon's Phase 3 table first, then pick the ladder for the actual configuration: user inside or outside, fresh or stale viewport, explicit location, many or few results, category or chain.
+4. Is this a distance call? → count the real-world candidates from the recon's Phase 3 table first, then pick the ladder for the actual configuration: user inside or outside, fresh or stale viewport, explicit location, many or few results, category or chain. Use the guideline's figures where it gives them (500 m, ~1 km, 4 km+, 13/25/30 km); they set the scale, the candidate count sets where the steps fall.
 5. Only when no case matches do you reason from the general rules in `relevance.md`.
 
 State which case you applied in the chat output's evidence line. When the task differs from a case in a way the guideline treats as relevant (a different viewport configuration, a bank/ATM pair, a transit POI), say which ruling you used instead and cite its page.

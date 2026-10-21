@@ -10,7 +10,7 @@ Release Survey rules live in `rating-contract.md`, which is the single authority
 
 ## Contents
 
-- [Worked Examples by Query Type](#worked-examples-by-query-type) — 15 cases spanning category, navigational, address, POI, transit, parking, routing, viewport, and rural queries
+- [Worked Examples by Query Type](#worked-examples-by-query-type) — 17 cases spanning category, navigational, address, POI, transit, parking, routing, viewport, and rural queries
 - [Pin Accuracy Examples Summary](#pin-accuracy-examples-summary)
 - [Quick Reference: Common Rating Patterns](#quick-reference-common-rating-patterns)
 
@@ -219,6 +219,38 @@ Contrast (5.11, p49): with the user outside a **large** fresh viewport that hold
 | ③ American Legion (quite remote) | **Acceptable** | Still a viable option given only 2 closer results. |
 | ④ American Legion (similar distance to ③) | **Acceptable** | Similar distance, similar leniency in rural context. |
 
+
+### Example 16: Chain Business — Fewer Branches, User Inside Fresh Viewport
+
+**Source**: 10.6.2, p217–219
+**Query**: `[whole foods]`
+**User**: User and fresh viewport in Irvine, CA
+**Navigational?**: No
+
+| Result | Relevance | Explanation |
+|--------|-----------|-------------|
+| ① Whole Foods, The District, Tustin | **Excellent** | "within the user's viewport as well as the closest Whole Foods location to Irvine" |
+| ② Whole Foods, Fashion Island, Newport Beach | **Good** (Distance/Prominence) | "in the same metro area, but is outside the user's viewport" |
+| ③ Whole Foods, Aliso Village, Laguna Niguel | **Acceptable** (Distance/Prominence) | "in a neighboring city, outside of the viewport and a considerable distance away" |
+
+Compare Example 1: Starbucks ④ outside the viewport is Bad because "there are many locations close to the user". "The fewer locations the chain business has in the area, the more you can widen the distance for relevant results" (p216).
+
+### Example 17: Category Query — The Guideline's Distance Figures
+
+**Source**: 10.7, p234–240; reviewer feedback, Oct 2026
+
+| Query, setup | Result | Relevance | Distance given |
+|---|---|---|---|
+| `[pizza]`, user and fresh viewport in Campbell, CA | Domino's | **Excellent** | "about 1 km away … among the closest" |
+| | Luigi's | **Good** (Significant Distance) | "significantly further away" |
+| | Pizza My Dear | **Acceptable** (Significant Distance), −2 | "over 4km away" |
+| `[bicycle path]`, user and fresh viewport in Kennesaw, GA | Deerfield Park | **Excellent** | closest group, others "within 13km" |
+| | Allatoona Creek | **Good** (Significant Distance), −1 | "about 25km away" |
+| | Iron Hill Trail Head | **Acceptable** (Significant Distance), −2 | "about 30km away" |
+| `[Food]`, stale viewport, user in Garden Grove, CA, 100+ food places nearby (reviewer-confirmed) | Puesto | **Acceptable** (Distance/Prominence) | 2.4 km; "Since there are plenty of restaurants and cafes that are near the user" |
+
+In a dense area "demotion for distance starts approximately 500m away from the user (around 3 to 6 blocks away) due to the high number of possible results" (p234). The broader the category, the more candidates, and the sooner each step comes.
+
 ---
 
 ## Pin Accuracy Examples Summary
@@ -255,3 +287,10 @@ Contrast (5.11, p49): with the user outside a **large** fresh viewport that hold
 | Result inside fresh viewport, user outside | No distance demotion | User outside = viewport-based rating. Exception: a viewport as large as a continent (p49) |
 | Result inside fresh viewport, user inside | Can demote for distance | But cannot rate Bad for distance alone |
 | Category query, results at similar distances | Same rating | Group by significant increases in distance, not by rank (10.7, p234) |
+| Category query, dense area | Demotion starts ~500 m out | "approximately 500m away from the user (around 3 to 6 blocks away)" (p234); [pizza] ~1 km Excellent, 4 km+ Acceptable (p236) |
+| Query = famous place → business named after it, reasonably close to the fresh viewport | Good (User Intent) | `[Machu Picchu]` → Machu Picchu Restaurant, Somerville (p207); far away → Bad (`[route 66]` buffet, p206) |
+| Query = country or neighbourhood → nearby business with the query in its name | Bad (User Intent) | Sarku Japan for `[japan]`, user in Seattle (p40); Boqueria Upper East Side (p189). See the playbook's *Prominent POI* note: the guideline rules both ways |
+| Query = address shared by businesses of similar prominence | Excellent (all) | `[1141 Highbury Ave]` (p185); none is Navigational |
+| Same-name unrelated businesses at similar distance | Excellent / Good (User Intent) | `[lighthouse]` pub vs church (p215): the less likely reading is demoted |
+| Soft category, partial fit | Good (User Intent) | Patagonia for `[ski shop]` (p251); gelato café for `[italian]` (p252) |
+| Street query → bus stop on the street | Bad (User Intent) | p188; only an *intersection* query makes its bus stop Good/Acceptable (p192) |

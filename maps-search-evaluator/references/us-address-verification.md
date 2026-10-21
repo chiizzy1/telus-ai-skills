@@ -40,6 +40,15 @@ global guideline's US examples). Missing a mandatory component is `Incorrect`, n
 > when the result is outside it. So a US result on an en_US task does not need "United
 > States" — but a Canadian result on that same task does.
 
+Global worked examples of the US table, all on US results: a Business/POI or full address
+with no postal code is `Incorrect – Postal Code` ("12112 Sugarloaf Key St, Tampa, FL", p180;
+ALDI "3623 W State Highway 31, Corsicana, TX", p227; Pizza Shack "20821 Eva St, Montgomery,
+TX", p243); a missing state is `Incorrect – Region/State` ("1384 Navarro Dr, Sunnyvale,
+94087, USA", p94); a postal-code result "Santa Clara, CA, 95051" carries locality, state and
+postal code (p193); a highway may carry only a locality, e.g. "Route 66, Seligman, AZ 86337,
+United States" → Correct (p206). A state written out in full ("Pennsylvania", "California",
+"Texas") is Correct in the examples (p197, p213, p252).
+
 Features and POIs with no expected address (parks, natural features, transit POIs and
 the rest of the p110 list) follow the global guideline, as en_US p3 says ("See Global
 Guidelines"). See `address-accuracy.md`.
@@ -113,7 +122,17 @@ website says something else.
 ### City
 
 Multiple localities are often valid for one address — an unincorporated community or
-neighbourhood alongside the official postal city.
+neighbourhood alongside the official postal city. en_US 4.1.1 (p4): "It is imperative to
+verify that the alternate locality returned is not an accepted alternative address prior to
+applying the rating of 'Incorrect - Locality'." Input the full result address with its
+locality: "If the address is validated by USPS rate the address we list as 'Correct'. If it
+is not validated by USPS we can assume the official website is correct and rate our address
+as 'Incorrect – Locality'."
+
+The global guideline applies the same rule in a worked example: Klein High School, "16715
+Stuebner Airline Rd, Spring, TX 77379" → Address **Correct**: "While the city on the
+official website is 'Klein', because USPS validates the full address, as returned, in the
+city as 'Spring', we can rate the address as correct" (global p212).
 
 | Result | Official site | USPS returns | Rating |
 |---|---|---|---|
@@ -140,6 +159,15 @@ Input the full result address. If the postal code USPS returns matches the resul
 | 142 **S** Chesterfield St | 142 **SE** Chesterfield St | 142 S Chesterfield St | **Correct** |
 | 1855 S Stapley **Rd** | 1855 S Stapley **Dr** | 1855 S Stapley Dr | **Incorrect – Street Name** |
 | 2823 E MLK **Blvd** | 2823 E MLK **St** | 2823 E MLK Blvd | **Correct** |
+
+The en_US list of when to check (4.1.3, p5): the result lists a direction and the official
+address does not; the result lists none and the official does; the result lists a different
+direction; "Result Address matches the Official website → NO Check Needed".
+
+One global worked example demotes a missing direction without mentioning USPS: Route 66
+Indian buffet, "397 Las Colinas Blvd, Irving, TX 75039" against official "397 East Las
+Colinas Blvd" with unit 180 → **Incorrect – Unit/Apt, Street Name** (global p206). Working practice, not in the guideline: the en_US gate
+still makes a missing direction a USPS check, so check USPS and state what it returned.
 
 Note that three of these five rate **Correct** despite disagreeing with the official
 website. Demoting on the website alone would have been wrong in the majority of cases.

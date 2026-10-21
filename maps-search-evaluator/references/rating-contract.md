@@ -38,9 +38,38 @@ One top-level question per query, answered **before** rating any result, and ans
 | Answer | Meaning |
 |---|---|
 | `Yes` | Exactly one real-world result could completely satisfy the user intent |
-| `No` | More than one real-world result could satisfy it |
+| `No` | More than one real-world result could satisfy it, or "there are no possible real-world navigational results for the query" (p25) |
 
 The question is about the real world, not about the results shown. You do not need to see the results to answer it.
+
+**The guideline's own answers** (Chapter 10). Match the shape before answering:
+
+| Query shape | Answer | Page |
+|---|---|---|
+| Full address that exists (`[12112 sugarloaf key st tampa fl 33626]`), a street, neighbourhood, intersection, city or postal code (`[stevens creek blvd cupertino]`, `[upper east side]`, `[Cork]`, `[95051]`) | Yes | p179, p186, p188, p190, p192–193 |
+| **A queried address that does not exist** (`[2001 Duncan St, San Francisco]`) | **No — "will always be No"** | p202, p203, p275 |
+| Implicit partial address with one exact match very close to the user (`[154 orchard st]`, user in Manhattan) | Yes | p195 |
+| Same query, no match anywhere near the user (user in Maine) | No | p198 |
+| `[1600 pennsylvania ave]`, viewport in Los Angeles | Yes (White House) | p201 |
+| Same query, viewport in San Francisco near Richmond, CA | No — both equally valid | p202 |
+| Extremely prominent POI or place (`[mount rushmore]`, `[route 66]`, `[Machu Picchu]`, `[new york]` from France, `[europe]`, `[paris]`) | Yes | p204, p206–208, p210 |
+| `[amsterdam cafe]`: Yes with user in New York (one exact match); No from Europe or rural Maine | Yes / No | p209–210 |
+| Ambiguous business/category word (`[hunan]`) | No | p211 |
+| Non-chain business with one location (`[klein high school]`, `[Gary Danko 800 North Point St…]`) | Yes | p212–213 |
+| Several unrelated businesses with the same name in the area (`[lighthouse]`) | No | p214 |
+| Chain with no modifier (`[whole foods]`) | No | p217 |
+| Chain + modifier with many branches inside (`[Starbucks san francisco]`) | No | p222 |
+| Chain + modifier narrowing to one branch (`[Aldi waco tx]`, `[kate spade 789 Madison Ave, New York]`) | Yes | p225, p228 |
+| Chain + street with two branches on it (`[tacodeli burnet rd]`) | No | p229 |
+| Category queries (`[pizza]`, `[guns]`, `[bicycle path]`, `[mall]`, `[parking]`, `[sushi]`, `[hotel]`, `[Food montgomery tx]`) | No | p233, p235–257 |
+| Category + modifier whose wording leads to one result (`[hotel kilkenny]`) | Yes | p245 |
+| `[Kilkenny hotel]` (no exact match) and `[airport berlin]` (two airports) | No | p246–247 |
+| Closed unique business with expected `PERMANENT_CLOSURE` (`[gaslight grill]`) | Yes | p258 |
+| Routing query naming two distant places (`[66 Chandos Pl, London WC2N 4HG Oxford]`) | No | p261 |
+| Routing query naming one place (`[route to Oxford]`) | Yes | p262 |
+| Unclear-result examples (`[caribou]`, `[furniture store]`, `[bar]`, `[holiday inn]`, `[gas station]`, `[dinosaur]`) | No | p266–272 |
+
+Coordinate and "my location" queries have "no Navigational results" at the relevance level (p263). The guideline gives no worked answer to the query-level question for them.
 
 ## Result level: the two gate checkboxes
 
@@ -50,7 +79,17 @@ Checked in this order, before any rating.
 
 Judges the result **name/title only** — not the address details beneath it. Expected when the name is in the language/script of the test locale, the query, the result region, any combination of those, or is an official company/chain/brand name commonly used in that market.
 
-Not an unexpected-language issue: missing or added diacritics (`e` for `é`), and other minor spelling differences. Use this box only for problems that interfere with understanding the name/title.
+Not an unexpected-language issue: missing or added diacritics (`e` for `é`), and other minor spelling differences. "This also applies to unnecessary or less relevant parts of a name or title" (p26). Use this box only for problems that interfere with understanding the name/title, and for issues your Country Specific guidelines list.
+
+The rest of the rule, from pp. 14, 26–30:
+
+- **A mix is unexpected.** The box applies when the name "is in a mix of expected and unexpected languages (unless it is an official company, chain, or brand name)" (p14), and "when all or part of a result name or title is in an unexpected language or script" (p26).
+- **Address results have a title too.** It is the first line of the address. Tick the box when that title is in an unexpected language or script (§4.1.2, p30). The address *details* below it go to Address Accuracy instead.
+- **The query sets an expected language.** "Any result that matches the most specific part of the query or corrects a spelling issue in the query is considered to be a result in an expected language. This also includes remote results in foreign countries" (p27).
+- **Very short queries.** "If the query is so short that the language cannot be identified, assume that the query language is that of the test locale" (p28).
+- **Query locale.** When the test locale and the query locale differ, the query locale's language is also expected (`en_ID` query locale on an `id_ID` test → English expected, p28).
+- **Bilingual areas.** Official names in any of the area's languages are expected, unless the Country Specific guidelines say otherwise (p29).
+- **Worked outcomes:** "ေစျးကွက်" (Burmese "Market") for `[market]`, en_US, California → unexpected (p27). "Colegio Skyline" for `[college]` → expected on es_ES, unexpected on en_US (p28). "Praia de Copacabana" in Rio, en_US → expected; "Playa de Copacabana" → unexpected, because Brazil's language is Portuguese (p28). "McDonald's" or "ماكدونالدز" in Riyadh, ar_SA → expected; the name in Japanese → unexpected (p29).
 
 Address details in an unexpected language are a different thing entirely — those go to `Incorrect – Language/Script Issue` under Address Accuracy.
 
@@ -66,7 +105,21 @@ When the result's data points to a real business at that spot under a different 
 
 Treat a temporary closure as open when the business announces it on its own webpage or managed social account. There is no limit on how long that closure may last.
 
+**Not a closure: a business that exists but is a poor result.** A florist run from a residential home for `[flower shop]` is rated Bad (User Intent) with its name, address and pin rated, and "will not be rated Business/POI is closed/does not exist because we want to reserve that option for businesses and POIs that truly do not exist" (p232).
+
 > Checking this box leaves **only relevance** rateable (p15). Rate relevance as if the place were open and did exist (p30). The exception is an unexpected `PERMANENT_CLOSURE` status, which is demoted by 2 (§5.19.2, p69). Never invent Name, Address, or Pin ratings for a gated result. The checkbox needs a comment even when relevance is `Excellent` or `Navigational` (p18).
+
+**The status field and the box are separate decisions** (p15, p31–32, p64, p258–261). Always research, whatever the status says (p31).
+
+| Status shown | Research finds | Box | Relevance | Data fields | Guideline example |
+|---|---|---|---|---|---|
+| None, blank, **or any text other than `PERMANENT_CLOSURE`** | Open | No | Rate as usual | Rated | p15, p31 |
+| None, blank or other text | Closed / does not exist | **Yes** | As if open, no closure demotion | Hidden | `[sushi]` → Excellent (p233); McDonald's 1082 E El Camino Real → Good (Distance) (p261) |
+| `PERMANENT_CLOSURE`, **expected** | Closed | **Yes** | As if open, usually Navigational or Excellent | Hidden | `[gaslight grill]` → Navigational (p258); `[99 bottles santa cruz]` → Navigational (p67); `[chico's]` Mississauga → Excellent (p68) |
+| `PERMANENT_CLOSURE`, **unexpected** | Closed | **Yes** | Demoted by 2: "the highest rating starts at Acceptable" (p69) | Hidden | McDonald's 615 N Mathilda Ave → Acceptable (p260); Buffalo Exchange → "Bad or Acceptable (User Intent)" (p70) |
+| `PERMANENT_CLOSURE`, **unexpected** | **Open** | **No** | Still demoted by 2 → Acceptable. "Its relevance is rated independent of whether it is really open or closed" | **Rated** | McDonald's 556 E El Camino Real → Acceptable, Name/Address Correct, Pin Perfect: "Do not mark this result as Business/POI closed/does not exist" (p260) |
+
+Unexpected means open results in the area of location intent "would satisfy the actual user intent fully without changing or altering the user query" (p69): category queries, queries with several interpretations, most chain queries. A category query with "only one match … within a large area" is the exception, treated as expected, and "should be extremely rare" (p69). The demotion checkbox for the -2 is `User Intent issue` (p70).
 
 ## Field availability matrix
 
@@ -103,6 +156,31 @@ Rating one result `Navigational` does not stop other results from satisfying the
 | `Distance/Prominence issue` | Too far based on user or viewport location; or less prominent than the initial query intent implies; or the query asked for something at a specific location and the result is not at or near it |
 
 Select both when both drove the rating. A `Good`-or-below rating also requires a comment.
+
+**General rules** (p11, p22, p32): ignore result order; "Do not demote duplicate or very similar results"; a query with no maps intent gets every result rated `Bad`; "extremely inappropriate or illegal" results are `Bad`.
+
+**Demotion sizes the guideline states:**
+
+- Secondary intent: "a demotion of -1 or an initial rating of Good". Unlikely intent: "a demotion of -2 or an initial rating of Acceptable" (§10.7, p234).
+- Unexpected `PERMANENT_CLOSURE`: "demoted by 2 … the highest rating starts at Acceptable" (p69).
+- Inside a fresh viewport with the user inside it, results "cannot be demoted by 3 (to Bad) for distance alone" (p41, p234). With the user outside a fresh viewport, "any results within the fresh viewport receive No demotion for distance" (p41).
+- From Navigational, steps are counted from Navigational: "demoted -2 for distance from the highest possible initial rating of Navigational and rated Good" (p226), and "demoted -3 from the highest possible initial rating of Navigational to Acceptable" (p227).
+
+**Which checkbox — the guideline's own choices:**
+
+| Why the result was demoted | Checkbox | Guideline examples |
+|---|---|---|
+| Farther than closer satisfying results; a significant step in distance in a category query | `Distance/Prominence` | `[154 orchard st]` Newark, Garfield → Good (p196–197); Whole Foods Newport Beach → Good, Laguna Niguel → Acceptable (p218–219); `[pizza]` Luigi's → Good, Pizza My Dear → Acceptable, labelled "(Significant Distance)" (p236); `[bicycle path]` (p239–240) |
+| Less prominent than the dominant result for the same query or address | `Distance/Prominence` | Moneysworth & Best at 220 Yonge St → Acceptable (p183); Houdini Museum → Good/Acceptable, Museum of the Moving Image → Bad (p242) |
+| Outside a **general** location modifier (locality) that has many results inside | `Distance/Prominence` | Starbucks in Emeryville, Daly City, Pacifica for `[Starbucks san francisco]` → Bad (p223–224); Taco Bell in Conroe for `[Food montgomery tx]` → Bad (p244); Aldi Temple → Good, Corsicana → Acceptable (p226–227) |
+| Not on a **specific** location modifier (street or full address) | `User Intent` | Kate Spade 205 Columbus Ave for `[kate spade 789 Madison Ave…]` → Bad (p228); Tacodeli on N Lamar for `[tacodeli burnet rd]` → Bad (p230) |
+| Secondary intent | `User Intent` | Metropolitan Museum for `[upper east side]` → Good (p189); Cork Airport → Good (p191); New York State → Good (p208); Lighthouse Ministries church → Good (p215); Patagonia for `[ski shop]` → Good (p251); gelato café for `[italian]` → Good (p252) |
+| Unlikely intent, or the result is too broad or too specific | `User Intent` | Whole street for a full address → Acceptable (p180); city or a business for a street query → Bad (p187–188); `[hunan]` the province → Acceptable; Paris, Texas → Acceptable/Bad (p211) |
+| Doesn't satisfy the intent | `User Intent` | Store inside a mall for `[mall]`, a terminal for `[airports]` → Bad (p248); residents-only lot for `[parking]` → Bad (p257); home florist → Bad (p232) |
+| Unexpected `PERMANENT_CLOSURE` | `User Intent` | Buffalo Exchange → "Bad or Acceptable (User Intent)" (p70) |
+| Both | Both | Arts & Artisans for `[art]` → "Good (User Intent & Distance/Prominence)" (p241) |
+
+p17 lists the specific-location case under `Distance/Prominence` ("when the query asks for something at a specific location and the result is not at or near the requested location"), while the worked examples on p228 and p230 label it `User Intent`. Select both when both reasons apply (p17). The same far-away `154 Orchard Dr` is labelled `Bad (Distance/Prominence)` on p197 and `Bad (User Intent)` on p200, and both pages give both reasons (distance and Drive vs Street).
 
 ## Name and Category Accuracy
 
@@ -185,7 +263,8 @@ The apartment complex queried as `12112 Sugarloaf Key St`, where every building 
 
 **Two hard rules:**
 
-- A missing pin is `Wrong`. If pins are missing **five or more times in a row**, release the task for technical reasons and explain in the comment.
+- A missing pin is `Wrong`. If pins are missing **five or more times in a row**, release the task for technical reasons and explain in the comment (p115). The Release appendix words it "More than 5 pins in a row are missing or pins do not stay in place" (p277); at exactly five, follow p115.
+- `Can't Verify` covers only "the smallest area that can be identified as a potentially correct location. A pin outside of this area is considered Wrong" (§9.1.5, p118). It is also the pin rating whenever the address is `Incorrect – Address does not exist` (p118, p203). For a back-office or no-physical-location result, rate the pin by the address in the result, and `Can't Verify` when no address is present (p231).
 - There is no `Next Door` inside a shared space. Two buildings sharing a parcel or parking lot can never be `Next Door` to each other. For a shared space, nothing outside the Approximate area gets `Next Door` either — it is `Wrong` (§9.3.2.1, p124).
 
 ## Comment triggers
@@ -202,7 +281,7 @@ A comment is mandatory for (§1.3.6, p17; the table on p18):
 Every required comment:
 
 1. **States the user intent** (p17).
-2. **States the demotion and its size**, as on p18: "Demoted -1 for a few closer real world locations in the Middletown/Anchorage area". See also p226.
+2. **States the demotion and its size**, as on p18: "Demoted -1 for a few closer real world locations in the Middletown/Anchorage area". Count from the highest possible initial rating: from Excellent, Good -1, Acceptable -2, Bad -3 (p41); from Navigational, Good -2 (p226) and Acceptable -3 (p227). Sizes the guideline fixes are listed under *Relevance* above.
 3. **Names the guideline section** behind any demotion or any data rating that is not `Correct`/`Perfect`, written `(Guideline 5.5)` (p17: "note the guideline section you used to make your decision").
 4. **For incorrect information, gives the correct value and its source**, with a link that leads directly to it, or the link plus how to get to the value from that page (p17). The p18 model: "Correct street number is: 332 W El Camino Real, Sunnyvale, CA 94087 as found on the official site: https://www.patelco.org/locations/sunnyvale".
 5. **For any pin that is not `Perfect`, gives the correct coordinates**: "Wrong pin: correct location is: 52.368067, 4.895389" (p18). When the pin was hard to determine or could not be verified, it also gives links to the resources used (p119).
@@ -214,9 +293,16 @@ Every required comment:
 
 ## Release Survey
 
-`Adult Content` · `Technical Issue` · `Not Enough Time Allocated` · `Other`
+`Adult Content` · `Technical Issue` · `Not Enough Time Allocated` · `Other` (Appendix, p277–278)
 
-Never release because the call is hard, because the query looks unrelated to maps (rate every result `Bad`), because the query or results sit outside your market, because the query returned no results (answer the navigational question and submit), or because the query is in a foreign language (research or translate it).
+| Reason | When (verbatim where quoted) | Comment |
+|---|---|---|
+| `Adult Content` | "You are not comfortable rating queries and/or results that include businesses offering adult services or entertainment, like strip clubs" | — |
+| `Technical Issue` | "Map or map features not loading"; "Query field is empty"; "Tool is not interactive. You cannot zoom in and out or move the map at all"; "Cannot submit ratings"; "More than 5 pins in a row are missing or pins do not stay in place"; "Receiving 5 consecutive surveys with all results in China, if China, or Hong Kong, are not the markets you are rating" | "leave a comment describing the issue before releasing" |
+| `Not Enough Time Allocated` | "the Estimated Rating Time is not sufficient to complete the task. Remember, the Estimated Rating Time is the average time over multiple tasks" | — |
+| `Other` | "Issues not mentioned above that prevent you from rating" | "you must leave a comment" |
+
+**Do not release** (p278) for: "Poor satellite image, including clouds over target area or lack of image detail"; "You can zoom in and out on map, but not as much as you'd prefer"; a rating that is too difficult; a query that does not look related to maps (rate every result `Bad`); a query or results outside your market; a query with no results (answer the navigational question and submit); a query or results in an unexpected language or script (research or translate the query; use the result-level and address language checkboxes for results). A Search 2.0 result that asks for some, one or no ratings is "not a reason to escalate or release" (p11), and neither is a result shown with no rating fields (p8).
 
 ## An unknown label means the wrong rubric — stop
 

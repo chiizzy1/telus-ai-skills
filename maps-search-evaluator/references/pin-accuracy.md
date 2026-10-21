@@ -2,9 +2,13 @@
 
 Pin accuracy rates how correctly a result's pin is placed on the map. The pin should reflect the result's physical location.
 
-**Rate the pin on its own (p115).** "Pin ratings should be evaluated individually and not influenced by address or other data. A pin can be correct when other rating components are rated Wrong." Find where the result really is from research on the result itself, then judge the pin against that place. In Caribou Coffee (p266–267) the listed address belongs to a Nike store in the same shopping centre; the pin lands where the mall website places Caribou, so the address is `Incorrect` and the pin is `Perfect`.
+**Rate the pin on its own (p115).** "Pin ratings should be evaluated individually and not influenced by address or other data. A pin can be correct when other rating components are rated Wrong." Find where the result really is from research on the result itself, then judge the pin against that place. In Caribou Coffee (p266) the listed address belongs to a Nike store in the same shopping centre; the pin lands where the mall website places Caribou, so the address is `Incorrect` and the pin is `Perfect`.
 
 **The exception: back offices and businesses with no physical location (§10.6.4, p231).** "If an address is present, rate the pin according to the address in the result. If no address is present, rate the pin Can't Verify."
+
+**Research decides the location; the listed name does not.** Pottery Barn (p267): the listed address belongs to a nearby Wells Fargo; the real Pottery Barn (same phone) is inside Fashion Valley Mall, and "The pin lands on the Fashion Valley Mall", so the pin is `Approximate`. The Lot Bar (p267–268) and Santa's Professional Dog Grooming (p269–270): every detail except the name points to the business really at the address (Round Corner Tavern; Paula's Professional Dog Grooming), the name is `Incorrect`, and the pin at that address is `Perfect`.
+
+**When the pin question does not appear.** With the Business/POI closed/does not exist checkbox ticked, "Name, address and pin accuracy questions will not appear" (p233; also p258, p260). A result showing `PERMANENT_CLOSURE` that research shows is open is not ticked, and its pin is rated as usual (McDonald's 556 E El Camino Real, p260: pin `Perfect`).
 
 ## Contents
 
@@ -35,6 +39,13 @@ Pin accuracy rates how correctly a result's pin is placed on the map. The pin sh
 | **Wrong** | Pin falls outside the property boundaries of the result and its neighbouring properties (p117). Also a missing pin and a pin at 0,0 (p129). |
 | **Can't Verify** | No specific rooftop or boundary can be identified, and the pin is inside the smallest area that can be identified as potentially correct; outside that area is `Wrong` (p118). Also used when the address is rated Incorrect (Address does not exist) (p118), and when closure cannot be decided for lack of resources, unless the pin is obviously wrong, such as in the ocean (p31). |
 
+**Building the Can't Verify area (§9.1.5, p118).** Two worked cases, each with `Can't Verify` inside the teal area and `Wrong` outside it:
+
+- **920 Remour Ln, Mount Shasta**: no street imagery; the address exists per the postal service; on the dead-end street the last building number satellite can confirm is 912, so the perimeter runs from there to the end of the street.
+- **350/352 Bukit Batok Street 34, Singapore**: clouds cover the address in satellite; other reliable resources fix a perimeter. Clouds are not a reason to release the task: "Poor satellite image, including clouds over target area" is listed under Do Not Release (p278).
+
+**A pin several houses away is `Wrong`, not `Next Door`.** 154 Orchard Dr, Levittown (p197, p200): "The pin lands on the house with the street number 114, which can be verified via street imagery. Since this is several houses down from the intended address", it is `Wrong`. Next Door is only "The first property to any side" (p117).
+
 Which bands exist depends on the feature type. Check the table under [Features Without Rooftops](#features-without-rooftops) before rating anything that is not an ordinary building.
 
 ### Perfect — the follow-up question
@@ -59,7 +70,13 @@ For natural features, administrative divisions, streets and transit POIs, a pin 
 
 **The deciding question is whether the buildings belong to the result.** When every building on the property is the result's own, any primary rooftop is `Perfect`, and "not clear which rooftop" is answered with the follow-up `No` (p116). When the rooftops share an address with other occupants and nothing says which is the result's, those rooftops are `Can't Verify` (p119), not `Perfect`.
 
-**Address results.** When the result *is* an address that several buildings genuinely carry, a pin on any of those buildings is `Perfect` and a pin on the parcel or a support structure is `Approximate`: the apartment complex at 12112 Sugarloaf Key St (p179), and the five buildings at Merkuriuksentie 13, Helsinki (p150).
+**Address results.** When the result *is* an address that several buildings genuinely carry, a pin on any of those buildings is `Perfect` and a pin on the parcel or a support structure is `Approximate`: the apartment complex at 12112 Sugarloaf Key St (p179), and the five buildings at Merkuriuksentie 13, Helsinki (p150). The business result Camden Westchase Park Apartments at that address has its pin "outside the boundaries of the apartment complex" and is `Wrong` (p180).
+
+**An address result is judged on the address it shows, not the query.** [2001 Duncan St] returning 1099 Duncan St, the closest existing number: "The pin has to be correctly dropped on the address presented in the result to be rated Perfect" (p203, p276). Returning the non-existent 2001 itself: address `Incorrect – Address does not exist`, pin `Can't Verify` (p202–203, p275–276). A postal-code result (95051 → Santa Clara, CA, 95051): "The pin must drop within the boundaries of the locality presented in the result" (p193). A locality result for a routing query: "within the boundaries of the result locality" (Oxford, p261); an address result: "on the address provided in the result" (66 Chandos Pl, p262).
+
+**Official venue maps fix the spot inside a mall, and so the bands.** Indigo in the Eaton Centre (p182): interior maps give the bookstore's position, which is `Perfect`; "The rest of the mall is Approximate." Moneysworth & Best (p183), a small underground store: comparing the mall's official map with the satellite places it in the green area, and the pin is `Perfect`. Prada, Houston Galleria (p253): "The official mall map shows the exact location of the store. The pin lands on this location and is rated Perfect." Cafe Dolce Gelato (p252): the mall map shows the café; "The pin lands on another part of the mall and is rated Approximate." Sephora in Westfield Valley Fair (p248): `Approximate` because the pin "does not land on Sephora's location ... according to the mall's official map". Street imagery does the same job: Starbucks, 1555 40th St, Emeryville (p223), "the pin falls on the correct rooftop, but not in the correct location", so `Approximate`.
+
+**When the venue map is hard to read, estimate generously.** Subway, 260 Yonge St (p184): "The official venue map shows the precise location of the restaurant, but finding the perfect area is a little tricky. Given all evidence, the Perfect location (green area) can be estimated generously."
 
 ---
 
@@ -87,7 +104,7 @@ What to ask for:
 
 Hard limits, and what to do about them:
 
-- **No scale in an image.** Never infer distance from apparent pixel gaps. Use `../../tools/maps_distance.py` on the coordinates. Distance does not decide a pin rating, except for the 50 m transit figures (p168–178) and the 50 m rule for coordinate and "my location" queries (p263–264).
+- **No scale in an image.** Never infer distance from apparent pixel gaps. Use `../../tools/maps_distance.py` on the coordinates. Distance does not decide a pin rating, except for the guideline's own figures: the 50 m transit figures (p168–178), with "beyond half a city block from where user waits" also `Wrong` for a bus stop (p169), and the 50 m radius for coordinate and "my location" queries (p263–264). Where one of those applies, the coordinates are the measurement; still read the frame for the other conditions (a non-associated rooftop within 50 m of a stop is `Wrong`, p168).
 - **One fixed frame.** You cannot zoom, pan, or change layer. If the frame is ambiguous or wrongly zoomed, or the other layer could change the rating, **ask for another**. Do not guess, and do not retreat to `Can't Verify` when a better frame would settle it. `Can't Verify` is for evidence that does not exist, not for evidence you were not sent.
 - **Say what you did.** The evidence line reads "pin judged from the supplied screenshot(s)", never anything implying the live map was explored.
 
@@ -128,6 +145,8 @@ It also applies between buildings: divide the space between two buildings in hal
 ### Tennis Rule (for close calls)
 - If the **tip** of the pin is still **touching** the boundary line → pin is **inside**.
 - If the **tip** points **outside** → pin is **outside**.
+
+Worked outcomes: Amsterdam Cafe (p209), "The pin lands on the edge of the building, so by applying the tennis rule the pin will be rated as Perfect"; ALDI Temple (p226), "The pin drops on the edge of the appropriate rooftop and can be rated Perfect"; Tacodeli 12001 Burnet Rd (p230), "The pin drops off the edge of the appropriate rooftop and should be rated Approximate."
 
 ---
 
@@ -258,7 +277,7 @@ If any condition is not met → the internal road is NOT a boundary.
 | **Next Door** | N/A |
 | **Wrong** | Outside those boundaries |
 
-- **Polygons.** Map polygons may be missing or imperfect; rate against the true boundaries found by research (p152, p154).
+- **Polygons.** Map polygons may be missing or imperfect; rate against the true boundaries found by research (p152, p154). "Tip: Start by looking at the pin's location, then determine if the property surrounding the pin belongs to the POI you are looking at" (p154). Worked single-complex cases: Stanford University (p155) and El Camino Hospital (p156), `Perfect` inside the boundary, `Wrong` outside. Airports as results: "The pin is Perfect because it lands on the airport's rooftop" (Berlin Tegel and Schönefeld, p247).
 - **Parking.** See the campus exceptions under [Parking lots are never split](#parking-lots-are-never-split): owned and contiguous only (p154), lots across a road excluded (Disneyland, p157), standalone campus-associated parking `Wrong` on a dispersed campus (VCU, p158).
 - **Dispersed campus (p157–159).** A campus spread across a city. Pins on campus-associated, non-parking facilities are valid. Apply the single rooftop rules to a standalone, non-parking campus building; where two or more campus buildings are next to each other, apply the single-complex logic. A pin on a non-campus-associated building is `Wrong` (VCU, p158). A pin on a standalone, non-parking building associated with the campus is `Perfect` (Boston University, p159).
 
@@ -301,6 +320,12 @@ Turns on the feature's **defining feature**: the water for a river or ocean, the
 
 Two qualifiers: **not every natural feature has an Approximate area** (judge each one individually), and where the feature sits in an urban or suburban area you may apply the Half 'n Half rule (p160).
 
+Worked cases:
+
+- **Lake Merritt (p161).** `Perfect` anywhere on the water; `Approximate` "The shore of the lake"; `Wrong` "Anywhere past the shore of the lake."
+- **Mount Rainier (p162).** `Perfect` on the peak or ridge; `Approximate` "Anywhere on the slope of the mountain"; `Wrong` "Valley of the mountain, anywhere farther out than the obvious slope." Tip: "If available, try using a 3D view of the mountain to determine where its peak or ridge is." And: "a peak of a mountain can span a large area and may have a more gradual slope area, so make sure you're not being too strict or too generous when rating the pin."
+- **Mount Rushmore National Memorial (p204).** "The pin can drop anywhere within the boundaries of the park to be rated Perfect."
+
 Note the difference from the old reading: Approximate is land **still part of the feature**, not adjacent land outside it.
 
 ### Transit POIs
@@ -338,13 +363,17 @@ A transit POI with a single rooftop uses the single rooftop rules (§9.8.3, p173
 
 Grand Central Terminal (p173) is a station with its own building: its rooftop is Perfect, its parking lots and surrounding property up to Half 'n Half are Approximate, and anything farther is Wrong.
 
+Worked outcomes: 16th St Mission BART (p176), two entrances, "Our pin falls within the entrance polygon created, so it is a Perfect pin"; Tuileries (p177), "the pin falls within the Half 'n' Half rule area for the entrance polygon, so it is an Approximate pin"; Jay St–MetroTech (p178), five entrances found via street imagery and the official transit station map, pin inside the polygon, `Perfect`. Jingu Marutamachi (p175) has no station parking lot, "so only look at the surrounding property within 50 meters of the polygon."
+
+A bus stop returned for an intersection query: "The pin falls where a user would wait for the bus", `Perfect` (Stevens Creek and De Anza Blvd. Stop, p192).
+
 #### Airports and other large transit hubs
 - **An airport as the result is a campus** (p151; airport screenshot, p153). The whole airport inside its researched boundary is `Perfect`, with **no `Approximate` and no `Next Door`**; outside is `Wrong`.
 - **A terminal as the result is a POI inside that campus** (p152). It is `Perfect` on its own rooftops according to the official airport map (Terminal 8, JFK, p248). The guideline has no worked case of a terminal pin elsewhere on the airport. The nearest rule is a POI inside a campus or shared space (above): the rest of the shared parcel is `Approximate` up to half of any through road, and there is no `Next Door`.
 - **Ferry ports, bus terminals and other hubs**: pick the matching rule by structure. A campus-like hub with POIs inside it uses the campus rule, a station with several rooftops or platforms uses §9.8.2, and a single building uses the single rooftop rules.
 
 ### Parking lots and structures as the result
-The guideline has no worked case of a parking lot as the result. The general rule applies: "All features that do not have a rooftop will be rated as Perfect if the pin is dropped within the boundaries of the feature" (p139). A parking structure is a building, so the single rooftop rules apply to it.
+The general rule applies: "All features that do not have a rooftop will be rated as Perfect if the pin is dropped within the boundaries of the feature" (p139). A parking structure is a building, so the single rooftop rules apply to it. The worked parking results (§10.7.10, p254–257) all have `Perfect` pins: the Ellis-O'Farrell and Rincon Center garages, Stevens Creek Parking Garage, the Hamilton/Waverly Lot, the Flora Vista Ave residents' lot, and the airport case: "This result refers to the parking lot of San Francisco International Airport ... Pin must be dropped on the SFO parking lot" (p257). None shows a non-`Perfect` parking pin.
 
 ### Streets
 
@@ -370,13 +399,17 @@ If the satellite view and the vector map disagree on where the street edge is, *
 most favourable layer** (p164). A `Perfect` street pin answers **Yes** to the precise-location
 follow-up.
 
-### Administrative Divisions (neighbourhood, locality, state, country)
+Worked cases: Stevens Creek Blvd (p186), "The pin appears to fall outside the street boundaries in the vector view. However, in satellite it is still within the boundaries", so `Perfect`; Route 66 (p206), "The pin can be dropped anywhere along the route"; a street returned for a full-address query, pin on the street, `Perfect` (Sugarloaf Key St, p180; Duncan St, p204, p277). An intersection returned for an intersection query is `Perfect` (Stevens Creek and De Anza Blvd, p192); the guideline gives no separate area rule for intersection results.
+
+### Administrative Divisions (countries, states, counties, provinces, cities, neighbourhoods, p163)
 
 **No `Approximate`, no `Next Door`.** Perfect or Wrong only.
 
 - **Perfect** = anywhere inside the division's boundary or polygon. Answers **Yes** to the
   precise-location follow-up.
 - **Wrong** = anywhere outside it.
+
+Worked cases: Tenderloin (p163); Upper East Side, "A Perfect pin can drop anywhere within the boundaries of the neighborhood" (p188); Cork, "A perfect pin can drop anywhere within the city boundaries" (p190); Cupertino, "Pin is dropped within the boundaries of the city ... and is rated Perfect" (p187); Oxford for a routing query (p261). A postal-code result is held to "the boundaries of the locality presented in the result" (p193).
 
 ---
 
@@ -386,7 +419,8 @@ follow-up.
 
 - A pin inside the 50 m radius is `Perfect`; a pin outside it is `Wrong`.
 - The pin and the result title need not match: a United Furniture Club result whose pin sits at the queried coordinates is `Perfect` on pin, even though relevance is `Bad` (p265).
-- If no result can be found within 50 m, the closest address or street up to 100 m away is accepted, and beyond that, depending on the market, a locality or sub-locality (p264).
+- If no result can be found within 50 m, the closest address or street up to 100 m away is accepted, and beyond that, depending on the market, a locality or sub-locality (p264). p264 states this as which result "will be accepted"; it does not restate the pin rule, which stays the 50 m circle: "Rate any pin inside the circle Perfect and any pin outside the circle Wrong" (p264).
+- Measure the 50 m from the **queried coordinates**, or from the **user's location** for a "my location" query, never from the result's own address (p264). `maps_recon.py` prints this distance as `pin_to_query_point_m` when the query is a coordinate pair or a "my location" variant.
 
 ---
 
@@ -412,11 +446,11 @@ Satellite photos can show buildings that appear to lean, so that the rooftop app
 - Rate based on the building's **actual location** as confirmed by research. A pin off the rooftop but on the property, including on any rooftop that is not the intended one, is `Approximate`.
 - If no reliable resources are available and the pin is not objectively wrong → **Can't Verify** (leave a comment).
 
-In the Langham Place example (p127–128), a pin that appears to sit on the leaning tower in satellite is actually on the Jollibee at 16 Argyle Street, across the street. Jollibee cannot be seen in satellite view, but reliable resources confirm its location, so the pin is `Perfect` for Jollibee.
+In the Langham Place example (p127–128), with Langham Place Office Tower as the result, a pin that "lands across the street from the building's actual location" is `Wrong`, and one that lands "off the building's rooftop ... but on its property" is `Approximate`. With Jollibee as the result, a pin that appears to sit on the leaning tower in satellite is actually on the Jollibee at 16 Argyle Street, across the street. Jollibee cannot be seen in satellite view, but reliable resources confirm its location, so the pin is `Perfect` for Jollibee.
 
 ### Missing Pins
 - If the pin is completely missing, the tool shows a map centred on the intersection of **De Anza Blvd and Stevens Creek Blvd**. A missing pin is **Wrong** (p129).
-- If pins are missing **5 or more times in a row** → release the task for technical reasons and explain why in the comments (p115).
+- If pins are missing **5 or more times in a row** → release the task for technical reasons and explain why in the comments (p115). The release appendix words it "More than 5 pins in a row are missing or pins do not stay in place" (p277); a comment describing the issue is required before releasing (p277).
 
 ### Pin at 0,0 Coordinates
 - If the pin falls on latitude 0, longitude 0 (in the Atlantic Ocean off the east coast of Africa) → **Wrong** (p129).

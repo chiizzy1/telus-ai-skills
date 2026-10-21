@@ -41,7 +41,7 @@ If nothing decisive turned up, skip this and go straight to the header.
 
 ## The candidate ranking table
 
-Whenever a distance demotion is in play, show the ranking from Phase 3 — including candidates the task did **not** return. It is the evidence for every distance call in the task, and it lets the rater check the demotion at a glance. For a category query, group the rows into distance bands rather than ranking them one by one, because category results are demoted only at significant increases in distance (p234).
+Whenever a distance demotion is in play, show the ranking from Phase 3 — including candidates the task did **not** return. It is the evidence for every distance call in the task, and it lets the rater check the demotion at a glance. For a category query, group the rows into distance bands rather than ranking them one by one, because category results are demoted only at significant increases in distance (p234). Set the bands against the guideline's own figures and name the one you used: demotion starting around 500 m in a dense area (p234), the `[pizza]` bands of about 1 km Excellent, farther Good and over 4 km Acceptable (p236), or the sparse `[bicycle path]` bands of within 13 km, about 25 km and about 30 km (p239–240). The full ladder is in `research-workflow.md`, Phase 3.
 
 | Cheesecake Factory | Distance to user | Returned? |
 |---|---|---|

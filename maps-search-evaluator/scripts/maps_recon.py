@@ -101,7 +101,24 @@ PIN_FACTS_NOTE = ("Facts only, not a rating. Rate the pin on the TryRating layer
                   "Pins are rated independently of the address (p115), so neither the "
                   "distance nor the OSM name decides the rating. Exception: a back office or "
                   "business with no physical location is rated by the address in the result "
-                  "(p231).")
+                  "(p231). Distance does decide where the guideline gives a figure: the 50 m "
+                  "circle for coordinate and 'my location' queries (p263-264, printed below "
+                  "when it applies), and 50 m from the waiting spot or entrance polygon for "
+                  "transit POIs (p168-178).")
+
+# §10.9.2, p263-264, quoted. Printed whenever the query is a coordinate pair or a
+# "my location" variant, beside each pin's distance from the queried point. The
+# guideline's own figure, so it is carried in full rather than paraphrased.
+COORD_PIN_RULE = ("Coordinate / 'my location' query (§10.9.2, p263-264): \"Draw an imaginary "
+                  "circle with a 50m radius around the queried coordinates\" (or \"around the "
+                  "user's location\" for 'my location' and variants such as 'current location', "
+                  "'where I am'). \"Rate any pin inside the circle Perfect and any pin outside "
+                  "the circle Wrong.\" The pin and the result title need not match (p265). The "
+                  "100 m fallback on p264 is about which result \"will be accepted\"; it does "
+                  "not restate the pin rule.")
+COORD_PIN_RADIUS_M = 50          # p263-264
+MY_LOCATION_TERMS = ("my location", "current location", "where i am")   # p263
+_COORD_QUERY = re.compile(r"^\s*\[?\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*\]?\s*$")
 
 # §10.7, p234, quoted. Printed next to the Phase 3 ranking whenever the query is, or
 # may be, a category query, because a distance-sorted table invites exactly the
@@ -395,25 +412,55 @@ def phase1(task: dict, run_id: str, fast: bool) -> tuple[dict, Path | None, list
 # Phase 2 — reverse-geocode every pin, with the delta
 # --------------------------------------------------------------------------
 
+def query_point(task: dict) -> dict | None:
+    """The point the p263-264 50 m pin circle is drawn around, or None.
+
+    A coordinate query is drawn around the queried coordinates; a "my location" query
+    (or a variant: "current location", "where I am") around the user location. Pure
+    function of the task so the tests can cover it without a network.
+    """
+    query = (task.get("query") or "").strip()
+    m = _COORD_QUERY.match(query)
+    if m:
+        lat, lng = float(m.group(1)), float(m.group(2))
+        if -90 <= lat <= 90 and -180 <= lng <= 180:
+            return {"coords": f"{lat},{lng}", "basis": "the queried coordinates"}
+    if any(t in query.lower() for t in MY_LOCATION_TERMS):
+        if task.get("user"):
+            return {"coords": task["user"], "basis": "the user location"}
+        return {"coords": None, "basis": "the user location (MISSING — add `user`)"}
+    return None
+
+
 def pin_note(row: dict) -> str:
     """The Phase 2 note for one pin: what was measured, never what it means for the rating.
 
     Pure function of the row so the tests can pin its wording down without a network.
     """
+    point = ""
+    if row.get("pin_to_query_point_m") is not None:
+        point = (f" The pin is {row['pin_to_query_point_m']} m from {row['query_point_basis']}"
+                 f" (the p263-264 circle is {COORD_PIN_RADIUS_M} m).")
     if not row.get("reverse"):
-        return "Reverse lookup failed — judge the pin on the supplied frames alone."
+        return "Reverse lookup failed — judge the pin on the supplied frames alone." + point
     nearest = row["reverse"].split(",")[0].strip()
     parts = [f"OSM's nearest mapped feature is “{nearest}”."]
     if row.get("pin_to_claimed_m") is not None:
         parts.append(f"The pin is {row['pin_to_claimed_m']} m from where OSM geocodes "
                      "the claimed address.")
-    return " ".join(parts)
+    return " ".join(parts) + point
 
 
-def phase2(results: list[dict]) -> list[dict]:
+def phase2(results: list[dict], point: dict | None = None) -> list[dict]:
     out = []
     for r in results:
         row = {"n": r.get("n"), "name": r.get("name"), "claimed": r.get("address")}
+        if point and point.get("coords") and r.get("coords"):
+            # Pure arithmetic, no network: the p263-264 rule is measured from the
+            # queried point, never from the result's address.
+            row["query_point_basis"] = point["basis"]
+            row["pin_to_query_point_m"] = round(
+                _km(_coords(point["coords"]), _coords(r["coords"])) * 1000)
         if not r.get("coords"):
             row.update(reverse=None,
                        note="NO PIN COORDINATES GIVEN. If the pin is truly missing (the tool "
@@ -651,12 +698,17 @@ def write_report(run_dir: Path, run_id: str, task: dict, p0, p2, p3, p1, p4) -> 
               "distance to the user or the viewport.", ""]
 
     L += ["## Phase 2 — pin reverse-geocode (facts only)", "", f"> {PIN_FACTS_NOTE}", ""]
+    if any(row.get("query_point_basis") for row in p2):
+        L += [f"> {COORD_PIN_RULE}", ""]
     for row in p2:
         L += [f"**#{row['n']} {row['name']}**",
               f"- claimed: {row['claimed']}",
               f"- pin resolves to: {row['reverse'] or 'NO RESULT'}"]
         if row.get("delta_m") is not None:
             L += [f"- pin sits **{row['delta_m']} m** from that feature"]
+        if row.get("pin_to_query_point_m") is not None:
+            L += [f"- pin sits **{row['pin_to_query_point_m']} m** from "
+                  f"{row['query_point_basis']} (circle: {COORD_PIN_RADIUS_M} m, p263-264)"]
         if row.get("pin_to_claimed_m") is not None:
             L += [f"- pin sits **{row['pin_to_claimed_m']} m** from the claimed address"]
         elif row.get("claimed_geocode"):
@@ -760,7 +812,8 @@ def main(argv: list[str]) -> int:
 
     result_urls = {r["url"]: f"#{r['n']} {r['name']}"
                    for r in task["results"] if r.get("url")}
-    p2 = phase2(task["results"])
+    point = query_point(task)
+    p2 = phase2(task["results"], point)
     p4 = phase4(pages, result_urls, p2)
     terms = task.get("candidate_terms") or []
     # Decide the fallback BEFORE sweeping — it is pure arithmetic on coordinates
@@ -798,6 +851,8 @@ def main(argv: list[str]) -> int:
         print("Pins (facts only; rate each on the more generous TryRating layer, p125):")
         for r in p2:
             print(f"     #{r['n']} {r['name']} — {r['note']}")
+        if point:
+            print(f"   {COORD_PIN_RULE}")
     cat = category_note(task)
     if cat and p3.get("ranked"):
         print(f"\n{cat}")

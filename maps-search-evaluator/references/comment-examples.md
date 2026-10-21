@@ -18,7 +18,7 @@ The examples are modelled on real tasks and on the guideline's own examples. Cop
 Two sentences, occasionally three. Plain words.
 
 1. **The user intent.** Open with `The query is for …` and say what the user wanted, not what the result is. When the viewport carries the intent, say "the area the user is viewing". When the query names a place, name it.
-2. **The demotion and its size**, in the form p18 uses: "Demoted -1 for a few closer real world locations in the Middletown/Anchorage area". Count steps from the highest possible initial rating. From Excellent, Good is -1, Acceptable -2 and Bad -3 (p41). From Navigational, count one more step: "demoted -2 for distance from the highest possible initial rating of Navigational and rated Good" (p226). A result that doesn't meet the intent at all is "rated Bad", not demoted.
+2. **The demotion and its size**, in the form p18 uses: "Demoted -1 for a few closer real world locations in the Middletown/Anchorage area". Count steps from the highest possible initial rating. From Excellent, Good is -1, Acceptable -2 and Bad -3 (p41). From Navigational, count one more step: "demoted -2 for distance from the highest possible initial rating of Navigational and rated Good" (p226), and "demoted -3 from the highest possible initial rating of Navigational to Acceptable" (p227). Fixed sizes: secondary intent -1, unlikely intent -2 (p234); unexpected `PERMANENT_CLOSURE` -2 (p69). A result that doesn't meet the intent at all is "rated Bad", not demoted.
 3. **The guideline section** behind every demotion and every data rating that is not `Correct`/`Perfect`, written `(Guideline 5.6)` at the end of the sentence it supports. p17 says: "If the demotion is due to a guideline instruction, note the guideline section you used to make your decision." Cite the section that holds the rule you actually applied, numbered as in the March 2025 guideline.
 4. **Corrections with their source.** For incorrect information, give the correct value and a link that leads directly to it. If the link doesn't lead directly to it, say how to get there from the linked page (p17). The p18 model: `Correct street number is: 332 W El Camino Real, Sunnyvale, CA 94087 as found on the official site: https://www.patelco.org/locations/sunnyvale`
 5. **Coordinates for any pin that is not `Perfect`.** The p18 model: `Wrong pin: correct location is: 52.368067, 4.895389`. If the pin was hard to determine or couldn't be verified, add the coordinates and links to the resources you used (p119).
@@ -83,6 +83,30 @@ With no `PERMANENT_CLOSURE` status shown, relevance is rated as if the store wer
 
 Here the closure is the guideline's reason for the demotion, so the comment says so. p70 allows Bad or Acceptable for this result. Bad needs a reason other than closure (4.2.2).
 
+**PERMANENT_CLOSURE shown, but the business is open.** Box **not** ticked, Relevance `Acceptable` (User Intent), data rated as usual
+
+> `The query is for a McDonald's near the user in Sunnyvale. This result shows PERMANENT_CLOSURE although the restaurant is open, and with many open McDonald's nearby it is unexpected, so it is demoted -2 (Guideline 10.8.2).`
+
+The guideline's own case (McDonald's 556 E El Camino Real, p260): "Its relevance is rated independent of whether it is really open or closed … Do not mark this result as Business/POI closed/does not exist, and continue rating the result for relevance plus name, address, and pin details."
+
+**Expected PERMANENT_CLOSURE.** Box ticked, Relevance `Navigational`
+
+> `The query is for Gaslight Grill in the Kansas City area. Closed/Does not exist is ticked because <source> confirms it has closed: <link>. It is the only result that matches, so the PERMANENT_CLOSURE status is expected and it is rated as if open (Guideline 10.8.1).`
+
+p258 rates this Navigational with the box ticked and no data ratings. No demotion, but the ticked box still needs its comment (p18).
+
+**Not on a specific location modifier.** Relevance `Bad` (User Intent)
+
+> `The query is for the Tacodeli on Burnet Rd in Austin. This branch is on N Lamar Blvd, not Burnet Rd, so it doesn't meet the specific location in the query and is rated Bad (Guideline 10.6.3.2).`
+
+p230 labels this `Bad (User Intent Issue)`. When there is no branch on the named street at all, treat the street as a general modifier and demote by distance to it instead (p230).
+
+**Less prominent at the queried address.** Relevance `Acceptable` (Distance/Prominence)
+
+> `The query is for 220 Yonge St in Toronto, the Eaton Centre. This shoe repair counter shares the address but is much less prominent than the mall, so it is demoted -2 (Guideline 10.1).`
+
+The guideline's own outcome for Moneysworth & Best (p183). Indigo, a large bookstore at the same address, is demoted to Good (p182).
+
 **Closed/Does not exist with no demotion.** Closed/Does not exist ticked, Relevance `Excellent`
 
 > `The query is for a gas station near the user in Wildwood. Closed/Does not exist is ticked because the name and URL point to the Shell at 1001 S Main St while the address and phone point to the Mobil at 1221 S Main St, so there is no clear consensus on what this result is (Guideline 10.10). Relevance is rated as if it existed, and it sits inside the fresh viewport.`
@@ -107,6 +131,18 @@ Rate on the more generous of the satellite/hybrid and vector layers (p125). If t
 
 > `The query is for Samurai Sam's at 4801 Washington St, Suite 5, Phoenix. Can't Verify pin: several buildings share this street number and nothing shows which one holds Suite 5. The parcel is at <lat>, <lng>, per <link to the parcel map> and <link to the street imagery> (Guideline 9.2.2).`
 
+**Pin for an address that does not exist.** Address `Incorrect – Address does not exist`, Pin `Can't Verify`
+
+> `The query is for 2001 Duncan St in San Francisco. Duncan St only goes up to 1099, so this address does not exist: <link to the source that shows it> (Guideline 10.3). Can't Verify pin, because a non-existent address has no location to check (Guideline 9.1.5).`
+
+p203 rates this result Excellent for relevance, `Incorrect – Address does not exist`, pin `Can't Verify`. The navigational question for such a query is always No (p202).
+
+**Release for missing pins.** Release Survey → `Technical Issue`
+
+> `Pins are missing for five results in a row, so the pins cannot be rated.`
+
+p115: "If this happens five or more times in a row, release the task for technical reasons and explain why in the comments box." p277 asks for "a comment describing the issue before releasing the survey."
+
 **Name correction.** Name and Category `Partially Correct` (Name Issue)
 
 > `The query is for a bubble tea shop near the user. This Thai restaurant also serves boba, so it is a secondary intent and demoted -1 (Guideline 10.7). The name is misspelled, as the restaurant's own Facebook page calls it -18 degrees F Tea House: https://www.facebook.com/thaitanickitchen (Guideline 6.2.2.1).`
@@ -125,6 +161,8 @@ Give the corrected value in plain words, then a link that leads directly to it. 
 | A section that doesn't hold the rule you applied, such as `(Guideline 10.4)` for a category-query distance call | `(Guideline 10.7)` | 10.4 is Point of Interest; category distance is 10.7 |
 | `Closed, so rated Bad.` | Rate relevance as if the place were open, and give closure its own sentence | Closure is never the sole reason for Bad (4.2.2) |
 | `The store has closed, so demoted -2.` when no `PERMANENT_CLOSURE` status is shown | Rate relevance as if open, and say why the closure box is ticked | The -2 belongs only to an unexpected `PERMANENT_CLOSURE` status (4.3.1, 5.19.2) |
+| `Status shows PERMANENT_CLOSURE but it is open, so rated Excellent.` when open options are nearby | Demote by 2 and leave the box unticked | The -2 follows expectedness, not the real-world state (p260) |
+| A closure comment for a business that exists but is a poor fit, such as a home business | Rate it Bad (User Intent) and leave the box unticked | The box is for businesses "that truly do not exist" (p232) |
 | A ticked closure or unexpected-language box with no comment, because relevance was `Excellent` | One sentence saying why the box is ticked | Both checkboxes need a comment (p18) |
 | `Wrong pin.` | `Wrong pin: correct location is: 52.368067, 4.895389 (Guideline 9.1.4).` | Pins carry coordinates (p18) |
 | `The street number is wrong.` | `Correct street number is: 332 W El Camino Real, Sunnyvale, CA 94087 as found on the official site: https://www.patelco.org/locations/sunnyvale (Guideline 7.1.1).` | Corrections carry the value and its source (p17, p18) |

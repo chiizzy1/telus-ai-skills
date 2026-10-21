@@ -37,6 +37,8 @@ It depends on the real world, not on what was returned: you "don't need to know 
 **Common wrong answer** — Demoting the exact-match result because it sits far from the user or outside the viewport. An explicit locality overrides both.
 
 > `[12112 sugarloaf key st tampa fl 33626]` → the matching address result is `Navigational`, Name `n/a`, Address `Correct`. It is an apartment complex where every building shares the address, so a pin on any one rooftop is `Perfect`.
+>
+> **Many businesses at the queried address.** `[220 yonge st toronto]` (p181–184): CF Toronto Eaton Centre → `Navigational` "due to its prominence"; Indigo inside it → `Good`, "less prominent than the Eaton Centre"; Moneysworth & Best shoe repair → `Acceptable` (`Distance/Prominence`), "much less prominent and a much less likely intent"; Subway at 260 Yonge St → `Bad` (`User Intent`). `[1141 Highbury Ave, London, Ontario]` (p185): four businesses "of similar prominence" share the address → all `Excellent`, none `Navigational`.
 
 ### Non-Specific / Partial Address
 
@@ -84,6 +86,16 @@ Three result shapes, each with a fixed treatment:
 
 > `[Stevens Creek Blvd]` → `Happy Lamb Hot Pot, 19062 Stevens Creek Blvd` is `Bad` (`User Intent`), while Name `Correct`, Address `Correct`, Pin `Perfect`.
 
+The full set from 10.1 (p186–193). Streets, neighbourhoods, intersections and cities "are eligible for Navigational":
+
+| Query | Result | Relevance |
+|---|---|---|
+| `[stevens creek blvd cupertino]` | the street; Cupertino (city); 19062 Stevens Creek Blvd; Happy Lamb Hot Pot; Stevens Creek and De Anza Blvd. Stop | `Navigational`; `Bad`; `Bad`; `Bad`; `Bad` (all `User Intent`). The stop "lacks prominence compared to the very long street" |
+| `[upper east side]` | the neighbourhood; Metropolitan Museum of Art; Boqueria Upper East Side; 1596 2nd Ave | `Navigational`; `Good` (`User Intent`, "extremely high international prominence"); `Bad` (`User Intent`) though "the business name contains the query terms"; `Bad` (`User Intent`) |
+| `[Cork]` | Cork; Cork Airport; Cork City Library | `Navigational`; `Good` (`User Intent`, transit POI); `Bad` (`User Intent`) |
+| `[Stevens Creek and De Anza]` | the intersection; the bus stop of that name; Stevens Creek Blvd alone | `Navigational`; `Good/Acceptable` (`User Intent`); `Bad` (`User Intent`) |
+| `[95051]` | Santa Clara, CA, 95051 | `Navigational` |
+
 ## POI queries
 
 ### Prominent POI
@@ -94,7 +106,17 @@ Three result shapes, each with a fixed treatment:
 
 **Common wrong answer** — Demoting for distance because the POI is far from the user.
 
-> `[mount rushmore]` → `Navigational`, no matter where the user is.
+> `[mount rushmore]` → `Navigational`, no matter where the user is. Mount Rushmore KOA campground and Mount Rushmore Gift Shop → `Bad` (`User Intent`), "not the park the user asked for" (p204–205).
+>
+> `[route 66]`, fresh viewport on Amarillo, TX (p206): Route 66 → `Navigational` "regardless of user location, viewport, or the locality in the address"; Route 66 Indian buffet in Irving, TX → `Bad` (`User Intent`), "a randomly chosen business far from the user whose name includes the query terms".
+>
+> `[Machu Picchu]`, fresh viewport over Massachusetts, some distance from Somerville (p207): Machu Picchu, Peru → `Navigational`; Machu Picchu Restaurant, Somerville, MA → `Good` (`User Intent`), "Since the result is reasonably close to the fresh user viewport, it will be considered secondary intent for this query."
+
+**A business named after the place.** The guideline rules both ways, so match the task to the nearest example rather than to a general rule:
+
+- Near the fresh viewport → `Good` (`User Intent`): Machu Picchu Restaurant (p207). Inside the viewport or close to the user **and prominent** → `Excellent`, "This will be rare" (`[Hong Kong]`, p48). For `[europe]`, a local business whose name "exactly matches the query with no extra words … should be rated based on distance from the user or viewport. All other businesses are Bad." (p210)
+- Far away → `Bad`: Route 66 Indian buffet (p206); the "Hong Kong" restaurant in Rome for a user in Naples (p48).
+- `Bad` even nearby: Sarku Japan for `[japan]` with the user in Seattle (p40), and Boqueria Upper East Side for `[upper east side]` (p189), "Even though the business name contains the query terms".
 
 ### Multiple Query Interpretations
 
@@ -104,7 +126,22 @@ Three result shapes, each with a fixed treatment:
 
 **Common wrong answer** — Rating a secondary interpretation `Bad`. If it genuinely satisfies a lesser reading of the query, it is a demotion, not a failure.
 
-> `[new york]` with user in France → New York City is `Navigational`; New York **State** satisfies a secondary intent and is `Good` (`User Intent`).
+The guideline's examples (10.5, p208–211):
+
+| Query, setup | Result | Relevance | The guideline's words |
+|---|---|---|---|
+| `[new york]`, user and viewport in France | New York City | `Navigational` | "a very prominent result" |
+| | New York State | `Good` (`User Intent`) | "satisfies a secondary intent" |
+| | Avenue de New York, Paris | `Good` (`User Intent`) | "within the fresh viewport, but is not a very prominent street … overshadowed by the prominence of New York City" |
+| `[amsterdam cafe]`, user and fresh viewport in New York | Amsterdam Cafe, 481 Amsterdam Ave | `Navigational` | "an exact match, and can therefore be considered the main intent" |
+| `[amsterdam cafe]`, user and viewport in Europe | Café de Jaren, Amsterdam | `Excellent`; navigational question `No` | "cafes in the city of Amsterdam are the expected results" |
+| `[amsterdam cafe]`, user and fresh viewport in Maine | Café de Jaren, Amsterdam | `Excellent`; `No` | "a rural area and there is no relevant result in the area, so the strongest matches are cafes in the city of Amsterdam" |
+| `[europe]`, user and viewport in the US | Europe | `Navigational` | "If the name of a local business exactly matches the query with no extra words then that business may be a reasonable interpretation of the query and should be rated based on distance from the user or viewport. All other businesses are Bad." |
+| `[paris]`, user and fresh viewport in San Francisco | Paris, France | `Navigational` | unless "the query's location intent is within or very close to one of these small US cities" |
+| | Paris, Texas | `Acceptable/Bad` (`User Intent`) | "unlikely to satisfy the user intent" |
+| `[hunan]`, user and fresh viewport in San Francisco | Brandy Ho's Hunan Food | `Excellent`; `No` | "the dominant intent of this query is for the cuisine" |
+| | Hunan province | `Acceptable` | "a less likely, but still viable, intent" |
+| `[1600 pennsylvania ave]` | see [Non-Specific / Partial Address](#non-specific-partial-address) | | |
 
 ## Business queries
 
@@ -114,7 +151,13 @@ Three result shapes, each with a fixed treatment:
 
 **Initial rating** — `Navigational` for the correct location; every other result is `Bad` (`User Intent`).
 
-> `[klein high school]` → the school is `Navigational`; other results are `Bad`.
+> `[klein high school]` → the school is `Navigational`; Klein Independent School District Central Office → `Bad` (`User Intent`), "not relevant for the query" (p212).
+
+**Several unrelated businesses share the name** — "rate each business independently considering its relevance and distance from the location intent of the query" (p214). Navigational question `No`.
+
+> `[lighthouse]`, user inside a fresh viewport in Dearborn, MI (p214–215): ① The Lighthouse, a pub, "one of the closest results" → `Excellent`; ② Lighthouse Ministries of Free Methodist Church, "about the same distance from the user's location … but is less likely to be the user's intent" → `Good` (`User Intent`).
+
+Before rating any business query, weigh (10.6, p211): other readings of the name ("French Laundry is both a famous restaurant in Napa and a type of laundromat/cleaner"); the number of locations ("If there are many of them (like Starbucks) then the user expects to find locations in or very close to the their location intent"); and population density ("City dwellers are less willing to travel longer distances than suburban and rural users").
 
 ### Chain Business
 
@@ -124,7 +167,13 @@ Three result shapes, each with a fixed treatment:
 
 **Demotions** — Distance, judged against **all real-world chain locations**, not only the results shown. A closer location that was not returned still demotes the ones that were.
 
-**Common wrong answer** — Awarding `Navigational` to the nearest branch of a chain, or judging distance only against the displayed result set.
+"The more locations the chain business has in the area, the closer the results should be in order to be considered relevant. The fewer locations the chain business has in the area, the more you can widen the distance for relevant results." (p216)
+
+> `[whole foods]`, user and fresh viewport in Irvine, CA (p217–219): ① Tustin, "within the user's viewport as well as the closest Whole Foods location to Irvine" → `Excellent`; ② Newport Beach, "in the same metro area, but is outside the user's viewport" → `Good` (`Distance/Prominence`); ③ Laguna Niguel, "in a neighboring city, outside of the viewport and a considerable distance away" → `Acceptable` (`Distance/Prominence`).
+>
+> Contrast `[starbucks]` (p43): with "many locations close to the user", a branch significantly farther and outside the viewport is `Bad`. A sparser chain keeps such branches at `Good`/`Acceptable`.
+
+**Common wrong answer** — Awarding `Navigational` to the nearest branch of a chain, or judging distance only against the displayed result set. Also: rating a sparse chain's out-of-viewport branch `Bad` by the Starbucks rule.
 
 ### Chain With General Location Modifier
 
@@ -166,6 +215,10 @@ Three result shapes, each with a fixed treatment:
 
 **Exception worth knowing** — When the query is for a POI on a named street, a result for that POI **on** the named street whose official address is on a different street can still be `Excellent`.
 
+**Home businesses** (p231): "give businesses running out of a home very low prominence … The most likely relevance rating is Bad, unless there is a likely user intent or the suggestion is similar to a bed and breakfast or other business that a user may want to visit." Back offices: "In most cases the relevance rating will be Bad unless these offices match the specific user intent."
+
+> `[flower shop]`, user and fresh viewport in Provo, UT (p232): Wendy's Flower Affair, "a business run out of a residential home, not a showroom full of flowers" → `Bad` (`User Intent`). Name, address and pin rated as usual, and **not** `Business/POI is closed or does not exist`: "we want to reserve that option for businesses and POIs that truly do not exist."
+
 ### Business/POI Does Not Exist
 
 **Cues** — Research shows the business is closed or never existed. That needs evidence the business is no longer operational (p31). A result whose data points to a real business under another name is a data fault, not closure — see [Unclear Results](#unclear-results).
@@ -176,9 +229,9 @@ Three result shapes, each with a fixed treatment:
 
 **Common wrong answer** — Demoting to `Bad` because of the closure, or reporting data ratings for a gated result.
 
-> `[sushi]`, user in Sunnyvale → a closed sushi restaurant nearby gets the checkbox and `Excellent`, because if it were open it would be one of the best answers.
+> `[sushi]`, user in Sunnyvale → a closed sushi restaurant nearby gets the checkbox and `Excellent`, because if it were open it would be one of the best answers. `[hotel]`, fresh viewport over North Shore, CA → North Shore Hotel, no longer at that address → checkbox and `Excellent` (p233).
 
-Expected vs unexpected `PERMANENT_CLOSURE` is a separate axis — see `result-level-issues.md`.
+Expected vs unexpected `PERMANENT_CLOSURE` is a separate axis — see `result-level-issues.md`, which carries the `[gaslight grill]` and `[mcdonalds]` examples (10.8, p258–261).
 
 ## Category queries
 
@@ -192,8 +245,8 @@ Intent bands (p234): primary intent → up to `Excellent`; secondary intent (fit
 
 The rule, verbatim (10.7, p234): "Given how many results are often within close proximity to the location intent, results for category queries are not demoted for distance simply because there is something closer (in the result set or in real life). Instead, use significant increases in distance to group possible results for the appropriate demotions."
 
-- Understand the real-world distribution of all possible results first; that sets what counts as a significant increase. The guideline says the point where demotion starts "will vary depending on how many or few results are available in a given area". Don't carry a distance from one task to another.
-- **The scale (p234, p236).** In a dense area "demotion for distance starts approximately 500m away from the user (around 3 to 6 blocks away) due to the high number of possible results". The [pizza] ladder (p236): about 1 km and among the closest → Excellent; significantly farther → Good (-1); over 4 km → Acceptable (-2). The broader the category, the more results there are and the sooner the steps come. For [food] or [restaurants] in a city, results 2 km or more out are -2 (TELUS reviewer feedback, Oct 2026: [Food], stale viewport, Anaheim/Garden Grove, Puesto at 2.4 km = **Acceptable**, "Since there are plenty of restaurants and cafes that are near the user"). Count the swept candidates closer than the result: dozens closer means a big step, not a small one.
+- Understand the real-world distribution of all possible results first; that sets what counts as a significant increase. The guideline says the point where demotion starts "will vary depending on how many or few results are available in a given area". The guideline's own figures below set the scale. Don't copy one task's cut-off to another without checking how many candidates the new area has.
+- **The scale (p234, p236).** In a dense area "demotion for distance starts approximately 500m away from the user (around 3 to 6 blocks away) due to the high number of possible results". The [pizza] ladder (p236): about 1 km and among the closest → Excellent; significantly farther → Good (-1); over 4 km → Acceptable (-2). The sparse ladder, [bicycle path] (p239–240): the closest group, "within 13km" → Excellent; "about 25km away" → Good (-1); "about 30km away" → Acceptable (-2). The more possible results, the sooner the steps come. **Reviewer-confirmed (TELUS feedback, Oct 2026):** `[Food]`, stale viewport, user in Garden Grove, CA with 100+ food places nearby → Puesto at 2.4 km = **Acceptable** (`Distance/Prominence`), "Since there are plenty of restaurants and cafes that are near the user" (10.7). `[food]` has far more candidates than `[pizza]`, so it reaches Acceptable well inside the pizza ladder's 4 km. Count the swept candidates closer than the result: dozens closer means a big step, not a small one.
 - Results in the same general range get the same rating. A result is not demoted just because another one is a little closer.
 - "No results inside the fresh Viewport should be demoted to Bad for distance alone."
 
@@ -201,9 +254,11 @@ Worked examples:
 
 | Configuration | Example | Grouping |
 |---|---|---|
-| User **inside** a fresh viewport (10.7.1, p235–236) | `[pizza]`, user and fresh viewport in Campbell, CA, many pizza options | ① Domino's, among the closest → `Excellent`; "Other results in the same general range would also receive this rating." ② Luigi's, significantly farther → `Good`, "as are all other results in this general range". ③ Pizza My Dear, "significantly further than many other results" → `Acceptable`, demoted −2. |
+| User **inside** a fresh viewport (10.7.1, p235–236) | `[pizza]`, user and fresh viewport in Campbell, CA, many pizza options | ① Domino's, "At about 1 km away … among the closest" → `Excellent`; "Other results in the same general range would also receive this rating." ② Luigi's, significantly farther → `Good`, "as are all other results in this general range". ③ Pizza My Dear, "over 4km away … significantly further than many other results" → `Acceptable`, demoted −2. |
 | User **outside** a fresh viewport (10.7.2, p237–238) | `[guns]`, fresh viewport in New Braunfels, TX, user north of San Antonio | ① EDC TX, inside the viewport → `Excellent`. ② Freddy's Pawn, very close to the viewport → `Excellent`. ③ Guntrap and ④ River City Pawn, significantly farther from the viewport ("in a more rural area, with fewer such stores close by" for ③) → `Good`. |
-| **Fewer possible results** (10.7.3, p239–240) | `[bicycle path]`, user and fresh viewport in Kennesaw, GA | ① Deerfield Park, among the closest group → `Excellent`. ② Allatoona Creek, "significantly more distant than the closest group of results" → `Good` (−1), "and others in the same general range". ③ Iron Hill Trail Head → `Acceptable` (−2), "still within the Acceptable group … given the smaller number of possible results in the area". |
+| **Fewer possible results** (10.7.3, p239–240) | `[bicycle path]`, user and fresh viewport in Kennesaw, GA | ① Deerfield Park, among the closest group, with "other possible results that are within 13km" → `Excellent`. ② Allatoona Creek, "about 25km away … significantly more distant than the closest group of results" → `Good` (−1), "and others in the same general range". ③ Iron Hill Trail Head, "about 30km away" → `Acceptable` (−2), "still within the Acceptable group … given the smaller number of possible results in the area". |
+| **Stale** viewport, category with many matches (10.7.4, p241) | `[art]`, user in Chicago | ② Arts & Artisans gallery → `Good` (`User Intent` & `Distance/Prominence`), "demoted due to distance to user as there are many other possible art-related matches in the user's area". |
+| Reviewer-confirmed, Oct 2026 | `[Food]`, stale viewport, user in Garden Grove, CA, 100+ food places nearby | Puesto, 2.4 km → `Acceptable` (`Distance/Prominence`), "Since there are plenty of restaurants and cafes that are near the user". |
 
 The examples label these demotions "Significant Distance"; the tool's checkbox for them is `Distance/Prominence` (working practice, not in the guideline).
 
@@ -237,6 +292,12 @@ Sometimes a query that looks like a category with a modifier resolves to one pro
 
 **Even when a Navigational result exists, keep treating the query as a potential category query** and consider the other results relevant rather than dismissing them.
 
+> `[hotel kilkenny]` (p245): Hotel Kilkenny, "an exact match to the query" → `Navigational`; Newpark Hotel, Kilkenny → `Excellent`, "there is still a possibility that the intent is for any hotel in Kilkenny".
+>
+> `[Kilkenny hotel]` (p246): "no result that matches the exact wording of the query" → navigational question `No`; both hotels → `Excellent`.
+>
+> `[airport berlin]` (p247): "two equally prominent airports in Berlin" → navigational question `No`; Tegel and Schönefeld → both `Excellent`.
+
 ### Clear vs Soft Categories
 
 | | Clear category | Soft category |
@@ -244,6 +305,18 @@ Sometimes a query that looks like a category with a modifier resolves to one pro
 | Example | `[mall]`, `[italian restaurant]` | `[ski shop]`, mapping to the broader Sporting Goods category |
 | Rule | Results must belong to that category; those that do not are `Bad` (`User Intent`) | Several result types can satisfy the intent to differing degrees |
 | Approach | Straightforward membership test | Research each result; market customs decide what belongs |
+
+The guideline's examples (10.7.8–10.7.9, p248–253):
+
+| Query, setup | Result | Relevance |
+|---|---|---|
+| `[mall]`, Santa Clara | Sephora inside Westfield Valley Fair | `Bad` (`User Intent`); "If the result had been the entire mall, the result would be rated Excellent." |
+| `[airports]`, New York | Terminal 8, JFK | `Bad` (`User Intent`), "a specific terminal and not the airport itself" |
+| `[ski shop]`, user and fresh viewport in Denver | Meier Skis, "a shop dedicated to skiing" | `Excellent` |
+| | Patagonia (Sports Wear) | `Good` (`User Intent`): "Stores that sell ski clothing would be considered secondary intent" |
+| `[italian]`, user and fresh viewport in Houston | Riva's Italian Restaurant | `Excellent`: "The most likely user intent for this query is Italian restaurants" |
+| | Cafe Dolce Gelato (Ice Cream) | `Good` (`User Intent`): "An Italian ice cream café is mostly likely a secondary intent" |
+| | Prada Houston Galleria | `Bad` (`User Intent`): "An Italian clothing store is an unlikely intent" |
 
 **Common wrong answer** — Applying a strict membership test to a soft category and rating partial fits `Bad` when they deserve a middle rating.
 
@@ -257,7 +330,11 @@ Sometimes a query that looks like a category with a modifier resolves to one pro
 
 **Cues** — Two distinct locations that are not near each other, separated by a comma or "to" — the user wants directions.
 
-**Initial rating** — **Each of the two endpoint locations is `Excellent`.** Returning either endpoint is the best experience Search can offer.
+**Initial rating** — **Each of the two endpoint locations is `Excellent`.** Returning either endpoint is the best experience Search can offer. Navigational question `No`.
+
+> `[66 Chandos Pl, London WC2N 4HG Oxford]` (p261–262): Oxford → `Excellent`; 66 Chandos Pl, London → `Excellent`.
+>
+> `[route to Oxford]` (p262): "This routing query contains only one location" → Oxford is `Navigational`, navigational question `Yes`.
 
 **Common wrong answer** — Rating one endpoint `Bad` because it is not the "real" destination.
 

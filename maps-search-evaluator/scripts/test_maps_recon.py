@@ -206,6 +206,58 @@ def test_pin_note() -> None:
     check("facts note says pins are rated independently of the address (p115)",
           "independently of the address" in note and "p115" in note, note)
     check("facts note keeps the back-office exception (p231)", "p231" in note, note)
+    # The guideline's own pin figures must not be dropped by the "distance never
+    # decides" line (the p234 ~500 m loss was this kind of omission).
+    check("facts note carries the 50 m coordinate/'my location' circle (p263-264)",
+          "50 m" in note and "p263-264" in note, note)
+    check("facts note carries the 50 m transit figure (p168-178)",
+          "transit" in note and "p168-178" in note, note)
+
+
+# --------------------------------------------------------------------------
+# query_point / COORD_PIN_RULE — the p263-264 50 m pin circle
+# --------------------------------------------------------------------------
+
+def test_query_point() -> None:
+    print("\nquery_point — coordinate and 'my location' queries (p263-264)")
+    qp = m.query_point({"query": "38.764, -117.4041"})
+    check("a coordinate query is drawn around the queried coordinates",
+          qp is not None and qp["basis"] == "the queried coordinates"
+          and qp["coords"] == "38.764,-117.4041", str(qp))
+    qp = m.query_point({"query": "[38.764,-117.4041]"})
+    check("bracketed coordinates are recognised", qp is not None, str(qp))
+    for q in ("my location", "current location", "where I am"):
+        qp = m.query_point({"query": q, "user": "37.35,-121.95"})
+        check(f"{q!r} is drawn around the user location",
+              qp is not None and qp["coords"] == "37.35,-121.95"
+              and qp["basis"] == "the user location", str(qp))
+    qp = m.query_point({"query": "my location"})
+    check("'my location' with no user says the user is missing",
+          qp is not None and qp["coords"] is None and "MISSING" in qp["basis"], str(qp))
+    for q in ("pizza", "154 orchard st", "pizza near me", "route 66"):
+        check(f"{q!r} is not a coordinate query", m.query_point({"query": q}) is None)
+
+    check("the rule keeps the guideline's 50 m figure", m.COORD_PIN_RADIUS_M == 50)
+    rule = m.COORD_PIN_RULE
+    check("the rule quotes Perfect inside / Wrong outside",
+          "Rate any pin inside the circle Perfect and any pin outside the circle Wrong"
+          in rule, rule)
+    check("the rule scopes the 100 m fallback to which result is accepted",
+          "100 m" in rule and "will be accepted" in rule, rule)
+
+    # phase2 measures from the queried point without a network when the result row
+    # has no reverse lookup to do (coords missing is handled before any fetch).
+    rows = m.phase2([{"n": 1, "name": "X", "address": None}],
+                    {"coords": "38.764,-117.4041", "basis": "the queried coordinates"})
+    check("a row without pin coordinates gets no query-point distance",
+          "pin_to_query_point_m" not in rows[0], str(rows[0]))
+
+    near = m.pin_note({"reverse": "Shop, 1, Main St", "pin_to_query_point_m": 31,
+                       "query_point_basis": "the queried coordinates"})
+    check("pin_note reports the distance from the queried point as a fact",
+          "31 m from the queried coordinates" in near and "50 m" in near, near)
+    for w in VERDICT_WORDS:
+        check(f"query-point note: no {w!r} verdict", w not in near, near)
 
 
 # --------------------------------------------------------------------------
@@ -360,6 +412,19 @@ def test_report(d: Path) -> None:
         check(f"report carries no {w!r} claim", w not in out)
     check("report sends rooftop-vs-parcel to the TryRating layers (p125)",
           "more generous to the pin (p125)" in out)
+    check("no coordinate query: the p263-264 rule is not printed",
+          m.COORD_PIN_RULE not in out)
+
+    p2c = [{"n": 1, "name": "United Furniture Club", "claimed": "3503 El Camino Real",
+            "reverse": "Shop, 3495, El Camino Real", "delta_m": 3,
+            "pin_to_query_point_m": 20, "query_point_basis": "the queried coordinates",
+            "note": "x"}]
+    outc = m.write_report(d, "run2", {"query": "37.35, -121.99"}, p0, p2c, p3, p1, p4
+                          ).read_text(encoding="utf-8")
+    check("coordinate query: the report prints the p263-264 rule",
+          m.COORD_PIN_RULE in outc)
+    check("coordinate query: the report prints the distance from the queried point",
+          "**20 m** from the queried coordinates" in outc, outc)
 
 
 def main() -> int:
@@ -370,6 +435,7 @@ def main() -> int:
         test_viewport_fallback()
         test_term_pattern()
         test_pin_note()
+        test_query_point()
         test_category_note()
         test_phase1_refusal()
         test_phase4(d)

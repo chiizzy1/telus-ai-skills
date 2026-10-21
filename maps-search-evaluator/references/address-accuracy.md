@@ -69,6 +69,14 @@ p89: "If the result address has an incorrect or missing street number rate Addre
 | Result number outside official range or wrong odd/even side | Incorrect — Street Number (p91) |
 | Random/fake address range that doesn't exist | Incorrect — Street Number (p91) |
 
+The worked examples behind those rows:
+- The Crutched Friar "39 Crutched Friars, London" against official "39-41 Crutched Friars" → Correct; "45 Crutched Friars" → Incorrect – Street Number (outside the range) (p91).
+- "26 Winchester Avenue, Burpengary East Qld 4505" against official "25-27 Winchester Avenue" → Incorrect – Street Number: "the number 26 is even while the official address range is odd" (p91).
+- Apartamentos Oporto "Rua de Dom Hugo 1-45" against official "Rua de Dom Hugo 17" → Incorrect – Street Number: "a random address range and should be considered incorrect even if it contains the official street number" (p91).
+- Elkjøp Halden "Walkersgate 8" against "Walkersgate 8c" (missing extension), and REMA 1000 Tynset "Elfengveien 4 A" against "4 B" (wrong extension) → Incorrect – Street Number (p90).
+
+Address ranges in a query or a result (7.1.1, p90) are Correct when: "The result street number is within the queried range"; "The result address range exists and contains the queried street number"; "The range or number matches the odd/even numbering system for left/right side of street required by the country." "The same criteria apply to POI addresses."
+
 Where the guideline itself expects no street number:
 - Features and POIs without an expected address (8.3, p108–114).
 - The result is identical to an official address that has no street number, and the locality is correct (8.1.2.2, p103–104).
@@ -83,6 +91,8 @@ Where the guideline itself expects no street number:
 | Wrong unit number | Incorrect — Unit/Apt |
 | Unit number present but business doesn't list one and it can't be confirmed | Incorrect — Unit/Apt |
 
+Examples (p91–92): Vuori "333 Santana Row Suite #1110" matches the official site → Correct; "333 Santana Row" (unit dropped) → Incorrect – Unit Number; "Suite #2490" (different unit) → Incorrect – Unit Number. Unit forms include letters (A, B, C), "#420", and less commonly "½" (p91). Route 66 Indian buffet, "397 Las Colinas Blvd, Irving, TX 75039" against official "397 East Las Colinas Blvd" with unit 180 → **Incorrect – Unit/Apt, Street Name** (missing unit and missing "East", p206).
+
 ### Street Name
 
 | Scenario | Rating |
@@ -96,6 +106,12 @@ Where the guideline itself expects no street number:
 | Wrong street type ("kade" instead of "plein") | Incorrect — Street Name |
 | Valid alternate street name still in use | ✅ Correct |
 | Former street name no longer in use | Incorrect — Street Name |
+
+Street directions and types "are part of the street name. If they are incorrect or missing, the street name is wrong and rated Incorrect – Street Name. **Exceptions are when such elements of a street name are used interchangeably for the same street**" (7.1.3, p93). For US results, check USPS before demoting a direction or type mismatch (`us-address-verification.md`).
+
+A street name counts as correct "when the name used is still valid and in the language expected given the test language, result region, or user query" (p92); streets can have alternate names, route numbers, or names in several languages in bilingual areas.
+
+Examples (p92–93): Van Gogh Museum "Van Baerlestraat 6" (wrong street), "6, 1071 DJ Amsterdam" (street missing), "Musuemplein 6" (misspelt), "Museumkade 6" (wrong street type, kade vs plein) → Incorrect – Street Name. "Bozego Ciala, Wrocław" against "Bożego Ciała" → Incorrect – Street Name (missing diacritics "should be treated as a misspelling in the Polish market"). "118 El Camino Real" against "118 E El Camino Real" (missing direction) and Blue Stones "3530 E El Camino Real" against "3530 El Camino Real" (direction "does not exist in real life") → Incorrect – Street Name.
 
 ### Sub-Locality
 
@@ -118,6 +134,8 @@ The Unsupported Locales PDF rates one New Zealand case differently; see `unsuppo
 | Misspelled locality (including missing diacritics per country rules) | Incorrect — Locality |
 | Alternate accepted locality name | ✅ Correct |
 
+"Every result requires the correct locality component within its address details. In cases of local government reforms or other changes in naming, the result has to reflect the official name. Exceptions are made when alternate names are accepted" (7.1.5, p94). Examples: Van Gogh Museum with "Utrecht" (wrong) or no locality → Incorrect – Locality; "Jana Matejki, 90-237 Lódz" against "Łódź" → Incorrect – Locality (missing diacritics, Polish market) (p94).
+
 ### Region/State
 
 | Scenario | Rating |
@@ -127,6 +145,10 @@ The Unsupported Locales PDF rates one New Zealand case differently; see `unsuppo
 | Wrong state/region | Incorrect — Region/State |
 | Redundant but correct region in a market where it's not required | Correct with Formatting Issue |
 | Redundant and wrong region | Incorrect — Region/State |
+
+Examples (p94–95): "1384 Navarro Dr, Sunnyvale, 94087, USA" (no "CA") → Incorrect – Region/State, "a mandatory component in the USA"; Van Gogh Museum with "North-Holland" → Correct with formatting issue; with "North-Brabant" → Incorrect – Region/State ("Region is not a mandatory component in the Netherlands, but if present has to be correct").
+
+A US state written out in full is not demoted in the worked examples: "154 Orchard Dr, Levittown, Pennsylvania 19054" (p197), "800 North Point St, San Francisco, California 94109" (p213), "5135 W Alabama St, Ste 7315, Houston, Texas 77056" (p252) are all Address Correct.
 
 ### Postal Code
 
@@ -139,6 +161,10 @@ The Unsupported Locales PDF rates one New Zealand case differently; see `unsuppo
 | US postal code with/without 4-digit extension | Ignore the extension; rate based on the 5-digit code |
 | Multiple valid postal codes exist for a locality — any one is acceptable | ✅ Correct |
 
+"For many localities, more than one postal code may apply. As long as the returned postal code is correct for at least a part of the feature (street, locality, large POI) rate Correct. Columbus, OH, for example, contains 45 postal codes" (7.1.6, p95). On the US +4: "the US postal code does not need the four-digit extension that follows the five digit main code. Ignore it if it appears" (p95).
+
+Worked examples of a missing or wrong postal code: Van Gogh Museum "1071 DM" for "1071 DJ" and no postal code at all → Incorrect – Postal Code (p95); "12112 Sugarloaf Key St, Tampa, FL" → Incorrect – Postal Code, "a mandatory component for a residential address result" (p180); ALDI "3623 W State Highway 31, Corsicana, TX" (p227) and Pizza Shack "20821 Eva St, Montgomery, TX" (p243) → Incorrect – Postal Code, "a mandatory address component"; Prada Houston Galleria "Houston, Texas 77057" → Incorrect – Postal Code, "the postal code should be 77056" (p253).
+
 ### Country
 
 | Scenario | Rating |
@@ -147,6 +173,8 @@ The Unsupported Locales PDF rates one New Zealand case differently; see `unsuppo
 | Result is in a **different country** than the test locale — country present and correct | ✅ Correct |
 | Result is in a **different country** than the test locale — country **missing** | Incorrect — Country |
 | Country wrong | Incorrect — Country |
+
+"The country is a 'nice to have' piece of information, but should always be included when the result is located in a country other than the test locale" (7.1.7, p95). Examples (p96): en_US "1384 Navarro Dr, Sunnyvale, CA 94087" → Correct; de_DE "1384 Navarro Dr, Sunnyvale, CA,94087, USA" → Correct; en_US "Museumplein 6, 1071 DJ Amsterdam" (no Netherlands) → Incorrect – Country.
 
 ---
 
@@ -158,9 +186,15 @@ Tick **Incorrect — Address does not exist** when:
 - An existing street address appears in a different locality than where it actually exists.
 
 **Rules**:
-- This checkbox applies only to **address-type results**, not to POI addresses.
+- This checkbox applies only to **address-type results**, not to POI addresses: "Use the Incorrect – Address does not exist checkbox for any address result that doesn't exist, like a street or sub-locality result" (p96).
+- A street address that exists but in a different locality: "Always mark such cases as Incorrect – Address does not exist and not as Incorrect – Locality" (p96).
 - If you can't make an informed decision, rate **Can't Verify**.
 - Leave a detailed comment with links.
+
+**Queried address that does not exist** (10.3, p202–203; 11.5, p275–276). [2001 Duncan St, San Francisco], where Duncan St only goes up to 1099:
+- "2001 Duncan St" (the non-existent queried address returned) → Address **Incorrect – Address does not exist**, and "The pin rating for addresses that do not exist is Can't Verify." Relevance Excellent.
+- "1099 Duncan St" (the closest existing address on the same street, same side under odd/even numbering) → Address Correct, pin rated on that address.
+- "Duncan St" (the street alone) → Address Correct, Relevance Acceptable.
 
 ---
 
@@ -186,7 +220,9 @@ Extra components beyond a country's regular format (7.4.1, p97): **Correct with 
 
 The address details must match the language/script of the test locale, query, or result region. Use this checkbox for language/script issues in address **details** (not the title — title issues use the result-level checkbox).
 
-Exception: Added special characters not used in the expected language are not considered a language/script issue.
+"Any combination of unexpected language or script is considered Incorrect. An exception can be made in cases when only special characters are added that are not used in the expected language" (7.3, p97). The p97 examples, for "Cafe Timber, 1066 Hippy Hollow Rd, Red Boiling Springs, TN 37150" with a US user in English: the address details rendered in Spanish ("Calle Hippie Hueco 1066, Fuente Hirviendo Rojo") or in Chinese characters → Incorrect – Language/Script Issue.
+
+"Results located in a market with different scripts are hard to verify. Use the normal research steps to confirm the address. It is not expected that you understand markets and address formats outside your local knowledge expertise, so do the best you can without doing more research than normal" (p97).
 
 ---
 
@@ -206,7 +242,7 @@ Use when the address cannot be confirmed as Correct or Incorrect:
 The street number must fall within the possible range of addresses for the street. If confirmed addresses nearby range from 103 to 175 and the result shows 165, it's within range → **Can't Verify**.
 
 ### Can't Verify for Street Name
-If the official address uses a different format (e.g., intersection) but the result street provides access to the POI and the number is in range → **Can't Verify**.
+If the official address uses a different format (e.g., intersection) but the result street provides access to the POI and the number is in range → **Can't Verify**. The p99 example: Aztec, official address "Granite Ave & W Babcock St, Bozeman, MT"; a result on W Babcock St or on Granite Ave, each giving access with a number "within the range of addresses we can confirm" → Can't Verify. The Street Number example on the same page is "Utopia": no source confirms its address, and 165 sits between the closest confirmable houses, 103 and 175 → Can't Verify.
 
 ---
 
@@ -233,6 +269,19 @@ If the official address uses a different format (e.g., intersection) but the res
 
 **Different format on the official source**: decide between Incorrect and Can't Verify (p101; see [Can't Verify](#cant-verify)).
 
+**Rate against the result business's own official address.** Sephora, "2855 Stevens Creek Blvd, Santa Clara, CA 95050" (the Westfield Valley Fair mall address) → Address Correct: "The name and address can be confirmed on the official website" (p248). The Cheesecake Factory at that same mall address is Incorrect because "The Cheesecake Factory's official website lists a different address" (p103). The same street address can be Correct for one store and Incorrect for another.
+
+**Official address with no street number.** Hotel Kilkenny "College Road, Kilkenny R95 KP08, Ireland" and Newpark Hotel "Castlecomer Road, Kilkenny R95 KP63, Ireland" → Correct: "The address is correct without a street number because it matches what's found on the official website" (p245–246).
+
+**Business found nearby at a different address** (10.10, p266–267). When the result's name, URL and phone point to a real branch of the business in the immediate area, but the street address belongs to a neighbour, the address is Incorrect and the result is not closed:
+- Caribou Coffee "227 West Market, Bloomington" (the Nike store's address in the same shopping centre; the phone belongs to the Caribou at 60 East Broadway) → **Incorrect – Street Number and Street Name**, Name Correct, Pin Perfect.
+- Pottery Barn "1350 Fashion Valley Rd, San Diego" (a nearby Wells Fargo; the phone belongs to the Pottery Barn at 7007 Friars Road) → **Incorrect – Street Number and Street Name**, Name Correct, Pin Approximate.
+- "Because a business with the same name and phone number is found in the immediate surrounding area, consider the address incorrect for this result." Contrast Holiday Inn (p268): no Holiday Inn anywhere nearby, so "this is not a case where the business has been misplaced and the result contains an incorrect street name or number" → Closed/does not exist.
+
+**Back offices and businesses with no physical location** (10.6.4, p231): "rate the address accuracy according to the official website or consensus of three sources, otherwise rate Can't Verify. If the entire address is missing, rate Can't Verify. If an address is present, rate the pin according to the address in the result. If no address is present, rate the pin Can't Verify." This is the one place where a missing address is Can't Verify, not Incorrect.
+
+**Home-based businesses** are rated normally. Wendy's Flower Affair, "1175 E 930 N, Provo, UT 84604", run from a residence → Address Correct, not closed (p232).
+
 ### Alternative Official Addresses
 
 #### Department Addresses
@@ -251,6 +300,11 @@ p102: "In addition to a street address, a store or department can have the name 
 | Stanford School of Law, Stanford University, Stanford, CA 94305 | 559 Nathan Abbott Way, Stanford, CA 94305 | **Correct**: "the larger entity name and correct locality is listed as the address" |
 
 **The condition p102 gives**: the address names the larger entity (complex or campus) that contains the result, and the locality is correct. Both examples also carry the correct state and postal code, which stay required where mandatory (p101).
+
+More chapter 10 examples of the same rule, all Address Correct:
+- Terminal 8, "JFK International Airport, Queens, NY 11430" (p248).
+- Whole Foods, "The District, 2847 Park Ave, Tustin, CA 92782" and "Fashion Island, 415 Newport Center Dr, Newport Beach, CA 92660" (p218). The complex name in front of a correct street address is not a formatting issue ("In addition to a street address", p102).
+- CF Toronto Eaton Centre, "220 Yonge St, Toronto ON M5B 2H1": "The result includes the correct address plus the name of the mall, which is useful additional information" (p181).
 
 **Another entity's street address at the same complex** → **Incorrect** when the entity has its own official address (p103):
 - Stanford School of Law "450 Serra Mall" (the university's address) → Incorrect – Street Number & Street Name.
@@ -274,7 +328,7 @@ This holds **even when the result matches the official site**. John F. Kennedy I
 #### Moving Entities
 8.1.3 (p105):
 - Random location (unpredictable) → tick Business/POI is closed or does not exist.
-- Fixed schedule (food trucks with a posted schedule) → the correct address is the stop with the longest stay over a full cycle of the schedule. Any other address → Incorrect — Other Issue. **In a tie, any of the tied locations is Correct.**
+- Fixed schedule (food trucks with a posted schedule) → the correct address is the stop with the longest stay over a full cycle of the schedule: "if a business has a weekly cycle and stays in one spot for four days, that spot will be the only acceptable address for it" (p105). Any other address → Incorrect — Other Issue. **In a tie, any of the tied locations is Correct.**
 - Fixed location (a truck or bus that stays put) → rate like a standard business. The vehicle doesn't need to stay there after closing hours.
 
 #### Events
@@ -293,12 +347,13 @@ This holds **even when the result matches the official site**. John F. Kennedy I
 
 | Result Type | Mandatory Components |
 |-------------|---------------------|
-| **Full address** | Street number, street name, locality, state, postal code (country if outside test locale). Must belong to a building or officially assigned plot. A P.O. Box → Incorrect – Other Issue (8.2.1, p106) |
+| **Full address** | Street number, street name, locality, state, postal code (country if outside test locale). Must belong to a building or officially assigned plot. A P.O. Box → Incorrect – Other Issue (8.2.1, p106). Unlike a POI address, an address result "can be the same as the mailing address or other addresses provided by the official resources" (p106). If it can't be confirmed because another format is used: "Rate Can't Verify if the address points to the same location using an alternate format and there are no missing or incorrect components" (p107) |
+| **Intersection** | "Stevens Creek and De Anza Blvd, Cupertino CA 95014" for [Stevens Creek and De Anza] → Correct (p192) |
 | **Street** | Local roads that stay within a locality or county: the locality and state. Highways/interstates: no locality or state needed, but any that appear must be accurate (8.2.3, p107). US example: "Stevens Creek Blvd, Cupertino, CA" is Correct, "The postal code is optional for such results, but if the postal code is returned, any portion of the street has to belong to that postal code area" (p186) |
-| **Locality** | Locality, state (varies by country) |
-| **Postal code** | Postal code, locality, state |
-| **State/Region** | State/region name (+ country if user is in a different country) |
-| **Country** | Country name only |
+| **Locality** | Locality, state (varies by country). "In the U.S. the result usually includes the state" (8.2.4, p107): "Sunnyvale, CA" (Locality, State); "Amsterdam, Netherlands" (Locality). A locality result can be "a city, village, municipality or neighborhood". Upper East Side "New York, NY 10021" → Correct, "The postal code is correct and belongs to the requested neighborhood" (p188) |
+| **Postal code** | US: postal code, locality, state; [94087] "Sunnyvale, CA 94087" (p108). Netherlands: postal code, locality; [1071 DJ] "Museumplein, 1071 DJ Amsterdam, Netherlands" (p108). For [95051] "Santa Clara, CA, 95051": "The expectation for this result is to include locality, state and postal code. Other components are optional, but if present they need to be correct" (p193) |
+| **State/Region/Territory** | State, region or territory name ("California", "North-Holland", "Puerto Rico"). "If the user makes the query from a country outside the state or region result, that result must be accompanied by the country name" (8.2.6, p108) |
+| **Country** | Country name only: "The country is the highest administrative level and has no other address component" (8.2.7, p108) |
 
 ### Features Without an Expected Address
 
@@ -314,6 +369,10 @@ Two kinds (8.3, p108–114): natural features (8.3.1) and POIs without an expect
 
 An annual event with no official address is treated like a landmark or natural feature (p106).
 
+"Whether there is an official street address or not, POIs without an expected address do not need to show it" (8.3.2.1, p110). "Do not automatically consider any missing street address components as incorrect" (8.3.2.2, p111).
+
+Chapter 10 examples, all Address Correct: Berlin Tegel Airport "13405 Berlin, Germany" and Berlin Schönefeld Airport "12521 Berlin, Germany": "a POI without an expected address so a locality and postal code are appropriate" (p247). SFO airport parking "San Francisco, CA United States": "just a locality is appropriate" (p257). Cork Airport "Kinsale Rd, Cork, Ireland" (p191). Mount Rushmore National Memorial "13000 S Dakota 244, Keystone, SD, United States" (p204).
+
 #### Minimum Component
 - **Locality** is required when the POI fits entirely within one locality. Founders Park "Virginia" (fits in Alexandria) → Incorrect – Locality (p111).
 - POIs spanning multiple localities do NOT require a locality. Tongariro National Park "New Zealand" → Correct (p111).
@@ -322,31 +381,35 @@ An annual event with no official address is treated like a landmark or natural f
 #### Natural Features (rivers, mountains, ecosystems)
 8.3.1 (p108–109):
 - Should NOT have street addresses. If one is returned → **Incorrect — Other Issue**, even if it points to an associated building like a ranger station or visitor center. Mendenhall Glacier "8510 Mendenhall Loop Rd, Juneau" is the Forest Office's address → Incorrect – Other Issue.
-- A street name alone is also Other Issue, even one that gives access. Wreck Beach "NW Marine Dr, Vancouver" → Incorrect – Other Issue.
+- A street name alone is also Other Issue, even one that gives access. Wreck Beach "NW Marine Dr, Vancouver" → Incorrect – Other Issue. A street "nowhere near the beach" is the same: Wreck Beach "W King Edward Ave, Vancouver" → Incorrect – Other Issue (p109). Natural features never take Street Name or Street Number checkboxes for this.
 - Locality is acceptable if appropriate for the feature's size (small hot spring → OK; large mountain → not OK → Incorrect — Other Issue). Wreck Beach "Vancouver" → Correct.
 - State is acceptable.
 - "If a postal code is included, it must be correct." Mendenhall Glacier "Juneau, AK 99801" → Correct.
 - If a natural feature spans multiple countries, any one country is Correct. No country at all is also Correct.
 - **Islands and continents** are natural features with no expected street address. If one is returned → **Incorrect — Other Issue** (p109).
-- Where a feature can be considered a POI, such as Mount Rushmore or a state park beach, the official address can be returned. Mount Rushmore "13000 HWY 244 #31-1, Keystone, SD" matches the National Park Service address → Correct.
+- Where a feature can be considered a POI, such as Mount Rushmore or a state park beach, the official address can be returned. Mount Rushmore "13000 HWY 244 #31-1, Keystone, SD" matches the National Park Service address → Correct. "There might be other natural features within a park that reference the park name as part of their address details" (p109).
 
 #### Official Address Present
 When a POI without expected address has an official street address (8.3.2.2, p111–112):
-- Full address matching official → ✅ **Correct**
-- Street-only matching official street → ✅ **Correct**
-- Full address with wrong street number → **Incorrect — Street Number**
-- Different street name → **Incorrect — Street Name**
-- No address at all (missing locality) → **Incorrect — Locality**
+Embarcadero Station, official "298 Market St, San Francisco, CA 94111" (p111–112):
+- Full address matching official ("298 Market St, San Francisco, CA 94111") → ✅ **Correct**
+- Street-only matching official street ("Market St, San Francisco, CA") → ✅ **Correct**
+- Full address with wrong street number ("388 Market St") → **Incorrect — Street Number**
+- Different street, street only ("Davis St, San Francisco, CA") → **Incorrect — Street Name**
+- No address details at all → **Incorrect — Locality**: "Locality is the minimum component required for this kind of result"
 
 #### Official Address is Partial
-When official address is a partial street (no number):
-- Result has full address, street matches, number doesn't belong to another POI → **Can't Verify**
-- Result has full address, number belongs to another building → **Incorrect**
+8.3.2.2 (p112): "When the result address is more specific than the official address it can be rated as Can't Verify or Incorrect, unless another official source can be found to confirm the returned address." St. Nicholas' Church, official "Nikolaikirchplatz, 10178 Berlin" (p113):
+- Full address, street matches, number "does not belong to another POI/entity" ("Nikolaikirchplatz 3") → **Can't Verify**
+- Full address, street matches, number belongs to a building not associated with the POI ("Nikolaikirchplatz 5") → **Incorrect — Street Number**
+- Full address on a different street ("Poststraße 1") → **Incorrect — Street Number, Street Name**
 
 #### No Official Address
-- Result has full address, building is associated with POI, street provides access → **Can't Verify**
-- Result has full address, belongs to another unrelated building → **Incorrect**
-- Result has street only, street provides access to POI → **Can't Verify**
+8.3.2.3 (p113): "the result street address can be rated as Can't Verify or Incorrect unless another official source, like street imagery, can be found to confirm the returned address. When there is no official address the returned street address cannot be confirmed and therefore cannot be considered correct."
+- Full address, building is associated with the POI, street provides access → **Can't Verify**
+- Full address belonging to another building not associated with the POI, "even if they are on the same street" → **Incorrect**. Charles de Gaulle Airport "4 Rue de la Fossette, Mauregard": the street gives access but the number belongs to an unrelated building → **Incorrect — Street Number** (p114)
+- Street only, street provides access → **Can't Verify**. Grosvenor Square Garden "Grosvenor Square, London" (p114)
+- Street only, street does not provide access → **Incorrect — Street Name**. Charles de Gaulle Airport "Rue A. Parreux, Mauregard" (p114); Grosvenor Square Garden "N Audley St., London", which ends in a T-intersection and becomes S Audley St. (p114)
 
 **"Provides access"** means a person can reach the POI directly from the given street by walking or driving (p113–114). Includes:
 - Streets following the feature's boundary or leading into it
