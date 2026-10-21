@@ -111,7 +111,9 @@ CATEGORY_RULE = ("Category queries (§10.7, p234): give prominence more weight t
                  "there is something closer (in the result set or in real life). Instead, use "
                  "significant increases in distance to group possible results for the "
                  "appropriate demotions.\" No result inside the fresh viewport is demoted to "
-                 "Bad for distance alone.")
+                 "Bad for distance alone. Scale: in a dense area demotion starts ~500 m from the "
+                 "user; [pizza] ladder ~1 km Excellent, farther Good, 4 km+ Acceptable "
+                 "(p234-236). Count the swept candidates closer than each result.")
 
 # The guideline says "If no results can be found in or near the viewport, use the user
 # location as a secondary location intent" (p24-25) and gives no distance for "near".

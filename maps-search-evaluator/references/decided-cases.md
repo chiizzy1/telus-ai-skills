@@ -150,6 +150,8 @@ That two-condition test belongs to this configuration only. Others work differen
 | `[american legion]`, Bismarck, ND (rural) | Excellent / Good / Acceptable / Acceptable | 5.9, p47 |
 | `[great wolf lodge]`, user inside a large fresh viewport | Excellent / Excellent / Good / Acceptable / Bad / Bad | 5.11, p50 |
 
+**Reviewer-decided (Oct 2026):** `[Food]`, stale viewport, user in Garden Grove CA with 100+ food places nearby → Puesto 2.388 km away = **Acceptable** (Distance/Prominence), "Since there are plenty of restaurants and cafes that are near the user" (10.7).
+
 Category queries have their own grouping rule ("significant increases in distance", 10.7, p234). See `query-family-playbook.md` → Category Distance Demotion.
 
 ## Applying a case to a new task
