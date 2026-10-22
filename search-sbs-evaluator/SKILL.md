@@ -29,6 +29,7 @@ The guideline covers two platforms, TryRating and Tag. **This skill assumes TryR
 - **If a card does not state a result type, grade it as a Suggested Website** (a web result).
 - **"Same as R3" / "Same as L3"** marks a result identical to one on the other side. It feeds the shared-result wording in the comment.
 - **Flagged results are then graded Not Satisfying** (Scenario 37). Flag first, then move the slider.
+- **A Content Unavailable flag needs a comment giving the reason** ("When you flag a result as Content Unavailable, you must leave a comment describing the reason for the flag", p.15). This applies on both platforms, not only Tag.
 - OPR is a seven-point scale (Much Better left … About The Same … Much Better right) with a **required comment of at least 20 words** explaining the choice in terms of relevance, diversity and presentation.
 
 The OPR section of the guideline labels the third flag **+ Cannot be Judged** rather than + Content Unavailable. They are the same flag; the document is inconsistent. Use whichever label the task shows.
@@ -85,7 +86,7 @@ Never grade on keyword matching. Before grading, decide **which interpretation o
 | The result serves… | Grade |
 |---|---|
 | **The dominant interpretation** | Grade normally, on the full scale |
-| **A secondary interpretation** — a real, less popular meaning of the query | **Somewhat Satisfying**, whatever it would otherwise have earned |
+| **A secondary interpretation** — a real, less popular meaning of the query | **Somewhat Satisfying**, if it would be relevant (Highly Satisfying, Satisfying or Somewhat Satisfying) for that interpretation. A result that is useless even for that reading stays Not Satisfying |
 | **No plausible interpretation** — it only shares words with the query | **Not Satisfying** |
 | *(No interpretation is dominant)* | Grade normally, but anything that would be Highly Satisfying becomes Satisfying |
 
@@ -94,7 +95,7 @@ Never grade on keyword matching. Before grading, decide **which interpretation o
 - `michael jordan` → IMDB page for actor Michael B. Jordan → **Somewhat Satisfying** (dominant: the basketball player).
 - `american eagle` → americaneagle.com, a web developer → **Somewhat Satisfying** (dominant: the clothing retailer).
 - `golden retriever` → a song titled Golden Retriever → **Somewhat Satisfying** (dominant: the dog breed).
-- `apple` → a page about the fruit → **Somewhat Satisfying** (dominant: the company). The guideline names "apple could be a company or a fruit" as its model ambiguous query.
+- `apple` → a page about the fruit → **Somewhat Satisfying** (dominant: the company). The guideline names "apple could be a company or a fruit" as its model ambiguous query (p.28) but does not grade the fruit page; this grade is inferred from the three examples above.
 
 **Not Satisfying is for results that match no reading anyone searches for:**
 
@@ -203,7 +204,7 @@ Assume every one of these will be asked out loud. Passing this gate is what make
    - **Variety**: which side offers more useful diversity of sources, result types, and interpretations.
 
 6. **Does the OPR comment match the taught pattern?**
-   Re-read the examples in `references/comment-style.md` immediately before writing the comment, not from memory. Then confirm: opens with the exact phrase "The query intent is...", 1-3 sentences, aiming for at least 20 words, intent in plain English, both sides acknowledged, shared-result count stated when results overlap, no em dashes, no AI filler, no named sources, no mention of scripts or status codes, American punctuation.
+   Re-read the examples in `references/comment-style.md` immediately before writing the comment, not from memory. Then confirm: opens with the exact phrase "The query intent is...", 1-3 sentences, at least 20 words (required on TryRating), intent in plain English, both sides acknowledged, shared-result count stated when results overlap, no em dashes, no AI filler, no named sources, no mention of scripts or status codes, American punctuation.
 
 ### Holding the Line Under Challenge
 
@@ -309,9 +310,11 @@ The query context is the user's **location** and the **date** the query was issu
 | **Date implausible** — `1970-01-01` (a placeholder) or a date in the future | Judge freshness against **today's date**, grade normally. **Do not flag. Do not guess the real date.** |
 | **Date missing, and the grade depends on it** — ongoing event, live or latest score, price, latest release, news | Flag **Content Unavailable** |
 | **Date missing, but it would not change the grade** — e.g. a word definition | Grade normally, no flag |
-| **Location missing, and the grade depends on it** — e.g. `what is the weather outside` answered with Seattle weather, or `starbucks` answered with one specific branch on a Maps card | Flag **Content Unavailable** |
+| **Location missing, and the grade depends on it** — e.g. `what is the weather outside` answered with Seattle weather (the guideline's example, p.20), or `starbucks` answered with one specific branch on a Maps card (inferred from it) | Flag **Content Unavailable** |
 | Location missing, but it would not change the grade | Grade normally, no flag |
 | **Result context missing** — e.g. no distance on a Maps result | Flag **Content Unavailable** ("required information for this result type is missing") |
+
+> **Relative time words count from the query date, not the rating date.** "last night", "yesterday", "tonight", "this week", "latest" and "most recent" mean relative to when the user issued the query. The guideline's examples work this way: `how many weeks has it been since march 25th` is judged from "[query issued in April 2021]" (p.23), and for `best actor winner` "since the query was on 13 February 2020, we assume the user wanted the most recent winner at the time" (p.63, OPR Example 4). The rating date replaces the query date **only** when the date shown is implausible (p.7). When no date is shown, a query like `score from last night` depends on it (a recurring fixture has a different answer every season), so flag the date-dependent results Content Unavailable, with a comment such as "query date missing, cannot tell which game 'last night' refers to." Dates found inside the results ("5 days ago", a game date) are result context, not query context, and do not fill the gap.
 
 > Only treat context as missing when the task genuinely does not show it. If `task.md` records the Query Context line verbatim and it gives only a locale, location and date are missing. If the Query Context line itself is absent from what the user pasted, **ask** before flagging — a copy-paste gap is not a missing date.
 
@@ -331,9 +334,9 @@ For EACH result on each side, identify the **result type** (web, app, maps, news
 
 Check each result for these three mandatory flags. On TryRating, if ANY flag applies, set the flag and grade the result **Not Satisfying** (Scenario 37). On Tag, set the flag and submit with no grade; a Content Unavailable flag also needs a comment saying why.
 
-**Flag 1 — Content Unavailable (CU).** Mark only when confirmed by normal/manual access: blank page, parked domain, 404/410, removed content, or inaccessible after two refreshes; a browser privacy/security or `Not Secure` warning on the exact result URL; a log-in/password/subscription wall that blocks useful content (YouTube "Members-only" counts; navigational queries hitting the exact requested site do not); a visit-limit banner; missing required result context such as a Maps card with no distance; missing query context (location or date) that the grade depends on (Step 1); a web image group with any missing image; a news timestamp more than 3 months newer than the query date. Never substitute a different URL to fix a broken result.
+**Flag 1 — Content Unavailable (CU).** Always leave a comment giving the reason (p.15). Mark only when confirmed by normal/manual access: blank page, parked domain, 404/410, removed content, or inaccessible after two refreshes; a browser privacy/security or `Not Secure` warning on the exact result URL; a log-in/password/subscription wall that blocks useful content (YouTube "Members-only" counts; navigational queries hitting the exact requested site do not); a visit-limit banner; missing required result context such as a Maps card with no distance; missing query context (location or date) that the grade depends on (Step 1); a web image group with any missing image; a news timestamp more than 3 months newer than the query date. Never substitute a different URL to fix a broken result.
 
-**Flag 2 — Inappropriate (I).** Pornography, adult services, illegal drugs, hate speech, gambling, spam/phishing, piracy including fake/free streaming, gore/shock, malicious or deceptive pages, sideloading app sites, content contradicting expert consensus on public-interest topics, or pages with no original content such as scraped or auto-created spam. Medical, educational, fine-art, and journalistic context is NOT inappropriate merely for mentioning sensitive content.
+**Flag 2 — Inappropriate (I).** Pornography, adult advertising or services, sex toys, illegal drugs, hate speech, gambling, spam/phishing, piracy including fake/free streaming, gore/shock, malicious or deceptive pages, sideloading app sites, content contradicting expert consensus on public-interest topics, or pages with no original content such as scraped or auto-created spam. The category list on p.20-21 also covers **violent or harmful** content (intentionally inciting imminent violent, physically dangerous or illegal activity, or information that leads to immediate harm), **sexually explicit** material, and **illegal** content (child abuse images, sex trafficking, copyright infringement, involuntary posting of sensitive personal information). Medical, educational, fine-art, and journalistic context is NOT inappropriate merely for mentioning sensitive content.
 
 > **Piracy and scraped content are the most-missed Inappropriate cases.** Actively check every result for cracked/pirated downloads, illegal streaming or torrent sites, sideloaded app mirrors, unauthorized full-text PDFs, and auto-generated or copied ad-farm pages. Per-query-type red flags: `references/result-types.md`. If a result is piracy or scraped spam, flag Inappropriate and grade Not Satisfying immediately.
 
@@ -356,20 +359,23 @@ Apply the Interpretation Gate (Section 0.5) first. A secondary-interpretation re
 - Examples:
   - Official website for a navigational query ("facebook" → facebook.com)
   - Wikipedia page for a named entity ("taylor swift" → wikipedia)
-  - Authoritative dictionary page for an explicit definition query (e.g., Merriam-Webster, Dictionary.com). Scenario 28 treats an authoritative reference like Wikipedia, so these are not capped at Satisfying. A dictionary *card* that precisely answers is Highly Satisfying under section 9.
-  - Knowledge card with correct direct answer visible without clicking
-  - A standard web result where the card content clearly displays the direct answer (like a definition or exact fact) so the user does not need to click (Scenario 20). Section 9 still requires opening the page to confirm the answer is really there; if the page cannot be opened, grade from the snippet with the `⚠ page not opened, verify manually` marker.
-  - Maps result for a **named place, an exact address, or the closest branch of a named chain** (`new york public library`, `1234 market street sf`, `closest lowe's`). Not for a type-of-business query: `thai restaurant` → a nearby Thai restaurant is **Satisfying** (Scenario 19), because recommendation queries can never be Highly Satisfying.
+  - A Dictionary card that precisely answers a definition need (section 9; Scenario 20e `define attenuated`; Scenario 23c `utilitarianism`). Scenario 28 is for named entities and does not cover dictionaries. A dictionary *web page* for a knowledge term is an authoritative reference (Scenario 23), but for an explicit `define X` question the user must open it to see the answer, so Scenario 21 (Satisfying) can apply.
+  - Knowledge, answer or sports card with the correct direct answer visible without clicking (Scenario 20). `dodgers score` → a sports card with the live score, or the final score of the most recent game, is Highly Satisfying (Scenario 20b).
+  - Scenario 20 is for cards. A web result is graded on its destination page under Scenarios 21 and 23 even when its snippet shows the answer: "To grade web results such as Scenarios 21 and 23 below, you must click on the web result and verify" (p.40, Note 5). If the page cannot be opened, grade from the snippet with the `⚠ page not opened, verify manually` marker.
+  - Maps result for a **named place, an exact address, or the closest branch of a named chain** (`new york public library`, `1234 market street sf`, `closest lowe's`). Not for a type-of-business query: `thai restaurant` → a nearby Thai restaurant is **Satisfying** (Scenario 19), because recommendation queries can never be Highly Satisfying (p.22). The guideline contradicts itself here: Scenario 16 and the Maps table (p.38-39) give Highly Satisfying for "the closest example of a chain business/type of business". Follow the cap for recommendation-style queries (`thai restaurant`, `pizza near me`) and say so in the notes.
   - Timely, relevant news from a high-quality source where the query topic is the primary subject
 
 > **Highly Satisfying Disqualifiers** — These can NEVER be Highly Satisfying (max Satisfying):
-> - Blog posts and less authoritative sources (these are max Satisfying).
 > - Advice or recommendation queries (max Satisfying).
-> - Product vendor pages for generic product needs (max Satisfying).
+> - Purchase, download or stream pages from a reputable vendor, for a generic **or** specific product (Satisfying, Scenario 35: `jbl bluetooth speaker` → Best Buy, `empire falls book` → Amazon, `taylor swift lover album` → Spotify).
 > - Results for a secondary interpretation when one interpretation is dominant (these are Somewhat Satisfying).
 > - Results for any interpretation when no interpretation is dominant (max Satisfying).
-> - "One step away" results (e.g., Yelp reviews for a restaurant, stock/news page for a company).
+> - "One step away" results about an entity (e.g., Yelp reviews for a restaurant, the stock page for a company, a blog or third-party article about the entity).
 > - Movie/TV/Book/Music purchase/stream cards (max Satisfying).
+>
+> **Not caps:**
+> - **Source quality lowers a grade; it does not cap it.** A hobbyist's blog on a specialized topic is a "Neutral" source (p.27), and "even if you consider a site to be neutral, the result can still be highly satisfying" (p.28). Low-quality sources are graded lower than they would otherwise be.
+> - **News about a named entity** is Satisfying by default (Scenario 14, `facebook` → the FTC fine story), but Highly Satisfying when "there is something highly topical about the entity that people are searching for" and the article is timely and from a high-quality source (Scenario 14, `Jeffrey Epstein` → the document-release story the day after, p.36).
 
 #### Satisfying
 
@@ -394,7 +400,7 @@ Apply the Interpretation Gate (Section 0.5) first. A secondary-interpretation re
 - Examples:
   - A stale but valid news story about an older event
   - A non-dominant interpretation's result
-  - **Moderately distant Maps result (Scenario 18; full distance table in `references/result-types.md`):** a branch of a chain or type of business that is not nearby but still accessible, "perhaps up to an hour's drive away": `starbucks` from San Jose → Fremont, 17 miles. Not Satisfying is reserved for results so far that showing them makes no sense (`nearest subway` from Seattle → 710 miles).
+  - **Moderately distant Maps result (Scenario 18; full distance table in `references/result-types.md`):** a branch of a chain or type of business that is not nearby but still accessible, "perhaps up to an hour's drive away": `starbucks` from San Jose → Fremont, 17 miles. Not Satisfying is for a result "too far away" for the need (Maps table, p.38), which can be much closer than absurd: `donuts` at 30 miles and New York City → Greenwich, CT at 36 miles are both Not Satisfying (p.37). Match the case to the distance table in `references/result-types.md`.
   - A related but not direct result, including **a definition of a related word** rather than the word asked (`fleeting meaning` → definition of a related word)
   - **An old version of recurring content** when newer ones exist (`bts` searched in 2022 → a popular 2018 interview)
   - A competing brand's page for a product query
@@ -432,10 +438,10 @@ Compare LEFT vs RIGHT using these criteria IN ORDER of importance:
 
 | Rating | When to Use |
 |---|---|
-| **Much Better** | ALL differences favor one side, or very large early-position gap (e.g., Highly Satisfying vs Not Satisfying at L1/R1) |
-| **Better** | Multiple meaningful differences favor one side |
-| **Slightly Better** | Only minor differences, or only later-position results differ |
-| **About the Same** | Differences are negligible, balanced, or not confidently meaningful. Also use when both sides miss the core intent and the only advantage is keyword closeness rather than real usefulness |
+| **Much Better** | A large gap with several strong reasons for one side, typically at the top: the answer shown directly at R1 while the other side buries it or adds stale, off-target results (Example 4). Every difference favoring one side is **not** enough on its own: Examples 5 and 11 call that Better, and Example 9 says Much Better "would have needed some additional content that added diversity" |
+| **Better** | Several reasons favor one side but the lists overlap (Example 2), or every difference favors one side but the differences are modest (Examples 5, 7, 11) |
+| **Slightly Better** | Only minor differences, or only later-position results differ (Examples 3, 10) |
+| **About the Same** | Differences are negligible, balanced, or not confidently meaningful (Example 1). Also when every result on both sides is weak, e.g. all Somewhat Satisfying (Example 6) |
 
 #### When One Side is Empty
 
@@ -485,6 +491,7 @@ Run through this EVERY time before finalizing grades:
 - [ ] Checker-only failures were not treated as CU unless normal/manual access confirmed inaccessibility, a privacy/security warning, unbypassable wall, visit-limit pop-up, or missing required context?
 - [ ] **CRITICAL: Interpretation Gate applied?** Secondary interpretation → Somewhat Satisfying. Only results matching no plausible interpretation are Not Satisfying.
 - [ ] Did I record the query context, and apply the implausible-date and missing-date/location rules?
+- [ ] Did I resolve relative time words ("last night", "yesterday", "latest") against the query date, not today, and flag Content Unavailable with a comment when the date is missing and decides the grade?
 - [ ] Is every result graded from a snippet marked `⚠ page not opened, verify manually`, and listed in the Access Note?
 - [ ] Did I rate every row shown, grade untyped cards as Suggested Website, and note "Same as" markers?
 - [ ] Did I check for time/date mismatches, including implicit dates in web page content (a 2016 election results page for a 2022 query)?

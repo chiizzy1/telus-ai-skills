@@ -36,7 +36,7 @@ Piracy and scraped-content flags are frequently overlooked. Always actively chec
 
 ### Maps & Local Intent
 - Named place, exact address, or closest branch of a named chain → Highly Satisfying.
-- Type-of-business query (`thai restaurant`), nearby result → Satisfying (Scenario 19). Recommendation queries can never be Highly Satisfying.
+- Type-of-business query (`thai restaurant`), nearby result → Satisfying (Scenario 19). Recommendation queries can never be Highly Satisfying (p.22). Scenario 16 and the Maps table (p.38-39) contradict this for the closest type-of-business result; keep the cap for recommendation-style queries and note the conflict.
 - Grade on what is visible in the card. If several Maps results appear, grade on the first one only.
 - **Distance has no thresholds in the guideline; it is decided by its worked examples.** Match the live case to the closest one:
 
@@ -52,10 +52,10 @@ Piracy and scraped-content flags are frequently overlooked. Always actively chec
   | `Lexus dealer` | (any) | 30 mi | Satisfying, or Highly Satisfying if closest | Expensive, rare purchase |
   | `nearest subway` | Seattle → | 710 mi | Not Satisfying | No sense showing it |
 
-  Within "perhaps up to an hour's drive," Somewhat Satisfying is the default for a common business; Not Satisfying needs either an extreme distance, a cheap everyday item, or a dense city where the trip is absurd.
+  Working heuristic, not a guideline rule: within "perhaps up to an hour's drive," Somewhat Satisfying is the usual grade for a common business; a cheap everyday item or a dense city can make the same distance Not Satisfying (`donuts` at 30 mi, NYC → Greenwich at 36 mi).
 - Correct + nearby but not closest → Satisfying.
 - Correct + not nearby but still accessible, perhaps up to an hour's drive → Somewhat Satisfying (Scenario 18: `starbucks` from San Jose → Fremont, 17 miles).
-- So far that showing it makes no sense (`nearest subway` from Seattle → 710 miles) → Not Satisfying. No distance shown → Content Unavailable, graded Not Satisfying.
+- Too far away for the need → Not Satisfying (Maps table, p.38). That covers absurd distances (`nearest subway` from Seattle → 710 miles) and also shorter ones for cheap items or dense cities (table above). No distance shown → Content Unavailable, graded Not Satisfying.
 - For explicit locale queries ("restaurants in Galway"), distance from user is irrelevant — match the requested locale.
 - "Permanently closed": Lower by 1 grade only if a similar open business exists nearby.
 
@@ -66,13 +66,14 @@ Piracy and scraped-content flags are frequently overlooked. Always actively chec
   - Locale where most understand English (e.g., ES-US) = Grade normally. 
   - Locale where many understand English (e.g., Western Europe) = Downgrade one level.
   - Locale where few understand English = Not Satisfying.
-- **Ambiguous Queries (Secondary Interpretation):** When one interpretation is dominant, a result relevant to a secondary interpretation is graded Somewhat Satisfying (`michael jordan` → Michael B. Jordan's IMDB page).
+- **Ambiguous Queries (Secondary Interpretation):** When one interpretation is dominant, a result that would be relevant (Highly Satisfying, Satisfying or Somewhat Satisfying) for a secondary interpretation is graded Somewhat Satisfying (`michael jordan` → Michael B. Jordan's IMDB page).
 - **Ambiguous Queries (None Dominant):** If a query has multiple reasonable interpretations but NONE are dominant, grade normally for all, EXCEPT any result that would be Highly Satisfying must be downgraded to Satisfying.
 
 ### News
 - **Current Events:** 
   - Timely + relevant + high-quality source, query topic as primary subject → Highly Satisfying.
-  - Timely + relevant but from lesser source → Satisfying.
+  - Timely and about the query topic → "Either Highly Satisfying, S or Somewhat Satisfying" (p.34); source quality and relevance decide which. The guideline gives no fixed source-to-grade mapping.
+  - Named entity news: Highly Satisfying when something is highly topical about the entity (Scenario 14, `Jeffrey Epstein`); otherwise an authoritative news page about the entity is Satisfying (Scenario 14, `facebook` → FTC fine story).
   - Stale (>3 months older than search date) but still valid → max Somewhat Satisfying.
 - **Historical Events:** Time sensitivity/staleness does not impact the relevance grade (no penalty).
 - Outdated, wrong event, or entity merely mentioned → Not Satisfying.
@@ -80,8 +81,9 @@ Piracy and scraped-content flags are frequently overlooked. Always actively chec
 - News result timestamp more than 3 months newer than the query date → CU.
 
 ### Knowledge/Answer/Info Cards
-- Correct direct answer visible without clicking → Highly Satisfying (Scenario 20).
-- Answer present but only after opening the page, including on an official page → Satisfying (Scenario 21: `instagram.com change pass`, `cambridge library hours`). This is for **a specific fact** with one right answer.
+- Card with the correct direct answer visible without clicking → Highly Satisfying (Scenario 20). Scenario 20 is for cards; a web result is graded on its destination page under Scenarios 21 and 23 (p.40, Note 5).
+- **Sports:** `dodgers score` → a card showing the live score, or the final score of the most recent game as of the query date, → Highly Satisfying (Scenario 20b). A highlight video of the latest game for `warriors vs lakers` → Satisfying (3.2 #2).
+- Answer present but only after opening the page, including on an official page → Satisfying (Scenario 21: `barack obama age`, `cambridge library hours`; also `instagram.com change pass` in Source Quality and 3.2 #3). This is for **a specific fact** with one right answer.
 - **Knowledge term or "learn about" query** (`linguistics`, `what causes diabetes`, `utilitarianism`) → Wikipedia, another authoritative reference, or a knowledge card is **Highly Satisfying** (Scenario 23), even though the user opens the page. The page *is* the answer.
 - **Dictionary card** that precisely answers a definition need → Highly Satisfying; it must be the correct interpretation of the word.
 - **Stocks:** correct symbol and a price shown.
@@ -109,4 +111,4 @@ Piracy and scraped-content flags are frequently overlooked. Always actively chec
 ### Products
 - Specific product page (even out of stock) → don't penalize for specific queries.
 - Generic product query + out of stock → lower the grade.
-- Vendor pages for recommendation/advice-style product queries → max Satisfying.
+- Reputable vendor page where the product can be bought, downloaded or streamed → Satisfying, for generic and specific products alike (Scenario 35: `jbl bluetooth speaker` → Best Buy, `empire falls book` → Amazon).

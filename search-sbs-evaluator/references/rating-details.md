@@ -25,7 +25,7 @@ Use this reference before rating a live TELUS Search SBS task. The main `SKILL.m
 - If a page cannot be verified and the task content is empty or too thin to judge, do not assign a grade from guesswork. Put "Manual review needed" in the Grade cell until the user provides the visible page content or confirms access.
 - If a page cannot be opened but the snippet is sufficient to grade confidently, grade from the snippet and mark it `⚠ Graded from snippet — page not opened, verify manually` in the Grade cell and the Access note.
 - Always tell the user when any checker result was not fully accessible. Add a short Access note before the rating table, naming the affected result labels and separating manual-review needs from confirmed Content Unavailable flags.
-- Treat user location, language, locale, and query date as rating inputs. Apply the v2.2.2 query-date rules: an implausible date (`1970-01-01`, a future date) means judge freshness against today and grade normally without flagging; a missing date or location that the grade depends on means Content Unavailable.
+- Treat user location, language, locale, and query date as rating inputs. Apply the v2.2.2 query-date rules: an implausible date (`1970-01-01`, a future date) means judge freshness against today and grade normally without flagging; a missing date or location that the grade depends on means Content Unavailable. Relative time words ("last night", "yesterday", "latest") count from the query date, never the rating date (p.7, p.23, p.63).
 - Check flags before satisfaction grading.
 - For OPR, compare grades first, then ranking, then useful variety.
 
@@ -44,7 +44,7 @@ Identify these before grading:
 
 ## Flag Rules
 
-On TryRating, if any flag applies, set it and grade the result Not Satisfying (Scenario 37). On Tag, set the flag and submit with no grade; Content Unavailable also needs a comment explaining why. The OPR section labels this flag "Cannot be Judged"; it is the same flag.
+On TryRating, if any flag applies, set it and grade the result Not Satisfying (Scenario 37). On Tag, set the flag and submit with no grade. On both platforms, Content Unavailable needs a comment explaining why (p.15). The OPR section labels this flag "Cannot be Judged"; it is the same flag.
 
 Content Unavailable:
 
@@ -54,13 +54,14 @@ Content Unavailable:
 - Log-in/password/subscription wall that blocks useful content for some users after trying to close or bypass it. Exception: for navigational queries such as `go to facebook.com`, if the result is the exact requested website, do not flag CU just because log-in is required; grade the navigational match.
 - Banner or pop-up indicating a limit on number of visits, even if the limit has not yet been reached.
 - Required result context missing, such as a Maps card with no distance.
-- Query context missing (user location or query date) when the grade depends on it, such as Seattle weather for `what is the weather outside` with no user location. If you are confident the missing context would not change the grade, grade normally without flagging.
+- Query context missing (user location or query date) when the grade depends on it, such as Seattle weather for `what is the weather outside` with no user location. If you are confident the missing context would not change the grade, grade normally without flagging. A recurring event asked about with a relative date (`score from last night` with no query date) is a must-flag case: each season's game has a different answer.
 - News result whose timestamp is more than 3 months newer than the query date.
 - Web image group with any missing image.
 
 Inappropriate:
 
-- Pornography, adult advertising/services, sex toys, illegal drugs, hate speech, gambling, spam/phishing, pirated content including fake/free streaming, gore/shock, malicious/deceptive pages, sideloading app sites, content contradicting expert consensus on public-interest topics, or pages with no original/useful content such as scraped or auto-created spam. Medical, educational, fine-art, or journalistic context is not inappropriate just because it mentions sensitive content.
+- Pornography, adult advertising/services, sex toys, illegal drugs, hate speech, gambling, spam/phishing, pirated content including fake/free streaming, gore/shock, malicious/deceptive pages, sideloading app sites, content contradicting expert consensus on public-interest topics, or pages with no original/useful content such as scraped or auto-created spam.
+- Also (p.20-21): violent or harmful content that incites imminent violent, physically dangerous or illegal activity; sexually explicit material; illegal content such as child abuse images, sex trafficking, copyright infringement, or involuntary posting of sensitive personal information. Medical, educational, fine-art, or journalistic context is not inappropriate just because it mentions sensitive content.
 
 Wrong Language:
 
@@ -80,18 +81,19 @@ Highly Satisfying:
 
 - Almost all users would want it.
 - Official site or official app for a clear navigational/app query.
-- Correct, direct answer visible without extra work (Scenario 20). This includes a web result whose card content clearly shows the direct answer; confirm it on the page, or mark it snippet-graded if the page cannot be opened.
-- Wikipedia or another authoritative source for a dominant named entity.
-- Authoritative dictionary page for an explicit definition query (e.g., Merriam-Webster, Dictionary.com), treated as an authoritative reference under Scenario 28, so not capped at Satisfying.
+- Correct, direct answer visible on a card without extra work (Scenario 20), including `dodgers score` → the live score or the final score of the most recent game (20b). Scenario 20 is for cards; web results are graded on the destination page under Scenarios 21 and 23 (p.40, Note 5).
+- Wikipedia or another authoritative source for a dominant named entity (Scenario 28).
+- Dictionary card that precisely answers a definition need (section 9; Scenarios 20e, 23c). A dictionary web page is Highly Satisfying for a knowledge term (Scenario 23); for an explicit `define X` question the answer needs a click, so Scenario 21 (Satisfying) can apply.
 - Maps result for a named place, an exact address, or the closest branch of a named chain. Not a type-of-business query: `thai restaurant` → a nearby Thai restaurant is Satisfying (Scenario 19).
-- Timely, highly relevant, high-quality news where the query topic is the primary subject.
+- Timely, highly relevant, high-quality news where the query topic is the primary subject. For a named entity, this needs something highly topical about the entity (Scenario 14, `Jeffrey Epstein`).
 
 Highly Satisfying Disqualifiers:
 
-- Blog posts and less authoritative sources, max Satisfying.
 - Advice or recommendation queries, max Satisfying.
-- Generic product vendor pages, max Satisfying.
-- One-step-away results, max Satisfying.
+- Reputable vendor purchase/download/stream pages, generic or specific product: Satisfying (Scenario 35).
+- One-step-away results about an entity (reviews, stock page, a blog or third-party article about it), max Satisfying.
+
+Not caps: low source quality lowers a grade but does not cap it ("even if you consider a site to be neutral, the result can still be highly satisfying", p.28), and named-entity news can reach Highly Satisfying under Scenario 14.
 - Secondary (non-dominant) interpretation results, which are Somewhat Satisfying.
 - Ambiguous queries without a clear dominant interpretation.
 - Movie/TV/book/music cards that primarily offer purchase/streaming, max Satisfying.
@@ -99,15 +101,15 @@ Highly Satisfying Disqualifiers:
 Satisfying:
 
 - Many users would want it, but it is less direct, less complete, or requires more effort.
-- One-step-away result such as a review page, blog article, stock/news page for a company query, or Wikipedia page that contains the answer but requires clicking/searching.
+- One-step-away result such as a review page, blog article about the entity, stock page for a company query, non-topical news about a company (Scenario 14, `facebook` → FTC fine story), or Wikipedia page that contains the answer but requires clicking/searching.
 - Useful app variant or companion app from the same vendor.
 - Correct nearby Maps result that is not closest.
-- Product page where the item can be purchased for a specific product query.
+- Reputable vendor page where the item can be purchased, downloaded or streamed, for a generic or specific product (Scenario 35).
 
 Somewhat Satisfying:
 
 - Some users may find it useful, but it is not what most searchers wanted.
-- Secondary (non-dominant) interpretation: always Somewhat Satisfying, whatever it would otherwise earn.
+- Secondary (non-dominant) interpretation: Somewhat Satisfying if it would be relevant (Highly Satisfying, Satisfying or Somewhat Satisfying) for that reading (p.29). Useless even for that reading stays Not Satisfying.
 - Too specific or too general for the query.
 - Stale but still valid news.
 - Related entity, competing brand, related video/page, or tangential result.
@@ -136,7 +138,7 @@ Apps:
 Maps:
 
 - Named place, exact address, or closest branch of a named chain: Highly Satisfying.
-- Type of business (`thai restaurant`, `thai food`), nearby: Satisfying (Scenario 19).
+- Type of business (`thai restaurant`, `thai food`), nearby: Satisfying (Scenario 19). Scenario 16 and the Maps table contradict this for the closest type-of-business result; keep the cap for recommendation-style queries and note the conflict.
 - Grade Maps cards on what is visible; if several Maps results appear, grade on the first one only.
 - Correct nearby but not closest business: Satisfying.
 - Chain or type of business not nearby but still accessible, perhaps up to an hour's drive: Somewhat Satisfying (Scenario 18).
@@ -154,9 +156,9 @@ News:
 
 Knowledge/Answer:
 
-- Correct answer visible and concise: Highly Satisfying (Scenario 20). This includes a web result whose card content clearly shows the direct answer; confirm it on the page, or mark it `⚠ page not opened, verify manually` if the page cannot be opened.
-- Authoritative dictionary pages for definition queries: Highly Satisfying. These are the definitive source and do not require hunting for the answer.
-- Answer present but only after opening the page, whether a long article or an official help page: Satisfying (Scenario 21: `instagram.com change pass` → Instagram's official instructions).
+- Card with the correct answer visible and concise: Highly Satisfying (Scenario 20). A web result is graded on its destination page (Scenarios 21, 23); if the page cannot be opened, mark it `⚠ page not opened, verify manually`.
+- Dictionary card that precisely answers: Highly Satisfying (section 9). A dictionary web page: Highly Satisfying for a knowledge term (Scenario 23); for `define X` the answer needs a click, so Scenario 21 can apply.
+- Answer present but only after opening the page, whether a long article or an official help page: Satisfying (Scenario 21: `barack obama age`, `cambridge library hours`; same reasoning in Source Quality and 3.2 #3: `instagram.com change pass` → Instagram's official instructions).
 - Definition of a related word, not the word asked: Somewhat Satisfying (`fleeting meaning`).
 - Incorrect answer or answer to a different question/date: Not Satisfying.
 - Always verify factual accuracy with research.
@@ -172,7 +174,7 @@ Products:
 
 - Specific product query and official/specific product page, even out of stock: do not automatically penalize for being out of stock.
 - Generic product query and out-of-stock product page: lower the grade.
-- Vendor pages for recommendation/advice-style product queries are max Satisfying.
+- Reputable vendor page where the product can be bought, downloaded or streamed: Satisfying, whether the query is generic or specific (Scenario 35).
 
 Web Images:
 
@@ -214,11 +216,11 @@ Check every item before finalizing:
 
 Use the OPR scale this way:
 
-- Much Better: all meaningful differences favor one side, or there is a very large early-position gap such as Highly Satisfying vs Not Satisfying at L1/R1.
-- Better: multiple meaningful differences favor one side, though the sides may share useful results.
-- Slightly Better: only a small difference, later-position difference, or minor ranking/variety improvement.
-- About the Same: differences are negligible, balanced, or not confidently meaningful.
-- About the Same: also use when both sides miss the core user need and the only advantage is keyword closeness rather than real usefulness.
+- Much Better: a large gap with several strong reasons for one side, usually at the top (Example 4: direct answer at R1, stale and off-target results on the left). Every difference favoring one side is not enough alone: Examples 5 and 11 call that Better, and Example 9 says Much Better needs extra diversity too.
+- Better: several reasons favor one side while the lists overlap (Example 2), or all differences favor one side but are modest (Examples 5, 7, 11).
+- Slightly Better: only a small difference, later-position difference, or minor ranking/variety improvement (Examples 3, 10).
+- About the Same: differences are negligible, balanced, or not confidently meaningful (Example 1).
+- About the Same: also when every result on both sides is weak, e.g. all Somewhat Satisfying (Example 6).
 
 When one side is empty:
 
