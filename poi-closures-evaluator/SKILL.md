@@ -48,15 +48,11 @@ in places. Carry nothing over without checking this table.
   then is a note in §3.4.1: Wayback Machine evidence now needs a screenshot, and
   only Street Imagery is exempt. Use the workspace copy.
 - Release notes: `TELUS-TASKS/POI Closures Evaluation /guideline.md`.
-- TELUS's own training notes, in `TELUS-TASKS/updated POI closure/`:
-  `POI Closures Common Mistakes.pdf` (7 pages, Sep 2025) and
-  `POI Closures Rating Tips.pdf` (4 pages). They add no new rules, but they show
-  what reviewers mark wrong; the rules below carry them. **Ignore the workflow
-  diagram in Rating Tips**: it is an old version with no Wayback step and "active
-  within the last 1 month", under an old section number ("3.1.1", now 3.3). The
-  guideline's diagram (p22) and 3 months are current. Common Mistakes cites current
-  section numbers and has nothing outdated.
-  The folder's copy of the guideline is identical to the one above.
+- TELUS's own training notes, in the same folder: `POI Closures Common Mistakes.pdf`
+  (7 pages, Sep 2025) and `POI Closures Rating Tips.pdf` (3 pages). They show what
+  reviewers mark wrong, and the rules below carry them. Rating Tips' outdated
+  workflow diagram was removed (Oct 2026); the guideline's diagram (p22) is the one
+  to use. Page 1 of Rating Tips still says "see below workflow": that means p22.
 - Text extraction: `TELUS-TASKS/poi-closures-extracted/text.md`, one `## Page N`
   heading per PDF page. Page renders are in `poi-closures-extracted/pages/`. The
   interface screenshots (pages 3–4) and the workflow diagram (page 22) exist only as

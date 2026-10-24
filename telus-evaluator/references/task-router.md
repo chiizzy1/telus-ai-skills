@@ -231,7 +231,7 @@ Signals:
 - Navigational result question (Yes/No) asked per query.
 - Checkboxes for "Result name/title in unexpected language" or "Business/POI is closed or does not exist."
 
-Guideline source: `TELUS-TASKS/Maps Search Evaluation/telus - Maps Search Evaluation Guidelines.pdf` (searchable extraction: `TELUS-TASKS/maps-extracted/text.md`).
+Guideline source: `TELUS-TASKS/Map Search Requalification /Maps Search Evaluation Guidelines.pdf` (the folder name ends in a space; searchable extraction: `TELUS-TASKS/maps-requal-extracted/text.md`).
 
 Do not use the Search SBS labels (Highly Satisfying / Satisfying / Somewhat Satisfying / Not Satisfying) here. Maps Search Evaluation has its own relevance scale.
 
