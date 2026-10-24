@@ -43,6 +43,14 @@ Two conditions, both needed:
 | Wells Fargo, 1 Market St, SF 94105 | Wells Fargo, 333 Market St, SF 94103 | **No Match.** Street, city and state overlap but the two are too far apart. Closure: Can't Verify, since nothing shows a Wells Fargo at 1 Market St |
 | Elks Lodge, 112 West 1st Ave | 109 West 1st Ave | **Match.** Only the number differs; street, city and state match |
 | Elks Lodge, 112 Olde New Jersey Ave | 109 West 1st Ave | **No Match.** Very close, but neither number nor street matches |
+
+**The bar is high** (Common Mistakes #6). The addresses must match to street
+level: if the street names differ, the street number or building name must match,
+and vice versa. A listing one door away **on a corner** may sit on a different
+street, like the Olde New Jersey Ave row above. Then the data can't be trusted,
+and the closure status is **Can't Verify**. When you can't be sure the listing is
+the real-world POI, rate Can't Verify rather than mislead map users.
+
 | 3200 **N** Water Street, Pittsburgh | 3200 **S** Water St | **Match.** A typo in the direction, plus an abbreviation |
 | **3400** S Water Street, Pittsburgh | **3200** S Water St | **No Match.** Same street, but far enough to confuse a user |
 | Trinity Episcopal School, 1504 N Moody St | 406 W San Antonio St | **No Match.** The real school is active, but its Lower School used to be on Moody St, so the listing is **Closed** |

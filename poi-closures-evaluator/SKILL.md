@@ -48,6 +48,13 @@ in places. Carry nothing over without checking this table.
   then is a note in §3.4.1: Wayback Machine evidence now needs a screenshot, and
   only Street Imagery is exempt. Use the workspace copy.
 - Release notes: `TELUS-TASKS/POI Closures Evaluation /guideline.md`.
+- TELUS's own training notes, in `TELUS-TASKS/updated POI closure/`:
+  `POI Closures Common Mistakes.pdf` (7 pages, Sep 2025) and
+  `POI Closures Rating Tips.pdf` (4 pages). They add no new rules, but they show
+  what reviewers mark wrong; the rules below carry them. **Ignore the workflow
+  diagram in Rating Tips**: it is an old version with no Wayback step and "active
+  within the last 1 month". The guideline's diagram (p22) and 3 months are current.
+  The folder's copy of the guideline is identical to the one above.
 - Text extraction: `TELUS-TASKS/poi-closures-extracted/text.md`, one `## Page N`
   heading per PDF page. Page renders are in `poi-closures-extracted/pages/`. The
   interface screenshots (pages 3–4) and the workflow diagram (page 22) exist only as
@@ -178,7 +185,8 @@ Gates:
   Imagery). Every other step names the one source behind its signal: the most recent
   or strongest, if there are several.
 - **The Primary Evidence URL copies the chosen step's URL box.** Put the deciding
-  source in that box. The screen says: *"If this field does not populate, paste the
+  source in that box. If the field stays empty, that step's URL box is empty: fill
+  it there. Rating Tips calls an unfillable field a sign the flow wasn't followed. The screen says: *"If this field does not populate, paste the
   URL into the comments."* Always end the comment with that URL, so it's there either
   way.
 - **The upload is marked required.** §3.4.1 waives it when Street Imagery is the
@@ -256,9 +264,20 @@ Three rules govern every step:
   checking several sources. The address and name match, and no stronger or newer
   source says otherwise. "No closure notice" is not a signal.
 - **Can't Verify.** Every step exhausted, with no explicit closure and no recent
-  activity. Also use it when the listing doesn't match anything reliable. But
-  **first rule out that the POI used to be at the listed address**, through Wayback
-  or older imagery. If it was, the answer is Closed (Trinity Episcopal School).
+  activity, and nothing confusing about the POI's history: Burraneer Bakery, seen
+  in 2021 imagery with a quiet social page and old reviews, is Can't Verify
+  (examples.md CV2). Also use it when the listing doesn't match anything reliable.
+- **Muddled history is not Can't Verify** (Common Mistakes #2). When research turns
+  up moves, renames, several URLs, a parent brand or a mall, confirm that the POI
+  **was at the listed address** at some point (a Wayback capture, an older
+  photo, a former listing). Once that's confirmed, "if there is no strong evidence
+  that the POI is still there, we can then consider it closed": rate **Permanently
+  Closed**. No closure announcement is needed. Trinity Episcopal School is the
+  guideline's example. Burraneer stays Can't Verify because nothing about its
+  history is in question; there is simply nothing recent.
+- **A renamed POI is a different POI** (Common Mistakes #2). New owners and a new
+  name mean the listed POI closed, even when the new place runs the same kind of
+  business, as gas stations often do.
 
 When sources conflict, follow the whole workflow. The most recent, most explicit
 source wins. A closure review from last week beats an official post from four weeks
@@ -268,10 +287,22 @@ ago. A storefront for lease beats an active social page (Jeffrey's Toys).
 
 - **Active:** the source with the most recent activity. Among equals, the most
   official one, with the website first.
-- **Closed:** the undeniable proof. In the examples, that's Street Imagery for a
-  storefront replaced or for lease, the Wayback Machine for an address that was
-  listed and isn't now, and Other Reliable Sources for a news report quoting the
-  business.
+- **Closed:** the undeniable proof. It doesn't have to be an official source
+  (Common Mistakes #5). When the official sources don't say the POI closed, use
+  this priority (§3.4.1, as Common Mistakes #3 states it):
+  1. **Historical street imagery** where it is indisputable the POI was at the
+     address and has since been replaced. Usually the easiest and clearest proof
+     of a rename or replacement.
+  2. **Reliable sources with the owners' own information**: government sources,
+     or news reporting what the owners said. Use news even when the official
+     social page is still active, as it can be after a closure or a move.
+  3. **The Wayback Machine** for an address that was listed and isn't now.
+- **Pick only a step that confirms the rating** (Rating Tips). Never pick a step
+  you rated No Signal or Can't Verify. The common error is choosing Official
+  Website when the site says nothing about the closure, or is a parked domain
+  ("…is parked free, courtesy of GoDaddy.com").
+- **Never cite the new business's website** as evidence. It isn't the POI being
+  rated (Common Mistakes #3).
 - **Can't Verify:** none; select N/A only if the screen still asks.
 
 **Screenshot.** Capture the part that decides it, such as the address on a Wayback
@@ -386,9 +417,13 @@ Say so when a task turns on one of these, and don't present the call as the PDF'
     country-specific registry the task links?
 11. Active: is there one explicit, in-window sign of activity? Is Information
     Matching Match / Match?
-12. Can't Verify: did you rule out that the POI used to be at this address?
+12. Can't Verify: did you rule out that the POI used to be at this address? If its
+    history is muddled and it was there once, is it Permanently Closed instead?
 13. Is the primary evidence the strongest explicit source, the most recent one for
-    Active, and N/A for Can't Verify?
+    Active, and N/A for Can't Verify? Is it a step you rated as confirming the
+    rating, never one you rated No Signal or Can't Verify?
+13a. Matching: if the listing is next door to the real POI, is the street name the
+    same? On a corner the neighbour may be on another street → Can't Verify.
 14. Is there a screenshot unless Street Imagery is primary? Is it under 2 MB, and
     did you look at it?
 15. Is the URL left out for every Can't Verify step, and was every URL opened?

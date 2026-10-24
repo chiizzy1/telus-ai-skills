@@ -55,7 +55,7 @@ From the examples:
 
 **What counts as official social (§1.2.3).** It has posts and photos from the
 business itself, a verified or claimed badge, a custom URL such as
-`facebook.com/LaTaqSF`, and no "Claim this page" link. Stay logged out, and use only
+`facebook.com/LaTaqSF`, and no "Claim this page" link. Stay logged out, never use a workaround to reach hidden content, and use only
 what's visible without logging in.
 
 **Multi-location brands (§1.2.2).** The listed URL may go to the parent or to another
@@ -97,6 +97,12 @@ From the examples:
 URL box: the Street View link of the capture you used. Street Imagery as the primary
 evidence needs **no screenshot**.
 
+**The two questions** (Common Mistakes #4): can you see the target POI, and can
+you see a change in it? A timeline showing the POI at the address and later
+renamed, demolished or replaced is Permanently Closed, however old the later
+capture is. Check other angles, other streets and other lanes: each has its own
+dates.
+
 ---
 
 ## Step 3: Wayback Machine (§3.3.1.3, §1.2.4.1)
@@ -125,12 +131,26 @@ From the examples:
 - **No official website, only a visible official social → Official Source Does Not
   Exist** (Burraneer). Social posts are visible, so their history isn't needed.
 
+**Which sites to check** (Common Mistakes #1). Not only the confirmed official
+site. Run Wayback on any site that search engines tie to the listed name or
+address, or to the same area or product, even when you're not sure it belongs to
+the POI. A capture showing the listed name or address can prove the site was the
+POI's own. Add such sites under `Candidate URLs` so the recon checks them.
+
+**What it proves.** A capture showing the POI at the listed address, when today
+nothing shows it there, is enough for Permanently Closed. It doesn't matter that
+the POI rebranded or still trades elsewhere, and no closure announcement is needed.
+It is a stronger signal than a review site (Common Mistakes #1).
+
 **How to search it.**
 
 - Start at the earliest capture, then the middle, then the middle of each half.
   Captures close together rarely differ.
 - When the site's structure has changed, open the domain's **URL list** (the "URL"
   link) and filter for `contact`, `location`, a state code, or the city.
+- A parent locator built on an **embedded map** won't show in captures, so a
+  missing branch there may be unprovable through Wayback; fall back to street
+  imagery (Common Mistakes #3).
 - Parent store locators and mall directories work the same way. The POI listed in
   an old capture but missing today is a closure signal, even when the POI has its
   own website (§3.3.1.6).
