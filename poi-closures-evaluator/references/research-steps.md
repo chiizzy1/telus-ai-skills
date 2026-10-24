@@ -63,7 +63,9 @@ branch. Two branches rarely share an address. Use the store locator, and try the
 postal code or city alone if the full address finds nothing.
 
 **Parent site doesn't list the branch.** That's not closure unless Wayback shows
-the branch used to be listed (Step 3).
+the branch used to be listed (Step 3). Parents don't always list smaller POIs: mall directories often
+omit kiosks, which change owners often. A missing listing shows neither closure
+nor that the POI never existed (TELUS quiz feedback, Oct 2026).
 
 **Locale block.** If the site won't open in the user's region, release the task
 under "Other" (note under §3.3.1.1).
