@@ -265,14 +265,17 @@ Three rules govern every step:
   activity, and nothing confusing about the POI's history: Burraneer Bakery, seen
   in 2021 imagery with a quiet social page and old reviews, is Can't Verify
   (examples.md CV2). Also use it when the listing doesn't match anything reliable.
-- **Muddled history is not Can't Verify** (Common Mistakes #2). When research turns
-  up moves, renames, several URLs, a parent brand or a mall, confirm that the POI
-  **was at the listed address** at some point (a Wayback capture, an older
-  photo, a former listing). Once that's confirmed, "if there is no strong evidence
-  that the POI is still there, we can then consider it closed": rate **Permanently
-  Closed**. No closure announcement is needed. Trinity Episcopal School is the
-  guideline's example. Burraneer stays Can't Verify because nothing about its
-  history is in question; there is simply nothing recent.
+- **Strong past presence + no sign it's still there = Permanently Closed**
+  (Common Mistakes #2; TELUS quiz feedback, Oct 2026). Ideally research shows both
+  that the POI was there and that it isn't now: a closure notice, or recent street
+  imagery with another business on the spot. But "if the evidence that the POI
+  used to exist at the expected location is very strong (address displayed on older
+  version of the website, for example), then lack of evidence for the continued
+  existence of the POI may be enough to establish closure". No announcement is
+  needed. A confusing history (moves, renames, several URLs, a parent brand) is
+  not a reason for Can't Verify either. Burraneer stays Can't Verify because its
+  only past-presence evidence is a 2021 street capture, while its own social page
+  still stands; nothing strong shows it gone.
 - **A renamed POI is a different POI** (Common Mistakes #2). New owners and a new
   name mean the listed POI closed, even when the new place runs the same kind of
   business, as gas stations often do.
