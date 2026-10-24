@@ -276,9 +276,11 @@ Three rules govern every step:
   not a reason for Can't Verify either. Burraneer stays Can't Verify because its
   only past-presence evidence is a 2021 street capture, while its own social page
   still stands; nothing strong shows it gone.
-- **A renamed POI is a different POI** (Common Mistakes #2). New owners and a new
-  name mean the listed POI closed, even when the new place runs the same kind of
-  business, as gas stations often do.
+- **A moved, rebranded or re-owned POI is a different POI** (Common Mistakes #2;
+  TELUS quiz feedback, Oct 2026). The listed POI is closed when it moves, even
+  with the same branding and owners, and when it rebrands **or changes ownership**
+  at the same spot, even if it offers the same service. The new place is a separate
+  entity.
 
 When sources conflict, follow the whole workflow. The most recent, most explicit
 source wins. A closure review from last week beats an official post from four weeks
