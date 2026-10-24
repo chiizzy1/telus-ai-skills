@@ -136,6 +136,10 @@ site. Run Wayback on any site that search engines tie to the listed name or
 address, or to the same area or product, even when you're not sure it belongs to
 the POI. A capture showing the listed name or address can prove the site was the
 POI's own. Add such sites under `Candidate URLs` so the recon checks them.
+Follow the captures through redirects to other URLs; a chain's site may now serve
+other branches still trading under the same URL (TELUS quiz feedback, Oct 2026).
+Announcements on social media also disappear from public view over time, so a
+missing announcement proves nothing.
 
 **What it proves.** A capture showing the POI at the listed address, when today
 nothing shows it there, is enough for Permanently Closed. It doesn't matter that
