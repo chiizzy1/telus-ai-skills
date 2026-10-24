@@ -8,15 +8,21 @@ description: Evaluate TELUS POI Closures Evaluation tasks. Use when a task asks 
 ## What this task is
 
 One listing and one question: **is this POI still operating, at this address, under
-this name?** The task opens with *"This POI is believed to be closed. What is its
-current status?"* Closure is the working assumption. Active has to be **proven**,
-with explicit activity from the last 3 months on a source whose address and name
-match the listing.
+this name?** Under the **Research Step Ratings** heading the form asks *"This POI is
+believed to be closed. What is its current status?"* The guideline's objective (§1,
+p3) is to "identify if an eligible POI is closed, and if that's not the case, prove
+that it is active." Active has to be **proven**, normally with explicit activity from
+the last 3 months on a source whose address and name match the listing. Two
+exceptions (§3.3.1.6, p25) need no dated activity: a doctor found on the hospital's
+active official site, and a mall POI with no official website or claimed social page
+of its own that is found in the mall's official directory.
 
 The form has four sections (§1.1):
 
-1. **Eligibility.** Anything other than `Eligible` ends the task.
-2. **Research Step Ratings.** Six sources, each with a signal and a URL box.
+1. **Eligibility.** `Ineligible` ends the task (§1.1, p3). Only `Eligible` goes on
+   to the research steps; that `Can't Verify` also ends it is an inference.
+2. **Research Step Ratings.** Five or six sources (the review step's place on the live form
+   is unconfirmed), each with a signal and a URL box.
 3. **Closure Rating.** The final status, which source is the primary evidence, a URL
    that fills itself, and a screenshot of the evidence.
 4. **POI Information Matching.** Address and Name, each Match or No Match. Asked
@@ -88,6 +94,13 @@ the images yourself. Don't ask them to fill in a template or type the listing ou
    final rating.
 3. **Run the recon** (below), search for the official site, social page, review
    pages and news, add what you find under `Candidate URLs`, and run it again.
+   - Only the task's `URL` and pages under `## Official URLs:` (or prefixed `official:`)
+     count as official. Everything else goes under Step 5 and never feeds Step 1 or the
+     Wayback reading. Aggregators are never evidence (§1.2.4).
+   - Put the mall directory under Official URLs when the POI has no site of its own.
+   - Unsure a site is the POI's? Prefix it `wayback:` (Common Mistakes #1). The recon
+     looks it up without trusting it; a capture showing the listed name or address ties
+     the site to the POI, so re-mark it `official:` and run again.
 4. **Answer with the paste-ready block** described under Output.
 
 ## Mandatory recon gate
@@ -166,9 +179,11 @@ Where the options come from:
   - the Type list, which is printed above that step's dropdown
   - Information Matching, from §1.1 and PDF page 4
 
-**Review step (row 4).** The screenshots skip the stretch between Official Social
-and Street Imagery. If the form has a review step, it sits there; if it doesn't, skip
-row 4. The examples also write **N/A** for a step that an earlier definitive source
+**Review step (row 4).** The Common Mistakes screenshot (p5, under #4) shows
+`-- Street Imagery` directly after Official Social's `---- URL` box, with no review
+step between them. So the form may have no review step; if it doesn't, skip row 4.
+That screenshot may predate the current UI, so let the live form confirm it. The
+examples also write **N/A** for a step that an earlier definitive source
 made unnecessary. Use it only if the dropdown offers it; otherwise leave an optional
 step unselected.
 
@@ -177,8 +192,9 @@ tell the user, and update this table.
 
 Gates:
 
-- **Eligibility `Ineligible` or `Can't Verify` ends the task.** Only `Eligible` goes
-  on to the research steps (§1.1).
+- **Eligibility `Ineligible` ends the task** (§1.1, p3: "If the POI is Ineligible,
+  the task is concluded"). p3 sends only `Eligible` on to the research steps; that
+  `Can't Verify` ends the task too is an inference, not stated.
 - **A step rated `Can't Verify` has no URL box** (§3.3.2; seen live on Street
   Imagery). Every other step names the one source behind its signal: the most recent
   or strongest, if there are several.
@@ -214,34 +230,52 @@ a map and navigate to.
 
 `Can't Verify` means research can't establish what the entity even is.
 
-These are **eligible** but researched differently (§1.2.5, §3.3.1.6): EV chargers
-(PlugShare, the Alternative Fuels Data Center, street imagery), bus stops (the
-category reveals them), in-store kiosks (the host store's site), doctors inside
-hospitals (the hospital's site is official) and shops inside malls (the mall
-directory is official).
+These are **eligible** but researched differently (§1.2.5, p8-9; §3.3.1.6, p25):
+
+- **EV chargers:** PlugShare, the Alternative Fuels Data Center, street imagery.
+- **Bus stops:** the category reveals them.
+- **In-store kiosks:** the official website of the kiosk or of the host POI (grocery
+  store, gas station, retail store).
+- **Doctors inside hospitals:** the hospital's site is official. "If a doctor can be
+  found within the active official site for the hospital, rate Active."
+- **POIs inside malls:** when the POI "does not have an official website or claimed
+  social media page", the official mall directory counts as official. If the
+  directory "is the only active official resource available and the POI can be
+  found" there, rate Active. Old directory captures in Wayback work even when the
+  POI has its own site (PC6).
 
 ## The research steps
 
 Work them in order. Full rules and the examples behind each are in
 `references/research-steps.md`.
 
+**Search** (§1.2.1, p4) with the POI name plus the locality (town, city, village).
+When the POI at the spot has changed, searching just the address may find more.
+
 | Step | Ends the workflow early when it shows | Otherwise |
 |---|---|---|
-| **1 Official sources** | the POI itself says it closed, moved, renamed or was replaced | Active needs dated activity within 3 months. No dates → No Signal. None found, expired or under construction → Can't Verify |
-| **2 Street imagery** | the POI was there in older imagery and something else is there now | Recent capture showing it → Active. Old capture or obstructed → No Signal. No imagery, or the POI is indoors or upstairs → Can't Verify |
+| **1 Official sources** | the POI itself says it closed, moved, renamed or was replaced | Active needs dated activity within 3 months, except a doctor on the hospital's active site or a mall POI (with no site or claimed social of its own) in the mall's official directory: those are Active without dates (§3.3.1.6). No dates → No Signal. None found, expired or under construction → Can't Verify |
+| **2 Street imagery** | the POI was there in older imagery and is gone or replaced now (any age); or a capture within 3 months shows it isn't where it should be | Recent capture showing it → Active. Recent but obstructed, or nothing recent → No Signal. No imagery → Can't Verify; the examples also use Can't Verify for a POI indoors or upstairs |
 | **3 Wayback Machine** | an older capture of an official page lists the address and today's doesn't | Current page lists it → Address on Official Source. No official site → Official Source Does Not Exist |
 | **4 User reviews** | (not definitive) the most recent written reviews say it closed | Written reviews within 3 months → Active. Only old reviews → No Signal. None → Can't Verify |
 | **5 Other reliable** | (not definitive) a registry or news report shows it closed | Required when no other step gave a signal |
 
-Three rules govern every step:
+If the official website can't confirm the closure, check whether Official Social
+does, and use that (Rating Tips).
 
-- **Explicit signals only** (§3.3.3). These never decide a step:
+Four rules govern every step:
+
+- **Explicit signals only** (§3.3.3). These never decide a step (sources in
+  `research-steps.md`):
   - an expired, dead or "under construction" site
   - a quiet social page
   - a branch missing from the parent locator
   - an old copyright line
-  - a "Closed" banner on a review site
+  - a "Closed" banner on a review site, such as "Yelpers report this location has
+    closed" (Rating Tips; Common Mistakes #1)
   - old reviews
+- **Nothing from a search results page** (§1.2.6, p9). No address, hours, reviews or
+  other information that a SERP shows about the POI.
 - **Matching applies at every step.** A source counts only if its address and name
   match the listing (§3.2, `references/matching.md`). A same-name page at another
   address isn't a source for this POI.
@@ -254,56 +288,102 @@ Three rules govern every step:
 - **Permanently Closed.** Explicit evidence it closed, moved or rebranded. Usually
   that's the POI's own announcement, street imagery showing a successor, Wayback
   showing the address used to be listed, recent reviews saying it closed, or news.
-- **Temporarily Closed.** Explicit evidence of a temporary closure: renovation,
-  disaster, a seasonal POI closed on the rating date, or a "coming soon" POI before
-  its announced opening. Changed hours with some services still running don't
-  count, and neither do academic breaks or holidays.
+- **Temporarily Closed.** Explicit evidence of a temporary closure (§3.1, p12). The
+  causes the guideline names are regular seasonal closures, "construction,
+  remodeling, natural disaster, disease, or other reasons". It also covers a
+  seasonal POI that is closed on the rating date, and a "coming soon" POI that "set
+  a future opening date", until that date. "Coming soon" with no announced date is
+  no lead. Schools count "only" when "an announcement of the closure is posted on
+  official sources"; academic breaks and holidays don't. Changed hours or services
+  with some still open don't count.
 - **Active.** At least one explicit, dated sign of activity inside the window, after
-  checking several sources. The address and name match, and no stronger or newer
-  source says otherwise. "No closure notice" is not a signal.
+  checking several sources. Two exceptions need no date (§3.3.1.6, p25): a doctor
+  found on the hospital's active official site, and a mall POI with no official
+  website or claimed social of its own that is found in the mall's official
+  directory, when that directory is the only active official resource. The address
+  and name match, and no stronger or newer source says otherwise. "No closure
+  notice" is not a signal. With no official resource at all, rate "according to
+  consensus from multiple reliable sources" (§1.2.4, p6).
 - **Can't Verify.** Every step exhausted, with no explicit closure and no recent
-  activity, and nothing confusing about the POI's history: Burraneer Bakery, seen
-  in 2021 imagery with a quiet social page and old reviews, is Can't Verify
-  (examples.md CV2). Also use it when the listing doesn't match anything reliable.
-- **Strong past presence + no sign it's still there = Permanently Closed**
-  (Common Mistakes #2; TELUS quiz feedback, Oct 2026). Ideally research shows both
-  that the POI was there and that it isn't now: a closure notice, or recent street
-  imagery with another business on the spot. But "if the evidence that the POI
-  used to exist at the expected location is very strong (address displayed on older
+  activity. Burraneer Bakery, seen in 2021 imagery with a quiet social page and old
+  reviews, is Can't Verify (examples.md CV2). Also use it when the listing doesn't
+  match anything reliable (§3.2, p14). Before rating it, rule out that the POI used
+  to be at the listed address (§3.4, p26).
+- **Strong past presence + no sign it's still there = Permanently Closed** (TELUS
+  quiz feedback A2, Oct 2026). A2 in full: "Ideally, your research will show that
+  the POI used to exist at the expected location and will also show, clearly, that
+  it is not there now - through a notification of closure on the official website,
+  or recent street imagery showing a different POI in the exact same spot where the
+  target POI is visible in older images. However, if the evidence that the POI used
+  to exist at the expected location is very strong (address displayed on older
   version of the website, for example), then lack of evidence for the continued
-  existence of the POI may be enough to establish closure". No announcement is
-  needed. A confusing history (moves, renames, several URLs, a parent brand) is
-  not a reason for Can't Verify either. Burraneer stays Can't Verify because its
-  only past-presence evidence is a 2021 street capture, while its own social page
-  still stands; nothing strong shows it gone.
-- **A moved, rebranded or re-owned POI is a different POI** (Common Mistakes #2;
-  TELUS quiz feedback, Oct 2026). The listed POI is closed when it moves, even
-  with the same branding and owners, and when it rebrands **or changes ownership**
-  at the same spot, even if it offers the same service. The new place is a separate
-  entity.
+  existence of the POI may be enough to establish closure - such as the address no
+  longer being displayed on the official website (even though there is no direct
+  announcement that the POI has closed)."
+  - **"Very strong" means an official listing of the address**, as in A2's own
+    example: an older capture of the official website, store locator or mall
+    directory, or the official site's current history placing the POI there.
+  - **Not "very strong":** an old street capture that still shows the POI, or a
+    quiet social page. They show it existed, not that an official source listed it
+    there. That's why Burraneer (CV2) stays Can't Verify: its only past-presence
+    evidence is a 2021 street capture, and its own social page still stands.
+- **Common Mistakes #2 (Sep 2025)** warns against rating Can't Verify only because
+  the research is confusing (several locations or URLs, links to malls or parent
+  companies). Focus on confirming the POI existed at the listed address; once that
+  is confirmed, "if there is no strong evidence that the POI is still there, we can
+  then consider it closed." It says Permanently Closed fits "in most cases where,
+  overall, there is good evidence for the POI having existed at the listed address
+  in the past, but the present picture is not clear". The confusion decides nothing
+  by itself; the evidence of past presence does, and A2 sets its bar.
+- **A moved, rebranded or re-owned POI is a different POI** (TELUS quiz feedback
+  A3, Oct 2026): "For the purposes of this task, a POI is considered closed when it
+  moves to a new location, even if it retains the same/similar branding and
+  ownership. Also, if the POI undergoes rebranding or a change in ownership but
+  stays in the same location, it is considered closed, even if it continues to
+  offer the same service, etc. In both cases, the POI in the new location / the
+  renamed POI is considered a separate entity to the target POI, which has now
+  closed." Common Mistakes #2's Rating Tip shows the renamed case: an ownership
+  change and a new name mean the target POI has closed, even if the same kind of
+  business runs there (often a gas station).
 
 When sources conflict, follow the whole workflow. The most recent, most explicit
 source wins. A closure review from last week beats an official post from four weeks
-ago. A storefront for lease beats an active social page (Jeffrey's Toys).
+ago (§3.4.1). A storefront for lease beats an active social page (Jeffrey's Toys).
 
 ## Primary evidence (§3.4.1)
 
-- **Active:** the source with the most recent activity. Among equals, the most
-  official one, with the website first.
-- **Closed:** the undeniable proof. It doesn't have to be an official source
-  (Common Mistakes #5). When the official sources don't say the POI closed, use
-  this priority (§3.4.1, as Common Mistakes #3 states it):
-  1. **Historical street imagery** where it is indisputable the POI was at the
-     address and has since been replaced. Usually the easiest and clearest proof
-     of a rename or replacement.
-  2. **Reliable sources with the owners' own information**: government sources,
-     or news reporting what the owners said. Use news even when the official
-     social page is still active, as it can be after a closure or a move.
-  3. **The Wayback Machine** for an address that was listed and isn't now.
+**The guideline's rule (§3.4.1, p27).** "Always pick the source containing the most
+definitive explicit evidence as the Primary Evidence Type."
+
+- **Active:** "the source that has the most recent activity." Among equals, the most
+  official one, with the website first: drawn from Active Example 1 (p28), where the
+  website is "the most official, customer-facing evidence available".
+- **Closed:** "the source that has undeniable proof confirming that the POI has
+  closed." It doesn't have to be an official source (Common Mistakes #5).
+- **A dissenting source wins** when it "is the most recent and provides the strongest
+  piece of evidence". The guideline's example: official sources lean Active from a
+  post 4 weeks ago, reviews from 1 week ago say it closed, so the review page is the
+  primary evidence. Reviews can be primary (also Banh Mi & Coffee, A2).
+
+**Outside official sources** (Common Mistakes #3, Sep 2025; its box is headed "GL
+3.4.1", but the current §3.4.1 doesn't contain this list), prioritise:
+
+1. **Historical street imagery** where it is indisputable the POI was at the
+   address and has since been replaced by a different POI. Usually the easiest and
+   clearest proof of a rename or replacement.
+2. **Reliable sources with the owners' own information**: government sources, or
+   news reporting what the owners said. Use news even when the official social page
+   is still active, as it can be after a closure or a move (Common Mistakes #5).
+
+**The Wayback Machine is not ranked below these.** It is the primary evidence in 4
+of the 7 closure examples (PC2, PC4, PC5, PC6), and Common Mistakes #1 is about
+failing to use it as primary evidence.
+
 - **Pick only a step that confirms the rating** (Rating Tips). Never pick a step
   you rated No Signal or Can't Verify. The common error is choosing Official
   Website when the site says nothing about the closure, or is a parked domain
-  ("…is parked free, courtesy of GoDaddy.com").
+  ("…is parked free, courtesy of GoDaddy.com"). If the website can't confirm the
+  closure, check whether Official Social does and pick that.
 - **Never cite the new business's website** as evidence. It isn't the POI being
   rated (Common Mistakes #3).
 - **Can't Verify:** none; select N/A only if the screen still asks.
@@ -328,8 +408,9 @@ back and rate the closure again. Rules and examples: `references/matching.md`.
 
 ## When the official site won't open
 
-If the official website blocks the user's region, §3.3.1.1 says **release the task
-under "Other"**, stating the site can't be accessed because of locale restrictions.
+If the official website blocks the user's region, **release the task under "Other
+Reason"** (§1.2.2, p5; §3.3.1.1 on p23 shortens it to "Other"), stating the site
+can't be accessed because of locale restrictions.
 That's only when it fails in the user's own browser. A script hitting a bot wall is
 just a failed fetch.
 
@@ -345,8 +426,8 @@ Cloudflare's "Just a moment…" check stops both the fetch and the browser fallb
 
 Required whenever you rate. §1.2.7 asks for a short note on how you verified the
 POI, or why you couldn't. Write two or three plain sentences: what the deciding
-source shows and its date, what agrees or conflicts, and the URLs. Never use a URL
-shortener. Examples: `references/comments.md`.
+source shows and its date, what agrees or conflicts, and the URLs, ending with the
+primary evidence URL (Street Imagery included). Never use a URL shortener. Examples: `references/comments.md`.
 
 ## Output
 
@@ -392,13 +473,17 @@ Say so when a task turns on one of these, and don't present the call as the PDF'
   delivery site. If Google Maps is the only source, name it in the comment.
 - **N/A as an option.** The examples use it. The 15 Oct screenshots don't show an
   open dropdown, so it's still unconfirmed.
-- **The review step on the form.** The screenshots skip the stretch between
-  Official Social and Street Imagery, which is where it would be.
-- **Two examples disagree with the rule text.** In both, this skill follows the rule
-  text; `examples.md` marks them:
-  - Bonnie's Wayback step is `N/A` where §3.3.1.3 says Official Source Does Not
-    Exist.
-  - MacKerricher's reviews step is `No Signal` where §3.3.1.4 says Can't Verify.
+- **The review step on the form.** The Common Mistakes screenshot (p5) shows
+  `-- Street Imagery` directly after Official Social's URL box, with no review step
+  between them. It may predate the current UI; the live form should confirm it.
+- **Two examples sit awkwardly with the rule text.** `examples.md` marks them:
+  - Bonnie's Wayback step. The example rates it `N/A` ("No official source was
+    found so the Wayback Machine can be skipped"); §3.3.1.3's text gives Official
+    Source Does Not Exist when "official sources do not exist at all". Bonnie's
+    did have an official social page that's now gone, so both readings are
+    possible: present them as alternatives.
+  - MacKerricher's reviews step is `No Signal` where §3.3.1.4 says Can't Verify
+    when there are no sources. This skill follows the rule text.
 
 ## Before you submit — audit
 
@@ -420,13 +505,17 @@ Say so when a task turns on one of these, and don't present the call as the PDF'
     country-specific registry the task links?
 11. Active: is there one explicit, in-window sign of activity? Is Information
     Matching Match / Match?
-12. Can't Verify: did you rule out that the POI used to be at this address? If its
-    history is muddled and it was there once, is it Permanently Closed instead?
+12. Can't Verify: did you rule out that the POI used to be at this address? Is
+    there very strong evidence it was (an official listing of the address, A2)?
+    Then the lack of evidence it's still there may make it Permanently Closed.
 13. Is the primary evidence the strongest explicit source, the most recent one for
     Active, and N/A for Can't Verify? Is it a step you rated as confirming the
     rating, never one you rated No Signal or Can't Verify?
-13a. Matching: if the listing is next door to the real POI, is the street name the
-    same? On a corner the neighbour may be on another street → Can't Verify.
+13a. Matching: if the listing fails to match (next door, on a corner, on another
+    street), did you first rule out that the POI used to be at the listed address
+    (Trinity, a No Match, was rated Closed)? Then: clear explicit evidence that the
+    POI at that name and address closed → Closed; mostly unreliable results →
+    Can't Verify (§3.2, p14).
 14. Is there a screenshot unless Street Imagery is primary? Is it under 2 MB, and
     did you look at it?
 15. Is the URL left out for every Can't Verify step, and was every URL opened?

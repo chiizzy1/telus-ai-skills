@@ -11,7 +11,8 @@ Two or three plain sentences:
 1. What the **deciding source** shows, and its **date**.
 2. What agrees with it or conflicts with it, if anything matters.
 3. The URL of the deciding source, plus any second URL that a reviewer would need.
-   **End with the primary evidence URL** in every case except Street Imagery. The
+   **Always end with the primary evidence URL**, Street Imagery included, whenever
+   there is primary evidence (every rating except Can't Verify and Ineligible). The
    form says to paste it into the comments if the Primary Evidence URL field doesn't
    fill itself, and ending with it covers that without checking.
 
@@ -25,7 +26,7 @@ shortened or tracking links, or text from a page behind a login.
 
 > The official site lists 4506 Lorain Ave Unit 1 and has customer testimonials from
 > September 2026, and the Facebook page posted from the shop on 2 October 2026.
-> https://www.example-barbers.com/ https://www.facebook.com/examplebarbers
+> https://www.facebook.com/examplebarbers https://www.example-barbers.com/
 
 **Active: reviews only.**
 
@@ -43,6 +44,7 @@ shortened or tracking links, or text from a page behind a login.
 
 > Street View from August 2026 shows a different business at 10245 State Line Rd,
 > where the 2019 capture showed this station. The brand's locator no longer lists it.
+> https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.94,-94.61
 
 **Permanently Closed: a move announced by the POI.**
 

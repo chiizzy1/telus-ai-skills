@@ -136,6 +136,12 @@ def test_wording() -> None:
     check("old copyright flagged", any("copyright 2015" in i for i in imp), str(imp))
     check("current copyright not flagged",
           cr.implicit_hits("© 2026 Exodus", date(2026, 10, 15)) == [])
+    check("'coming soon' is not a dead-site hit",
+          not any("coming soon" in i for i in cr.implicit_hits(
+              "Grand opening coming soon!", date(2026, 10, 15))))
+    check("'coming soon' is still a temporary lead",
+          any(h["kind"] == "temporary" for h in cr.explicit_hits(
+              "New store coming soon - opening on 1 December")))
 
 
 def test_urls() -> None:
@@ -143,7 +149,34 @@ def test_urls() -> None:
     check("facebook is social", cr.kind_of("https://www.facebook.com/LaTaqSF") == "social")
     check("yelp is review", cr.kind_of("https://www.yelp.com/biz/x") == "review")
     check("registry", cr.kind_of("https://opencorporates.com/companies/x") == "registry")
-    check("own site is official", cr.kind_of("https://www.ikessandwich.com/") == "official")
+    check("state registry", cr.kind_of("https://search.sunbiz.org/x") == "registry")
+    check("EV exception stays registry", cr.kind_of("https://www.plugshare.com/location/1")
+          == "registry")
+    for agg in ("https://www.manta.com/c/x", "https://www.yellowpages.com/x",
+                "https://www.bbb.org/us/x", "https://www.mapquest.com/x",
+                "https://www.bizapedia.com/x", "https://www.dnb.com/x"):
+        check(f"aggregator {cr.host(agg)}", cr.kind_of(agg) == "aggregator", cr.kind_of(agg))
+    listed = ["https://www.ikessandwich.com/"]
+    check("listed URL is official",
+          cr.kind_of("https://www.ikessandwich.com/", listed) == "official")
+    check("another page on the listed host is official",
+          cr.kind_of("https://ikessandwich.com/contact", listed) == "official")
+    check("unlisted own-looking site is not official",
+          cr.kind_of("https://www.ikessandwich.com/") == "other")
+    news = "https://www.sfchronicle.com/food/article/ikes-closes-123.php"
+    check("unlisted news URL is not official", cr.kind_of(news, listed) == "other",
+          cr.kind_of(news, listed))
+    mall = "https://www.valleyplaza.com/directory/ikes"
+    check("marked official URL is official",
+          cr.kind_of(mall, listed + [mall]) == "official")
+    check("marking a Facebook page keeps it social",
+          cr.kind_of("https://facebook.com/ikes", ["https://facebook.com/ikes"]) == "social")
+    check("marking one yelp page doesn't make all of yelp official",
+          cr.kind_of("https://www.yelp.com/biz/other", ["https://www.yelp.com/biz/ikes"])
+          == "review")
+    unsure = "https://ikes-bakersfield.com/"
+    check("wayback: candidate is uncertain, not official",
+          cr.kind_of(unsure, listed, [unsure]) == "uncertain")
     check("host strips www", cr.host("https://www.hawaiian-quilts.com/a") == "hawaiian-quilts.com")
 
     p = cr.parse_address("2701 Ming Ave, Bakersfield, CA 93304")
@@ -215,6 +248,42 @@ def test_wayback_reading() -> None:
     none = [{"count_months": 0, "checked": []}]
     check("no captures", "Can't Verify" in cr.wayback_reading(["none"], none, True))
 
+    w = {"count_months": 3, "checked": [
+        {"ts": "20200101000000", "url": "cap", "level": "street only", "name": True}]}
+    check("uncertain site: name in capture ties it to the POI",
+          "may be the POI's own site" in cr.uncertain_reading(w), cr.uncertain_reading(w))
+    w = {"count_months": 3, "checked": [
+        {"ts": "20200101000000", "url": "cap", "level": "none", "name": False}]}
+    check("uncertain site: no name or address → not official",
+          "don't treat it as official" in cr.uncertain_reading(w))
+
+
+def test_official_and_wayback_targets() -> None:
+    print("\nofficial marking and Wayback targets")
+    p0 = {"listed_url": "https://www.ikessandwich.com/",
+          "official_urls": ["https://www.ikessandwich.com/",
+                            "https://www.valleyplaza.com/directory/ikes"],
+          "wayback_urls": ["https://ikes-bakersfield.com/"]}
+    p1 = {"all_urls": ["https://www.ikessandwich.com/",
+                       "https://www.sfchronicle.com/food/ikes-closes.php",
+                       "https://www.manta.com/c/ikes",
+                       "https://www.valleyplaza.com/directory/ikes",
+                       "https://ikes-bakersfield.com/"]}
+    official, uncertain = cr.wayback_targets(p0, p1)
+    check("official targets: listed + marked only",
+          official == ["https://www.ikessandwich.com/",
+                       "https://www.valleyplaza.com/directory/ikes"], str(official))
+    check("news and aggregator get no Wayback lookup",
+          not any("sfchronicle" in u or "manta" in u for u in official + uncertain))
+    check("wayback: candidate gets a lookup but is not official",
+          uncertain == ["https://ikes-bakersfield.com/"]
+          and "https://ikes-bakersfield.com/" not in official, str(uncertain))
+    rows = [{"url": "https://www.sfchronicle.com/food/ikes-closes.php", "kind": "other",
+             "usable": True, "address": {"level": "number+street"}}]
+    live = [r["address"]["level"] for r in rows if r["kind"] == "official"]
+    check("address on a news page doesn't give Address on Official Source",
+          "Address on Official Source" not in cr.wayback_reading(live, [], False))
+
 
 def test_loader() -> None:
     print("\nloader")
@@ -231,6 +300,28 @@ def test_loader() -> None:
               ["https://a.com", "https://b.com", "https://c.com"], str(t["candidate_urls"]))
         p0 = cr.phase0(t)
         check("rating date sets the window", p0["cutoff"] == date(2023, 12, 15), str(p0["cutoff"]))
+        check("nothing official unless marked", t["official_urls"] == [], str(t))
+
+        marked = Path(tmp) / "m.md"
+        marked.write_text(
+            "POI CLOSURES EVALUATION\n## Name: `Exodus Barbershop`\n"
+            "## Address: `1275 W 9th Street, Cleveland, OH 44113`\n"
+            "## URL: `https://exodus.com`\n"
+            "## Candidate URLs: `official:https://mall.com/dir/exodus "
+            "wayback:https://old-exodus.com https://news.com/a`\n"
+            "## Official URLs: `https://exodus.com/locations`\n", encoding="utf-8")
+        t = cr.load_task(marked)
+        check("prefixes stripped before fetching", t["candidate_urls"] ==
+              ["https://mall.com/dir/exodus", "https://old-exodus.com",
+               "https://news.com/a", "https://exodus.com/locations"],
+              str(t["candidate_urls"]))
+        check("official: prefix and Official URLs field both mark official",
+              t["official_urls"] == ["https://exodus.com/locations",
+                                     "https://mall.com/dir/exodus"], str(t["official_urls"]))
+        check("wayback: prefix recorded", t["wayback_urls"] == ["https://old-exodus.com"])
+        p0 = cr.phase0(t)
+        check("listed URL joins the official set",
+              p0["official_urls"][0] == "https://exodus.com", str(p0["official_urls"]))
 
         wrong = Path(tmp) / "w.md"
         wrong.write_text("POI EVALUATION\n## Name: `x`\n", encoding="utf-8")
@@ -255,6 +346,7 @@ if __name__ == "__main__":
     test_wording()
     test_urls()
     test_wayback_reading()
+    test_official_and_wayback_targets()
     test_loader()
     print(f"\n{'ALL PASSED' if not FAILED else f'{len(FAILED)} FAILED: {FAILED}'}")
     sys.exit(1 if FAILED else 0)

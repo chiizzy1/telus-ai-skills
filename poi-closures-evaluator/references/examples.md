@@ -67,8 +67,15 @@ The active social page lost to a recent capture of an empty storefront.
 | Other Reliable | PC | A news article on the closure |
 | **Closure** | **PC** | Primary: **Other Reliable Sources**. The article carries the business's own information |
 
-⚑ §3.3.1.3 and the newer examples (A2, CV1, CV2) rate this case **Official Source
-Does Not Exist**. Follow the rule text.
+⚑ Two readings, both defensible; present them as alternatives:
+
+- **N/A**, as the example has it: "No official source was found so the Wayback
+  Machine can be skipped."
+- **Official Source Does Not Exist**, from §3.3.1.3's text: "If official sources do
+  not exist at all and there is no use for the Wayback Machine".
+
+Bonnie's isn't the same case as A2, CV1 or CV2: it had an official social page for
+this address that's now gone, so an official source did exist once.
 
 ### PC4. Exodus Barbershop, 1275 W 9th Street, Cleveland OH 44113 (rated Mar 2024)
 

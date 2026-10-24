@@ -13,15 +13,22 @@ Treating two similar POIs as one produces ratings that are too generous (§3.2):
 - A spammy listing looks like a real POI with bad data. **It's Can't Verify**, and
   the real business is a separate entity.
 
-When the listing doesn't match any real-world result, the rating is usually:
+**Galaxy Nail Bar (p13).** Listed at 3857 Stadium Drive, Springfield IL; the
+real-world Galaxy Nail Bar is at 3864 W Wabash Ave, Springfield IL. Same name, close
+numbers, but the address components differ, so it is "more likely a case of a bad
+POI listing". The two "should be considered two separate POIs".
 
-- **Closed**, if research finds clear, explicit evidence that the POI with this name
-  at this address closed.
-- **Can't Verify**, if most results for this name and address are unreliable, such
-  as third-party aggregators.
+When the listing fails to match a real-world result (§3.2, p14), the rating is
+"likely":
 
-Before Can't Verify, **rule out that the POI used to be at the listed address**
-(§3.4).
+- **Closed**, "if web research returns clear and explicit evidence that the POI
+  sharing the same name and address has closed".
+- **Can't Verify**, "if most of the web results relevant to the POI using the listed
+  name and address are unreliable, such as those from 3rd party business
+  aggregators".
+
+First **rule out that the POI used to be at the listed address** (§3.4, p26).
+Trinity Episcopal School below is a No Match that was rated Closed for that reason.
 
 ## Address match (§3.2.1)
 
@@ -41,19 +48,22 @@ Two conditions, both needed:
 |---|---|---|
 | Brunel Road, Newton Abbot TQ12 | Brunel Industrial Estate, Brunel Rd, Newton Abbot TQ12 4XX | **Match.** The region matches and locality is missing from both. Road / Rd is a spelling variant |
 | Wells Fargo, 1 Market St, SF 94105 | Wells Fargo, 333 Market St, SF 94103 | **No Match.** Street, city and state overlap but the two are too far apart. Closure: Can't Verify, since nothing shows a Wells Fargo at 1 Market St |
-| Elks Lodge, 112 West 1st Ave | 109 West 1st Ave | **Match.** Only the number differs; street, city and state match |
-| Elks Lodge, 112 Olde New Jersey Ave | 109 West 1st Ave | **No Match.** Very close, but neither number nor street matches |
+| Greater Wildwood Elks Lodge #1896, 112 West 1st Ave, North Wildwood NJ | 109 West 1st Ave | **Match.** Only the number differs; street, city and state match |
+| Greater Wildwood Elks Lodge #1896, 112 Olde New Jersey Ave, North Wildwood NJ | 109 West 1st Ave | **No Match.** Very close, but neither number nor street matches |
+| UPMC Sports Performance Complex, 3200 **N** Water Street, Pittsburgh | 3200 **S** Water St | **Match.** A typo in the direction, plus an abbreviation |
+| UPMC Sports Performance Complex, **3400** S Water Street, Pittsburgh | **3200** S Water St | **No Match.** Same street, but far enough to confuse a user |
+| Trinity Episcopal School, 1504 N Moody St, Victoria TX | 406 W San Antonio St | **No Match.** The real school is active, but its Lower School used to be on Moody St, so the listing is **Closed** |
 
-**The bar is high** (Common Mistakes #6). The addresses must match to street
-level: if the street names differ, the street number or building name must match,
-and vice versa. A listing one door away **on a corner** may sit on a different
-street, like the Olde New Jersey Ave row above. Then the data can't be trusted,
-and the closure status is **Can't Verify**. When you can't be sure the listing is
-the real-world POI, rate Can't Verify rather than mislead map users.
-
-| 3200 **N** Water Street, Pittsburgh | 3200 **S** Water St | **Match.** A typo in the direction, plus an abbreviation |
-| **3400** S Water Street, Pittsburgh | **3200** S Water St | **No Match.** Same street, but far enough to confuse a user |
-| Trinity Episcopal School, 1504 N Moody St | 406 W San Antonio St | **No Match.** The real school is active, but its Lower School used to be on Moody St, so the listing is **Closed** |
+**The bar is high** (Common Mistakes #6, Sep 2025). The addresses must match to
+street level: if the street names differ, the street number or building name must
+match, and vice versa. Its key point: if the candidate is "slightly out by being
+next door", check the street name matches; "If the POI is on a corner, then the POI
+next door could be on a different street. In this case, we cannot have confidence in
+the data" and the status should be **Can't Verify**. It cites the Greater Wildwood
+Elks Lodge #1896 No Match row as the example of a street-name mismatch. Before
+settling on Can't Verify, still rule out that the POI used to be at the listed
+address, and rate Closed if clear explicit evidence shows the POI at that name and
+address closed (p14).
 
 ## Name match (§3.2.2)
 
@@ -72,9 +82,11 @@ Two conditions, both needed:
 
 **Caveats (§3.2.2.1):**
 
-- **Generic elements don't carry a match.** "Burger", "Store", "Market", "Cafe",
-  "Coffee" and the like. "Gino's Cafe" and "Saint Frank Cafe" don't match, which
-  usually means a closure (rebrand or replacement) or bad data.
+- **Generic elements usually don't carry a match.** "Burger", "Store", "Market",
+  "Cafe", "Coffee" and the like. "Gino's Cafe" and "Saint Frank Cafe" don't match,
+  which likely means a closure (rebrand or replacement) or Can't Verify for bad data
+  (p18). The exception is South Charleston Ice Arena (p19): "Ice Arena" is generic,
+  but ice arenas are rare and there's no other at that address, so it matches.
 - **Check apparent misspellings.** "UPS" and "USPS" overlap heavily and are different
   organisations.
 - **The listed URL and category reveal intent.** Use them to tell a parent entity

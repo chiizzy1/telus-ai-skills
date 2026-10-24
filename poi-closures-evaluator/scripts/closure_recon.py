@@ -15,7 +15,9 @@ closures task turns on:
            signals that may NOT be used, and dated activity inside the window
   Phase 3  Wayback Machine: captures of each official URL, whether the earliest,
            middle and latest captures list the address, and the domain's captured
-           contact / location pages
+           contact / location pages. Official means the listed URL or a URL the
+           rater marked (`## Official URLs:` or an `official:` prefix on a
+           candidate); a `wayback:` candidate gets its own lookup, never the reading
   Phase 4  the listed address on the map: forward geocode, what sits there now,
            same-name places elsewhere, and links for the Street View check
 
@@ -57,6 +59,7 @@ FIELDS = {
     "coords": "Pin (lat, lng)",
     "rating_date": "Rating date",
     "candidates": "Candidate URLs",
+    "officials": "Official URLs",
     "sv_date": "Street View capture date",
     "sv_shows": "Street View shows",
     "sv_older": "Older capture shows",
@@ -70,13 +73,21 @@ REVIEW_HOSTS = ("yelp.", "tripadvisor.", "foursquare.com", "opentable.com",
                 "restaurantji.com", "birdeye.com", "nextdoor.com", "angi.com",
                 "houzz.com", "thumbtack.com", "vagaro.com", "styleseat.com",
                 "booksy.com", "fresha.com", "google.com", "bing.com")
-REGISTRY_HOSTS = ("opencorporates.com", "bizapedia.com", "sos.", "sunbiz.org",
-                  "corporationwiki.com", "companieshouse.gov.uk",
+# Government business registries (Step 5). opencorporates is an index of those
+# registries, not a registry itself: follow it to the state / national record.
+# plugshare and afdc are the EV-charger exceptions of §1.2.5.
+REGISTRY_HOSTS = ("opencorporates.com", "sos.", "sunbiz.org",
+                  "companieshouse.gov.uk",
                   "find-and-update.company-information.service.gov.uk",
-                  "dnb.com", "manta.com", "buzzfile.com", "bbb.org",
-                  "yellowpages.", "mapquest.com", "chamberofcommerce.com",
-                  "superpages.com", "loc8nearme.com", "plugshare.com",
-                  "afdc.energy.gov")
+                  "plugshare.com", "afdc.energy.gov")
+# Data aggregators and directories: unreliable, never used for a rating (§1.2.4).
+AGGREGATOR_HOSTS = ("manta.com", "yellowpages.", "mapquest.com", "bbb.org",
+                    "dnb.com", "bizapedia.com", "corporationwiki.com",
+                    "chamberofcommerce.com", "superpages.com", "loc8nearme.com",
+                    "buzzfile.com")
+# Candidate URL prefixes the rater can put on a Candidate URLs entry.
+MARK_OFFICIAL = "official:"   # this page is the POI's own source
+MARK_WAYBACK = "wayback:"     # uncertain site: run the Wayback lookup, don't trust it
 
 SUFFIX = {"st", "street", "ave", "avenue", "av", "rd", "road", "blvd", "boulevard",
           "dr", "drive", "ln", "lane", "way", "ct", "court", "pl", "place", "pkwy",
@@ -125,6 +136,9 @@ EXPLICIT = {
               r"moved to (?:a |our )?new"],
     "renamed": [r"formerly known as", r"now known as", r"under new (?:name|ownership)",
                 r"rebrand\w*", r"new name"],
+    # base.TEMP_PATTERNS carries "coming soon". It and "opening on/in" are a
+    # Temporarily Closed lead only when the POI itself announces an opening date
+    # (§3.1, Coming Soon POIs); on a placeholder page they mean nothing.
     "temporary": base.TEMP_PATTERNS + [r"closed until", r"temporarily unavailable",
                                        r"closed for the season", r"opening (?:on|in) "],
 }
@@ -134,7 +148,7 @@ EXPLICIT = {
 DEAD_SITE = [r"this domain (?:name )?(?:is|may be) for sale", r"buy this domain",
              r"domain (?:has )?expired", r"parked (?:free|domain)",
              r"under construction", r"account (?:has been )?suspended",
-             r"site (?:is )?(?:no longer|not) available", r"coming soon"]
+             r"site (?:is )?(?:no longer|not) available"]
 COPYRIGHT_RE = re.compile(r"(?:©|\(c\)|copyright)\s*(?:©\s*)?(?:(?:19|20)\d\d\s*[-–]\s*)?"
                           r"((?:19|20)\d\d)", re.I)
 
@@ -172,17 +186,49 @@ def host(url: str) -> str:
     return h[4:] if h.startswith("www.") else h
 
 
-def kind_of(url: str) -> str:
+def norm_url(url: str) -> str:
+    """'https://www.X.com/a/' and 'x.com/a' are one page."""
+    u = url.strip().lower()
+    u = re.sub(r"^[a-z]+://", "", u)
+    u = u[4:] if u.startswith("www.") else u
+    return u.split("#")[0].rstrip("/")
+
+
+def _marked(url: str, marked) -> bool:
+    """Exact match on a marked URL, or another page on the same host. Host matching
+    is skipped for shared platforms, where one host carries many businesses."""
+    n, h = norm_url(url), host(url)
+    shared = (base.SOCIAL + REVIEW_HOSTS + REGISTRY_HOSTS + AGGREGATOR_HOSTS
+              + ("web.archive.org",))
+    for m in marked or ():
+        if norm_url(m) == n:
+            return True
+        if h and host(m) == h and not any(s in h for s in shared):
+            return True
+    return False
+
+
+def kind_of(url: str, official=(), wayback=()) -> str:
+    """official: the task's listed URL or a URL the rater marked official, and
+    nothing else (p24: 'Address on Official Source' needs an official source).
+    wayback: an uncertain site the rater marked for a Wayback lookup; still not
+    official. Everything unrecognised is 'other' (news, mall directory, ...)."""
     u = url.lower()
     if any(s in u for s in base.SOCIAL):
         return "social"
     if "web.archive.org" in u:
         return "wayback"
+    if _marked(url, official):
+        return "official"
     if any(r in u for r in REVIEW_HOSTS):
         return "review"
+    if any(r in u for r in AGGREGATOR_HOSTS):
+        return "aggregator"
     if any(r in u for r in REGISTRY_HOSTS):
         return "registry"
-    return "official"
+    if _marked(url, wayback):
+        return "uncertain"
+    return "other"
 
 
 def strip_html(raw: str) -> str:
@@ -481,7 +527,15 @@ def fmt_ts(ts: str) -> str:
         return ts
 
 
-def wayback_for(url: str, parsed: dict, with_domain: bool) -> dict:
+def _snap_check(text: str | None, parsed: dict, name: str | None) -> dict:
+    if not text:
+        return {"level": "unread", "snippet": "", "name": False}
+    return {**address_on_page(text, parsed),
+            "name": bool(name) and name_on_page(text, name)["exact"]}
+
+
+def wayback_for(url: str, parsed: dict, with_domain: bool,
+                name: str | None = None) -> dict:
     cap = captures(url)
     out = {"url": url, "calendar": f"{WAYBACK}/web/*/{url}",
            "url_list": f"{WAYBACK}/web/*/{host(url)}*", "via": cap["via"],
@@ -496,9 +550,7 @@ def wayback_for(url: str, parsed: dict, with_domain: bool) -> dict:
         if len(rows) > 1:
             picks.append(rows[-1])
         for ts, orig in picks:
-            text = snapshot_text(ts, orig)
-            m = address_on_page(text, parsed) if text else {"level": "unread",
-                                                            "snippet": ""}
+            m = _snap_check(snapshot_text(ts, orig), parsed, name)
             out["checked"].append({"ts": ts, "url": f"{WAYBACK}/web/{ts}/{orig}",
                                    **m})
 
@@ -512,9 +564,7 @@ def wayback_for(url: str, parsed: dict, with_domain: bool) -> dict:
             out["location_pages"] = [{"score": s, "url": u, "first": ts}
                                      for s, u, ts in top]
             for s, u, ts in top[:4]:
-                text = snapshot_text(ts, u)
-                m = address_on_page(text, parsed) if text else {"level": "unread",
-                                                                "snippet": ""}
+                m = _snap_check(snapshot_text(ts, u), parsed, name)
                 out["checked"].append({"ts": ts, "url": f"{WAYBACK}/web/{ts}/{u}", **m})
     return out
 
@@ -558,6 +608,24 @@ def wayback_reading(live_levels: list[str], wb: list[dict], has_official: bool,
             "after you've checked the URL list for an older contact or location page.")
 
 
+def uncertain_reading(w: dict) -> str:
+    """A site the rater wasn't sure belongs to the POI (Common Mistakes #1). A
+    capture showing the listed name or address is what ties it to the POI."""
+    tied = [c for c in w["checked"] if c["level"] == "number+street" or c.get("name")]
+    if not w["count_months"] and not w["checked"]:
+        return ("No captures found. Nothing ties this site to the POI; leave it out of "
+                "Steps 1 and 3.")
+    if tied:
+        c = max(tied, key=lambda c: c["ts"])
+        what = ("the listed address" if c["level"] == "number+street"
+                else "the listed name")
+        return (f"The {fmt_ts(c['ts'])} capture shows {what} → this may be the POI's "
+                f"own site. Open it ({c['url']}); if it is, mark the URL `official:` "
+                "and re-run so Steps 1 and 3 use it.")
+    return ("No capture read here shows the listed name or address. Not the POI's "
+            "site on this evidence; don't treat it as official.")
+
+
 # --------------------------------------------------------------------------
 # loading
 # --------------------------------------------------------------------------
@@ -577,8 +645,26 @@ def load_task(path: Path) -> dict:
             "Not a POI Closures questionnaire: missing the 'POI CLOSURES' heading. "
             "Copy TELUS-TASKS/task-templates/poi-closures.md and fill it in.")
     task = {k: _value(text, label) for k, label in FIELDS.items()}
-    task["candidate_urls"] = re.split(r"[\s,]+", task.pop("candidates") or "")
-    task["candidate_urls"] = [u for u in task["candidate_urls"] if u]
+    raw = [u for u in re.split(r"[\s,]+", task.pop("candidates") or "") if u]
+    marked_official = [u for u in re.split(r"[\s,]+", task.pop("officials") or "")
+                       if u]
+    cands, wb = [], []
+    for u in raw:
+        low = u.lower()
+        if low.startswith(MARK_OFFICIAL):
+            u = u[len(MARK_OFFICIAL):]
+            marked_official.append(u)
+        elif low.startswith(MARK_WAYBACK):
+            u = u[len(MARK_WAYBACK):]
+            wb.append(u)
+        if u and u not in cands:
+            cands.append(u)
+    for u in marked_official:  # an Official URL is fetched too
+        if u and u not in cands and u != task.get("url"):
+            cands.append(u)
+    task["candidate_urls"] = cands
+    task["official_urls"] = [u for u in marked_official if u]
+    task["wayback_urls"] = wb
     return task
 
 
@@ -610,8 +696,12 @@ def phase0(task: dict) -> dict:
             base._coords(coords)
         except (ValueError, AttributeError):
             base.refuse(f"`Pin (lat, lng)` is not a 'lat,lng' pair: {coords!r}")
+    listed = task.get("url")
+    official = ([listed] if listed else []) + list(task.get("official_urls") or [])
     return {"name": name, "address": address, "parsed": parse_address(address),
-            "listed_url": task.get("url"), "phone": task.get("phone"),
+            "listed_url": listed, "official_urls": official,
+            "wayback_urls": list(task.get("wayback_urls") or []),
+            "phone": task.get("phone"),
             "category": task.get("category"), "coords": coords,
             "rating": rating, "cutoff": months_back(rating, 3),
             "sv": {"date": task.get("sv_date"), "shows": task.get("sv_shows"),
@@ -624,7 +714,8 @@ def phase2(pages: list[Path], p0: dict) -> list[dict]:
     for path in pages:
         d = base._read_page(path)
         row = {"url": d["url"], "final_url": d["final_url"], "code": d["code"],
-               "usable": d["usable"], "blocked": d["blocked"], "kind": kind_of(d["url"])}
+               "usable": d["usable"], "blocked": d["blocked"],
+               "kind": kind_of(d["url"], p0["official_urls"], p0["wayback_urls"])}
         if d["usable"]:
             body = d["body"]
             row["address"] = address_on_page(body, p0["parsed"])
@@ -638,22 +729,43 @@ def phase2(pages: list[Path], p0: dict) -> list[dict]:
 
 
 def phase3(p0: dict, p1: dict, page_rows: list[dict], skip: bool) -> dict:
-    urls = [u for u in [p0.get("listed_url")] + (p1.get("all_urls") or []) if u]
-    seen, official = set(), []
-    for u in urls:
-        if kind_of(u) == "official" and host(u) not in seen:
-            seen.add(host(u))
-            official.append(u)
+    official, uncertain = wayback_targets(p0, p1)
     live = [r["address"]["level"] for r in page_rows
             if r.get("address") and r["kind"] == "official"]
     if skip:
-        return {"ran": False, "official": official, "results": [],
+        return {"ran": False, "official": official, "uncertain": uncertain,
+                "results": [], "uncertain_results": [],
                 "reading": "Skipped with --no-wayback. Do Step 3 by hand."}
-    results = [wayback_for(u, p0["parsed"], with_domain=(i == 0))
+    results = [wayback_for(u, p0["parsed"], with_domain=(i == 0), name=p0["name"])
                for i, u in enumerate(official[:2])]
+    unc = []
+    for u in uncertain[:2]:
+        w = wayback_for(u, p0["parsed"], with_domain=False, name=p0["name"])
+        w["reading"] = uncertain_reading(w)
+        unc.append(w)
     live_read = any(r["usable"] for r in page_rows if r["kind"] == "official")
-    return {"ran": True, "official": official, "results": results,
+    return {"ran": True, "official": official, "uncertain": uncertain,
+            "results": results, "uncertain_results": unc,
             "reading": wayback_reading(live, results, bool(official), live_read)}
+
+
+def wayback_targets(p0: dict, p1: dict) -> tuple[list[str], list[str]]:
+    """Official URLs (one per host) get the Step 3 reading; `wayback:` candidates
+    get a lookup of their own that never feeds that reading."""
+    urls = [u for u in [p0.get("listed_url")] + (p1.get("all_urls") or []) if u]
+    seen, official, uncertain = set(), [], []
+    for u in urls:
+        k = kind_of(u, p0.get("official_urls"), p0.get("wayback_urls"))
+        if k == "official" and host(u) not in seen:
+            seen.add(host(u))
+            official.append(u)
+    for u in urls:
+        k = kind_of(u, p0.get("official_urls"), p0.get("wayback_urls"))
+        if (u in (p0.get("wayback_urls") or []) and k != "official"
+                and host(u) not in seen):
+            seen.add(host(u))
+            uncertain.append(u)
+    return official, uncertain
 
 
 def address_variants(address: str) -> list[str]:
@@ -745,6 +857,19 @@ def phase4(p0: dict) -> dict:
 
 def _page_lines(r: dict) -> list[str]:
     L = [f"### {r['url']}  _[{r['kind']}]_", ""]
+    if r["kind"] == "aggregator":
+        L.append("- **Aggregator: not usable as evidence (guideline §1.2.4).** Read "
+                 "for leads only; cite nothing from it.")
+    elif r["kind"] == "other":
+        L.append("- Not an official source (not the listed URL, not marked). Usable "
+                 "only as a reliable Step 5 source, e.g. a primary news report. If it "
+                 "is the POI's own page, add it under `Official URLs` and re-run.")
+    elif r["kind"] == "uncertain":
+        L.append("- Marked `wayback:` — uncertain ownership. Not official unless a "
+                 "capture shows the listed name or address (see Step 3).")
+    elif r["kind"] == "registry" and "opencorporates" in r["url"].lower():
+        L.append("- opencorporates indexes registries; cite the state / national "
+                 "registry record it points to.")
     if not r["usable"]:
         why = ("blocked" if r["blocked"] else f"HTTP {r['code'] or '?'}, nothing read")
         L.append(f"- **Not read ({why}).** Don't cite it. A 404 on the operator's own "
@@ -806,7 +931,7 @@ def write_report(run_dir: Path, run_id: str, p0, p1, rows, p3, p4) -> Path:
             L += _page_lines(r)
     else:
         L += ["No official page was fetched. Search for the official website and a "
-              "claimed social page, add them under Candidate URLs, and re-run. With "
+              "claimed social page, add them under Official URLs, and re-run. With "
               "none at all, Step 1 is Can't Verify.", ""]
 
     L += ["## Step 2 — Street imagery", ""]
@@ -847,9 +972,26 @@ def write_report(run_dir: Path, run_id: str, p0, p1, rows, p3, p4) -> Path:
             L += [f"  - {fmt_ts(p['first'])} {p['url']}" for p in w["location_pages"]]
         L.append(f"- Calendar: {w['calendar']}  ·  URL list: {w['url_list']}")
         L.append("")
+    if p3.get("uncertain_results") or (p3.get("uncertain") and not p3["ran"]):
+        L += ["### Uncertain sites (`wayback:`) — not part of the reading above", ""]
+    for w in p3.get("uncertain_results") or []:
+        L.append(f"#### {w['url']}")
+        L.append("")
+        L.append(f"- **Reading:** {w['reading']}")
+        for c in w["checked"]:
+            L.append(f"- {fmt_ts(c['ts'])}: address **{c['level']}**, name "
+                     f"{'exact' if c.get('name') else 'not exact'} — {c['url']}")
+        L.append(f"- Calendar: {w['calendar']}")
+        L.append("")
+    if not p3["ran"]:
+        L += [f"- {u} — look it up by hand: {WAYBACK}/web/*/{u}"
+              for u in p3.get("uncertain") or []]
+        if p3.get("uncertain"):
+            L.append("")
 
     L += ["## Step 4 — User reviews", ""]
-    walled = [u for u in (p1.get("skipped_walled") or []) if kind_of(u) == "review"]
+    walled = [u for u in (p1.get("skipped_walled") or [])
+              if kind_of(u, p0["official_urls"], p0["wayback_urls"]) == "review"]
     reviews = [r for r in others if r["kind"] == "review"]
     for r in reviews:
         L += _page_lines(r)
@@ -861,7 +1003,8 @@ def write_report(run_dir: Path, run_id: str, p0, p1, rows, p3, p4) -> Path:
           "§3.3.1.4).", ""]
 
     L += ["## Step 5 — Other reliable sources", ""]
-    for r in [r for r in others if r["kind"] in ("registry", "wayback")]:
+    for r in [r for r in others if r["kind"] in ("registry", "wayback", "other",
+                                                  "uncertain", "aggregator")]:
         L += _page_lines(r)
     L += ["- Priority: government business registry → primary news reporting → postal "
           "authority → official government maps (§3.3.1.5). Required when no other "
