@@ -53,7 +53,9 @@ in places. Carry nothing over without checking this table.
   `POI Closures Rating Tips.pdf` (4 pages). They add no new rules, but they show
   what reviewers mark wrong; the rules below carry them. **Ignore the workflow
   diagram in Rating Tips**: it is an old version with no Wayback step and "active
-  within the last 1 month". The guideline's diagram (p22) and 3 months are current.
+  within the last 1 month", under an old section number ("3.1.1", now 3.3). The
+  guideline's diagram (p22) and 3 months are current. Common Mistakes cites current
+  section numbers and has nothing outdated.
   The folder's copy of the guideline is identical to the one above.
 - Text extraction: `TELUS-TASKS/poi-closures-extracted/text.md`, one `## Page N`
   heading per PDF page. Page renders are in `poi-closures-extracted/pages/`. The
