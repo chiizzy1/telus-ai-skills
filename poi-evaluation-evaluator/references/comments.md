@@ -1,7 +1,11 @@
 # Comments (§11)
 
 Mandatory whenever research contradicts the listing, **and every time you rate
-`Can't Verify`** (§2.3, §11).
+`Can't Verify`** (§2.3, §11, p196).
+
+Also mandatory, whatever the rating, **whenever the POI has seasonal hours** (§10.3,
+p169): "Whenever you rate a POI with seasonal hours, add a note in the comment field to
+indicate that the POI has seasonal hours." That includes a `Correct` hours rating.
 
 ## What goes in
 
@@ -74,6 +78,12 @@ what the right value is. No hedging, no restating the rubric, no narrating your 
 > its contact page, and they disagree on Saturday. §10.1.1.2 directs Can't Verify where
 > a single schedule is contradicted within the official site.
 > https://example.com/ and https://example.com/contact
+
+**Hours `Correct` on seasonal hours:**
+
+> Hours match the official winter schedule (Oct 1–Apr 30, 10:00–16:00 daily), which is
+> in effect on the rating date. The POI has seasonal hours; summer hours are
+> 09:00–18:00. https://example.com/visit
 
 **Address `Incorrect` on an unverified extra component:**
 

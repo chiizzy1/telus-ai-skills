@@ -199,6 +199,11 @@ Shown for Conventional, Seasonal and Service Area. **Gone for Mobile.**
   Write it only after the search comes back empty.
 - **Hours come only from the official website or official social page** (§10.1.1). If
   hours exist only on Google or Yelp, enter `NA`.
+- **Unattended POIs** (transit stops, bike racks): no URL listed is `Not Provided`,
+  and the correction is `NA` even if a website exists (base §4.1 note, p39). A listed
+  URL that can't be confirmed would be `Can't Verify` in the base task; this variant
+  has no such option, so rate on the evidence you have and explain in the comment.
+  EV chargers are **not** unattended for URL purposes: their URL is mandatory (p43).
 - **URL without `Can't Verify`:** for a 503 or a maintenance page, judge whether the
   URL is the right official page from other evidence. Then rate Correct, Partially
   Correct or Incorrect, and note the downtime in the comment.

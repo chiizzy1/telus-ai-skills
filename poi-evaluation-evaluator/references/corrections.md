@@ -1,4 +1,4 @@
-# Corrections (§4.4, §5.3, §7.10, §8.3, §9.3, §10.7)
+# Corrections (§4.4, §5.3, §6.5, §7.10, §8.3, §9.3, §10.7)
 
 When a rating is not `Correct`, the tool opens a correction field for that question.
 Each field has its own format, and a reviewer checks it. A correction is the value
@@ -13,9 +13,10 @@ Check every string before handing it over:
 | Question | Correction opens on | Field type |
 |---|---|---|
 | URL | Partially Correct · Incorrect · Missing | Text, then a **Website Type** dropdown |
-| Name | Partially Correct · Incorrect | Text |
-| Pin | Approximate · Next Door · Wrong | Text, coordinates from the Pin Drop tool |
-| Phone | Incorrect · Missing | Text |
+| Name | Partially Correct · Incorrect (p63) | Text |
+| Address | Correct - Formatting Issue · Incorrect (p77) | Text, **Address from Official Source**. On Incorrect, the component checkboxes come first |
+| Pin | Approximate · Next Door · Wrong (p134) | Text, coordinates from the Pin Drop tool |
+| Phone | Incorrect · Missing (p140) | Text |
 | Category | Approximate · Incorrect · Missing | Dropdown of active categories |
 | Hours | Incorrect · Missing | One text box **per day of the week** |
 
@@ -33,21 +34,42 @@ Check every string before handing it over:
   enter exactly `NA`. That skips the Website Type question.
 - **Website Type** dropdown, when it appears: `Official Website` or `Official Social`.
 
-## Name (§5.3)
+## Name (§5.3, p63)
+
+The value is the name *"as it should appear to receive a Correct rating."*
 
 - Use the name as the **official website** shows it. If the site and the social page
   differ, the site wins. Never take it from a SERP or another non-official source.
-- **Only lower-case letters**: `ikea`, `mcdonald's`, `7-eleven`,
-  `new york marriott marquis`.
+- **Only lower-case letters**: `walmart`, `mcdonald's`, `7-eleven`, `ikea`;
+  `new york marriott marquis` (p65).
 - At most 65 characters, and it must not begin with `http`.
 - No abbreviations (`university of north carolina`, not `unc`).
-- No geographic qualifiers unless they are part of the brand (not
-  `best buy – downtown`).
-- No corporate structure (`Inc`, `LLC`, `Ltd`). No unnecessary parentheses or periods.
-  Single spaces only.
-- Use the brand's own language and script, as it is commonly used in the market.
+- No geographic qualifiers unless they are part of the official brand name (not
+  `mcdonald's – sunnyvale` or `best buy – downtown`). A required modifier that *is*
+  part of the name stays: `citibank cvs atm` (p65).
+- No corporate structure (`Inc`, `LLC`, `LLP`). No unnecessary parentheses or periods.
+  Correct spacing between words. No comments or research notes.
+- Language and script: *"Any official brand, chain, or business name in the region's
+  language or the official brand name commonly used in the market, even if it is not
+  in the language of the test locale, is acceptable."*
 
-## Pin (§7.10, §7.10.1)
+## Address (§6.5, p77)
+
+Opens on **Correct - Formatting Issue** and on **Incorrect**. The field is labelled
+*Address from Official Source*: *"Cut and paste the POI address, without additional
+edits, corrections or formatting."*
+
+- **No edits at all.** Don't abbreviate or expand: official `boulevard` stays
+  `boulevard`, official `blvd` stays `blvd`. Don't add or remove punctuation
+  (parentheses, periods).
+- If the official website and a social page differ, use the **website**. If one official
+  source shows the address in different ways, any of its versions is fine as long as
+  it points to the POI's physical location.
+- Never take it from a Search Results page, or from a source that is neither official
+  nor authoritative.
+- No comments or research sources in the field. It must not start with `http`.
+
+## Pin (§7.10, §7.10.1, p134)
 
 **Where to put the pin:**
 
@@ -70,7 +92,7 @@ lat/lng from the place card.
   landmarks visible in the user's screenshot. The **user** drops it and pastes the
   place card values back.
 
-## Phone (§8.3)
+## Phone (§8.3, pp140–141)
 
 E.164: `+`, then the country code (1–3 digits), then the subscriber number (at most
 12 digits). Remove all spaces and punctuation, and drop the domestic trunk `0`.
@@ -83,8 +105,14 @@ E.164: `+`, then the country code (1–3 digits), then the subscriber number (at
 | Canada | (416) 247-7678 | `+14162477678` |
 | Germany | (040) 50750 | `+494050750` |
 | France | +33 1 70 36 39 50 | `+33170363950` |
+| India | +91 22 6685 1010 | `+912266851010` |
+| Israel | +972 3-972-3333 | `+97239723333` |
 | Italy | +39 0665951 | `+390665951` (Italy **keeps** its leading 0) |
 | Japan | 03-5757-8111 | `+81357578111` |
+| Netherlands | +31 20 794 0800 | `+31207940800` |
+| Palestine | +970 2 294 1948 | `+97022941948` |
+| Russia | +7 495 933-66-66 | `+74959336666` |
+| Spain | +34 913 21 10 00 | `+34913211000` |
 | Australia | +61 2 9667 9111 | `+61296679111` |
 | Taiwan | +886-3-3982194 | `+88633982194` |
 
@@ -97,15 +125,18 @@ E.164: `+`, then the country code (1–3 digits), then the subscriber number (at
 ## Category (§9.3)
 
 Pick the **best fit** from the dropdown, and read the category's description in the
-Category Reference List before choosing. If the POI is a mix, lead with what its name
-leads with. Shangri-la Chinese & Japanese Restaurant → `dining ➡ restaurant ➡ asian
-cuisine ➡ chinese cuisine`.
+Category Reference List before choosing. If official sources and reviews still leave two categories
+equally good, use the first category keyword in the name (§9.1.2 rule 4, p145).
+Shangri-la Chinese & Japanese Restaurant, menu roughly divided → `dining ➡ restaurant ➡
+asian cuisine ➡ chinese cuisine`.
 
 ## Hours (§10.7)
 
 **Which hours to use:** for restaurants, the dining room, drive-thru, take-away or
 curbside hours, never delivery. For hotels, lobby hours, never reception desk hours.
-For pharmacies, main or pharmacy hours, never the photo counter. For gyms, member
+For pharmacies, main-store or pharmacy-counter hours, never photo, pickup, money or
+passport services; for a pharmacy inside a non-pharmacy store (Walmart), the counter
+hours, never the parent store's (pp173–174). For gyms, member
 access hours rather than staffed reception hours.
 
 **Format, one box per day.** Fill **all seven days**, even when only one day was wrong.

@@ -22,8 +22,10 @@ How to tell a claimed page from an unclaimed one:
 | URL | Custom extension, usually the POI's name — `facebook.com/LaTaqSF` | Random digits — `facebook.com/pages/Equine-Calculator/857469375913?ref=ts` |
 | Prompts | No "Claim this Page" link | "Is this your business?" present |
 
-> **Do not log in.** Use only what is visible logged out. If a page requires a login,
-> it cannot be used as an official source.
+> **Do not log in.** p18: *"You should not be logged into your social media accounts. If
+> a social media page requires a login, you may use any information that is visible
+> without logging in, otherwise the official social media page should not be used."*
+> A login wall does not disqualify the page. What shows before the wall still counts.
 
 ## Tier 2 — Authoritative (§2.1.3)
 
@@ -61,7 +63,12 @@ drive available, and look from several positions — different roads and lanes, 
 kerbside lane often shows the clearest storefront while the opposite lane may carry a
 more recent capture. **Historical imagery can support an inference of closure**: a POI
 visible at the address in older imagery and absent from newer imagery suggests it is no
-longer active (§3.2.1.2.3).
+longer active (§3.2.1.2.3, p34). For State, imagery within one year is Step 4 of the
+closure procedure (p33): it applies when no official source, reliable source or recent
+review exists. See `validity.md`.
+
+SERP user reviews are not crowdsourced review sites and do not count (p34). Open the
+review site itself.
 
 ## Category exceptions (§2.2)
 
@@ -71,6 +78,11 @@ longer active (§3.2.1.2.3).
 | **Bike share** | Consensus across multiple street imagery resources; where the market has only one, use what is available |
 | **Bus stops** | Names are often a road, intersection or place name. **Check the category** when the name looks like an address — `2138 Shopiere Rd` is a bus stop |
 | **In-store kiosks** | Treat as POIs within POIs; confirm through the kiosk's official site or the host POI's |
+
+For **eligibility**, §3.1.2 (p26) adds six research exceptions: housing complexes, bus
+stops, doctors on a hospital's site, mall or airport tenants in the parent's official
+directory, schools, and landmarks. Each routes to `Conventional POI`. The table is in
+`validity.md`.
 
 ## The verification standard
 

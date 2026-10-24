@@ -1,6 +1,6 @@
 ---
 name: poi-evaluation-evaluator
-description: Evaluate TELUS POI Evaluation tasks. Use when rating a single POI listing across Validity (Eligibility and State), URL, Name, Address, Pin, Phone, Category and Hours; when the task shows one listing with a name, address, coordinates, phone, URL, category string and weekly hours; or when the task mentions Conventional POI, Service Area, Mobile POI, OK Without, Next Door, Approximate category, or a category string with arrow delimiters.
+description: Evaluate TELUS POI Evaluation tasks. Use when rating a single POI listing across Validity (Eligibility and State), URL, Name, Address, Pin, Phone, Category and Hours; when the task shows one listing with a name, address, coordinates, phone, URL, category string and weekly hours; or when the task mentions Conventional POI, Service Area, Mobile POI, OK Without, Next Door, Approximate category, or a category string with ! or arrow delimiters.
 ---
 
 # TELUS POI Evaluation Evaluator
@@ -46,7 +46,7 @@ Permanently Closed.
 ## Source Hierarchy
 
 1. The rendered official PDF page: `TELUS-TASKS/POI Evaluation/POI Evaluation.pdf`
-   (209 pages), including its tables, screenshots, and labels.
+   (213 pages, October 2026 edition), including its tables, screenshots, and labels.
 2. The current task UI and any visible task-specific instructions.
 3. `TELUS-TASKS/poi-extracted/text.md` as a search and navigation aid only.
 4. This skill's reference files.
@@ -143,24 +143,25 @@ among them is disregarded entirely.
 
 ## Rules that decide cases, and are easy to get backwards
 
-- **Category has an `Approximate` band.** An accurate-but-overly-broad category is
-  `Approximate`, not `Correct` (§9.1). Maps has no such band. This is the divergence
+- **Category has an `Approximate` band.** An accurate category that is overly broad, too specific or only a partial fit is
+  `Approximate`, not `Correct` (§9.1, p144), when the list holds a better fit. Maps has no such band. This is the divergence
   that produced a wrong answer on a live assessment.
 - **Website beats social media on conflict** (§10.1.1.2), and website beats user
   reviews. Maps treats a claimed social account as a peer of the site; POI does not.
 - **A correct social page is `Incorrect` when an official website exists** (§4.1) —
   because the site should have been prioritised. A right answer in the wrong tier.
 - **A social page not updated within 12 months is `Incorrect`,** not `Can't Verify`.
-- **`Can't Verify` on URL means temporary downtime** — a 503 or maintenance page. A
+- **`Can't Verify` on URL means temporary downtime** (a 503 or maintenance page), or a URL listed for an unattended POI that cannot be confirmed either way (p39). A
   404 is `Incorrect`. Do not use `Can't Verify` for "I could not reach it."
 - **URL homepage-vs-location-page is conditional both ways.** A parent homepage is
   `Partially Correct` **only if** a location-specific page exists. If the chain has
   none, the main page is `Correct`. Go and check for the location page — the answer
   turns entirely on whether it exists.
-- **Extra listing information must be verified, not assumed** (§6.1). A suite number
-  the operator never publishes and no authoritative source confirms makes the address
-  `Incorrect`, not `Correct - Formatting Issue`. `Formatting Issue` is for data that
-  is *superfluous but true*.
+- **Extra listing information must be verified, not assumed** (§6.1, p67). For a POI
+  without an expected address (§6.3), an unconfirmed extra component is `Can't Verify`
+  or `Incorrect` (pp72–73). For other POIs this skill rates an unconfirmed suite
+  `Incorrect` (its own inference; see `references/address.md`), never
+  `Correct - Formatting Issue`, which is for data that is *superfluous but true*.
 - **A pin is rated on its own.** §7.1 states the pin rating must not be influenced by
   the address or any other field. A pin can be `Perfect` while the address is wrong.
 - **`OK Without` is a research finding.** It asserts the POI *has* no website, phone,
@@ -173,7 +174,8 @@ among them is disregarded entirely.
 ## Corrections
 
 Most ratings other than `Correct` open a correction field. Each field has a strict
-format: names in lower case, phone in E.164, pin from the tool's Pin Drop with six
+format: names in lower case, address cut and pasted unedited from the official
+source, phone in E.164, pin from the tool's Pin Drop with six
 decimals, hours one box per day. The rules are in `references/corrections.md`. A
 correction holds only the value. Sources go in the comment.
 
@@ -192,8 +194,8 @@ practice. Examples and the house style are in `references/comments.md`.
 1. Did the recon run, and did you read its output rather than the summary line?
 2. Eligibility: did you check the *structure type* for Home Based, and *whether the
    POI travels* for Service Area and Mobile?
-3. State: for a suspected closure, did you work §3.2.1.2.1's three steps in order —
-   official, then authoritative/reliable, then a recent-review count?
+3. State: for a suspected closure, did you work §3.2.1.2.1's four steps in order —
+   official, then authoritative/reliable, then a recent-review count, then recent street or online imagery (p33)?
 4. Did you confirm whether a **location-specific page** exists before rating URL?
 5. Is the social page you relied on **claimed** and **updated within 12 months**?
 6. Name: did you check every name the location uses for *itself*, including its own
