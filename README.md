@@ -16,6 +16,7 @@ Included skills:
 - `close-variants-evaluator`
 - `search-ads-relevance`
 - `maps-search-evaluator`
+- `search-geo-evaluator`
 - `related-results-evaluation-evaluator`
 - `maps-ads-offensiveness-evaluator`
 - `broad-match-evaluator`

@@ -1,0 +1,4 @@
+interface:
+  display_name: "TELUS Search Geo Evaluator"
+  short_description: "Decide maps location intent and rate navigational and relevance"
+  default_prompt: "Use $search-geo-evaluator to evaluate this TELUS Search Geo task: decide maps location intent, answer the navigational question and rate relevance."

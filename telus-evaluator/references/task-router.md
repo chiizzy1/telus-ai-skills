@@ -237,6 +237,25 @@ Do not use the Search SBS labels (Highly Satisfying / Satisfying / Somewhat Sati
 
 Do not confuse this with Related Results Evaluation, which rates a single query-result pair on Relevance alone with no pins, viewport or accuracy fields.
 
+### Search Geo
+
+Use `search-geo-evaluator` (read `../../search-geo-evaluator/SKILL.md`).
+
+Task template: `TELUS-TASKS/task-templates/search-geo.md`.
+
+Signals:
+
+- The task panel says "Please use the dedicated Search Geo Guidelines as first resource". This is the deciding signal.
+- A query and the user's location on a map, with **no viewport and no viewport age**.
+- "Is there a Navigational Result for this Query?" and Relevance only, after the rater decides maps location intent. No Name, Address or Pin Accuracy.
+- Result cards with a name, address, `Classification` and an aerial image.
+- A result reading "I couldn't find any places matching…".
+- Spoken-style queries ("call…", "directions to…", "on my route") or a category plus feature (`[hotels - pool]`, `[Restaurants - Seafood]`).
+
+Guideline source: `TELUS-TASKS/search geo/search geo pdf.pdf` (May 2021; searchable extraction: `TELUS-TASKS/search-geo-extracted/text.md`).
+
+Do not confuse this with the Maps Search "Search Relevance" task type, which also rates relevance only. A viewport rules Search Geo out, but a missing viewport alone doesn't prove it, because Maps Search has its own missing-viewport case. The task UI makes the Search Geo Guidelines the first resource and the Maps Search Guidelines the place for further questions.
+
 ### POI Evaluation
 
 Use `poi-evaluation-evaluator` (read `../../poi-evaluation-evaluator/SKILL.md`).
