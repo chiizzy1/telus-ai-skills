@@ -70,4 +70,4 @@ Only if the UI shows one. It needs a comment whatever the rating (Maps Search p1
 - `Feature not found, so Bad.` No evidence means **assume it has it**. `Bad` requires evidence the feature is absent.
 - `Yelp says Amenities: no outdoor seating.` On an unclaimed page, that section can't be used.
 - `Google reviews mention a pool.` Reviews from search engines and mapping providers are banned.
-- Mentioning a viewport. There isn't one.
+- Mentioning a viewport, unless a fresh one shaped the rating. A stale viewport plays no part.

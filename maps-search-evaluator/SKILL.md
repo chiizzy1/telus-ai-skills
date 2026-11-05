@@ -1,6 +1,6 @@
 ---
 name: maps-search-evaluator
-description: Evaluate TELUS Maps Search Evaluation tasks. Use when rating map search results for Relevance, Name/Category Accuracy, Address Accuracy, and Pin Accuracy; when the task shows a query, viewport, user location, and result pins on a map; or when the task mentions Search 2.0, Search Relevance, navigational result, PERMANENT_CLOSURE, or viewport age (fresh/stale). Not Search Geo, whose task panel names the Search Geo Guidelines.
+description: Evaluate TELUS Maps Search Evaluation tasks. Use when rating map search results for Relevance, Name/Category Accuracy, Address Accuracy, and Pin Accuracy; when the task shows a query, viewport, user location, and result pins on a map; or when the task mentions Search 2.0, Search Relevance, navigational result, PERMANENT_CLOSURE, or viewport age (fresh/stale). Not Search Geo, whose header gives Search Geo as the Task Type and whose panel names the Search Geo Guidelines.
 ---
 
 # TELUS Maps Search Evaluator
@@ -43,11 +43,11 @@ The extraction loses table cells, labels, and layout in places. It locates conte
   If the task in front of you is a single listing with no query, stop and use
   `../poi-evaluation-evaluator/SKILL.md` — it carries POI's own scales, and its
   `references/maps-vs-poi.md` maps every divergence between the two families.
-- **Search Geo looks like a relevance-only Maps task and isn't.** If the task panel says
-  to use the Search Geo Guidelines (no viewport or viewport age, navigational question and
-  Relevance only), stop and use `../search-geo-evaluator/SKILL.md`. It rates bare product
-  queries `Bad` for no maps intent, which this skill does not. A missing viewport alone
-  doesn't mean Search Geo: this guideline has its own missing-viewport rows.
+- **Search Geo looks like a relevance-only Maps task and isn't.** If the header reads
+  `Task Type: Search Geo` or the panel says to use the Search Geo Guidelines, stop and use
+  `../search-geo-evaluator/SKILL.md`, even if a viewport age such as STALE also shows. It
+  rates bare product queries `Bad` for no maps intent, which this skill does not. A missing
+  viewport alone doesn't mean Search Geo: this guideline has its own missing-viewport rows.
 
 > **Output goes in the chat response only.** Task files and every other file in the workspace are READ-ONLY input. Never edit them, never write results into them, and never create scratch or working files. Present the complete result in chat using the Output Template below.
 

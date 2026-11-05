@@ -1,6 +1,6 @@
 ---
 name: search-geo-evaluator
-description: Evaluate TELUS Search Geo tasks (Maps Search Geo rating, Search Geo Guidelines, May 2021). Use when the task panel says "Please use the dedicated Search Geo Guidelines as first resource"; when a task shows a query and a user location on a map with no viewport or viewport age and has only "Is there a Navigational Result for this Query?" and Relevance, after you decide maps location intent; or when a result reads "I couldn't find any places matching". Queries are often spoken-style ("call", "directions to", "on my route") or a category plus feature ([hotels - pool]). NOT Maps Search Evaluation, which has a viewport and data accuracy fields, and NOT Related Results, which has one query-result pair and no navigational question.
+description: Evaluate TELUS Search Geo tasks (Maps Search Geo rating, Search Geo Guidelines, May 2021). Use when the task header gives Search Geo as the Task Type or the panel says "Please use the dedicated Search Geo Guidelines as first resource", even if a viewport age such as STALE also shows; when a task names neither but shows a query and a user location with no viewport and has only "Is there a Navigational Result for this Query?" and Relevance, after you decide maps location intent; or when a result reads "I couldn't find any places matching". Queries are often spoken-style ("call", "directions to", "on my route") or a category plus feature ([hotels - pool]). NOT Maps Search Evaluation, whose Task Type is Search 2.0 or Search Relevance, and NOT Related Results, which has one query-result pair and no navigational question.
 ---
 
 # TELUS Search Geo Evaluator
@@ -13,7 +13,7 @@ Search Geo needs three decisions. You make the first, and the UI asks the last t
 2. **Is there a Navigational Result for this Query?** `Yes` or `No`, once per query.
 3. **Relevance** of each result: `Navigational` · `Excellent` · `Good` · `Acceptable` · `Bad`.
 
-You do not rate Name, Address or Pin Accuracy (p3). The map shows the user's location at the time the query was issued. You do not get a viewport or a viewport age (p3).
+You do not rate Name, Address or Pin Accuracy (p3). The map shows the user's location at the time the query was issued. The guideline says you won't see a viewport or viewport age (p3), but live tasks can show one: see *A Viewport on a Search Geo Task*.
 
 No intent ends the task quickly: answer `No`, rate every result `Bad`, write the comment, move on (p3, p41, p45).
 
@@ -50,16 +50,26 @@ The PDF also says the query-level Navigational result and relevance ratings are 
 
 | The task shows | Task | Skill |
 |---|---|---|
-| A panel naming the Search Geo Guidelines. Query, user location, results, **no viewport**, the navigational question and Relevance only | **Search Geo** | this one |
-| Query, user location **and viewport (fresh/stale)**, often Name, Address and Pin fields | Maps Search Evaluation | `../maps-search-evaluator/SKILL.md` |
+| **`Task Type: Search Geo`** in the header, or a panel naming the Search Geo Guidelines. Query, user location, results, the navigational question and Relevance only | **Search Geo** | this one |
+| **`Task Type: Search 2.0` or `Search Relevance`**. Query, user location and viewport, often Name, Address and Pin fields | Maps Search Evaluation | `../maps-search-evaluator/SKILL.md` |
 | One query, one POI result, no navigational question | Related Results | `../related-results-evaluation-evaluator/SKILL.md` |
 | One listing, no query | POI Evaluation | `../poi-evaluation-evaluator/SKILL.md` |
 
-**A viewport rules Search Geo out.** It's a purple box on the map; purple dots are not a viewport. A box with no fresh/stale label is still a viewport: stop, route to Maps Search and tell the user the age is missing. If the panel names Search Geo and a box also shows, stop and ask.
+**The header or panel decides, not the viewport.** `Task Type: Search Geo` or a panel naming the Search Geo Guidelines means this skill, even when a viewport or viewport age also shows. p3 says you won't see one, but the live tool can show `Viewport Age: STALE` on a Search Geo task (seen November 2026). That isn't a rubric conflict, so don't stop to ask about it.
 
-**No viewport alone doesn't prove Search Geo**, because Maps Search has its own missing-viewport case. The task panel naming the Search Geo Guidelines decides. If neither settles it, ask. Maps Search's "Search Relevance" task type also rates relevance only, so a relevance-only UI proves nothing.
+**If nothing names the task, ask.** Neither a missing viewport nor a relevance-only UI proves Search Geo: Maps Search has its own missing-viewport case, and its "Search Relevance" type also rates relevance only.
 
 **If the UI offers a label that isn't in the Rating Key below, stop and ask for the right guideline.** Don't explain it away and don't answer with a disclaimer. The one exception is the Maps checkboxes `Business/POI is closed or does not exist` and `Result name/title is in unexpected language or script`, and a `PERMANENT_CLOSURE` status. This guideline doesn't mention them. If they appear, follow `../maps-search-evaluator/references/result-level-issues.md` and say the rule came from Maps Search.
+
+## A Viewport on a Search Geo Task
+
+A viewport is a purple box on the map; purple dots are not a viewport. A modifier in the query overrides any viewport. With no modifier:
+
+| The task shows | Location intent | Effect |
+|---|---|---|
+| No viewport | The user | As the guideline describes |
+| `Viewport Age: STALE` | The user. Maps Search says to consider only the user location, inside or outside the box (p41) | **None. Rate exactly as with no viewport.** If the user location is missing, the stale viewport is the intent |
+| `FRESH`, or a viewport with no age | Search Geo is silent, so this is a further question for Maps Search: use `../maps-search-evaluator/references/user-intent.md` → the location-intent table, including its fresh-viewport distance rules | Judgment. Flag it, because the guideline didn't expect this. Ask for the Show All frame if you can't tell whether the user is inside |
 
 ## Quality Gate
 
@@ -147,7 +157,7 @@ The guideline leaves some shapes open, such as `[where to buy love seats]`, bare
 
 **Don't answer `Yes` from the query's wording.** A chain plus a street "may suggest the user is looking for a unique location" until research finds two branches on it (p17).
 
-Search Geo gives no answer for other shapes. Use `../maps-search-evaluator/references/rating-contract.md` → *Query level*, and say the answer came from Maps Search. Where a row there turns on the viewport (`[1600 pennsylvania ave]`), read the user's location instead. Coordinate queries are rated by a 50 m rule with no `Navigational` rating. Maps Search gives no worked query-level answer for them, so answer `No` and flag it as the Maps skill's reading: `../maps-search-evaluator/references/query-family-playbook.md` → *Coordinate and "My Location" Queries*. A place name shared by several real places follows *Multiple Query Interpretations* in the same file, and this beats the one-place routing row. If no reading dominates, answer `No`, rate the one closest to the user `Excellent` and the others as secondary: `Good`, User Intent, plus Distance/Prominence if distance also drives it (this skill's reading). A named place that doesn't exist has no possible navigational result, so it's `No`.
+Search Geo gives no answer for other shapes. Use `../maps-search-evaluator/references/rating-contract.md` → *Query level*, and say the answer came from Maps Search. Where a row there turns on the viewport (`[1600 pennsylvania ave]`), read the user's location instead, unless a fresh viewport shows. Coordinate queries are rated by a 50 m rule with no `Navigational` rating. Maps Search gives no worked query-level answer for them, so answer `No` and flag it as the Maps skill's reading: `../maps-search-evaluator/references/query-family-playbook.md` → *Coordinate and "My Location" Queries*. A place name shared by several real places follows *Multiple Query Interpretations* in the same file, and this beats the one-place routing row. If no reading dominates, answer `No`, rate the one closest to the user `Excellent` and the others as secondary: `Good`, User Intent, plus Distance/Prominence if distance also drives it (this skill's reading). A named place that doesn't exist has no possible navigational result, so it's `No`.
 
 Answer from the real world. It follows from p44's "real-world result", though no worked example shows it, that a correct `Yes` stands even when the place wasn't returned or the result was "I couldn't find". p21–22 print no navigational answer.
 
@@ -181,7 +191,7 @@ Rules around the table:
 - **Unique POI:** the intent may be clear wherever the user is (`[san francisco zoo]` from Las Vegas, p5), so distance from the user doesn't demote the place itself. `[hunstville string shop]` is about an hour away and still clear.
 - **Not unique:** "Be sure to consider user location" (p5). The closest to the user is the most likely intent (`[give me directions to McDonald's]`, p23), "those closest" where there are several (`[Find the number for meals on wheels]`, p25). A query about hours or a menu with no location is "any … close to the user" (`[Is Best Buy open on Christmas]` p24, `[Does McDonald's have soup on their menus]` p40).
 - **"On my route" or "on the way"**, for a POI or a category: route and destination are unknown, so any instance near the user (p23–24).
-- **How far is too far:** Search Geo gives no scale. Use `../maps-search-evaluator/references/relevance.md` → *Distance*, measuring from the user. Maps has no worked no-viewport ladder, so its viewport ladders set the scale only: the closest group `Excellent`, a bit farther `Good`, even farther `Acceptable`, significantly farther with many closer results `Bad`, all Distance/Prominence. Category queries group by significant increases in distance and aren't demoted just because something is closer. The `[Food]` and `[art]` stale-viewport examples there are the nearest shape, since the user sets the intent in those too. Flag a borderline step as judgment. The viewport protections don't apply here (`references/maps-boundary.md`).
+- **How far is too far:** Search Geo gives no scale. Use `../maps-search-evaluator/references/relevance.md` → *Distance*, measuring from the user. Maps has no worked no-viewport ladder, so its viewport ladders set the scale only: the closest group `Excellent`, a bit farther `Good`, even farther `Acceptable`, significantly farther with many closer results `Bad`, all Distance/Prominence. Category queries group by significant increases in distance and aren't demoted just because something is closer. The `[Food]` and `[art]` stale-viewport examples there are the nearest shape, since the user sets the intent in those too. Flag a borderline step as judgment. The viewport protections apply only when a fresh viewport shows (`references/maps-boundary.md`).
 
 ## Research Gate
 
@@ -193,16 +203,16 @@ Do not rate a query with intent until you have checked the real world. "Always r
 python3 telus-ai-skills/maps-search-evaluator/scripts/maps_recon.py <task>.json
 ```
 
-Search Geo has no viewport, so set these values:
+Set these values:
 
 | Field | Value | Why |
 |---|---|---|
-| `viewport_age` | `"STALE"` | The script's route to "the user is the location intent". It's a technical stand-in, and you don't report it as a viewport |
+| `viewport_age` | The age shown. If none shows, `"STALE"` | `STALE` is the script's route to "the user is the location intent". With no viewport it's a technical stand-in, and you don't report it as a viewport |
 | `user` | The user's `lat,lng` | If the task shows only a place name, geocode it and say so in the evidence line. The script needs coordinates to rank candidates |
-| `user_in_viewport` | `false` | Not used on this route |
+| `user_in_viewport` | `false`, unless `FRESH` shows: then inside or outside, plus `viewport_coords` if outside | Not used on the `STALE` route. The script refuses `FRESH` without it |
 | `explicit_location` + `intent_coords` | The modifier and its coordinates | When the query pairs what it wants with a locality, street or address (`[Aldi waco tx]`, `[Tim Hortons on Vanborn Road]`), or is a full address. Leave null for a bare street or partial address, which is ranked from the user, and for a place the query negates |
 | `candidate_terms` | The chain name, or category words | Without it, Phase 3 is empty |
-| `results[].url` / `url_unavailable` | The result's page, or a reason | The script refuses a BUSINESS result with neither. The cards may show no URL, so search for the page first |
+| `results[].url` / `url_unavailable` | The result's page, or a reason | The script refuses a BUSINESS result with neither. The cards may show no URL, so search for the page first. Never guess a host: a wrong one comes back blocked and costs a re-run |
 | `results[].coords` | The pin's `lat,lng`, otherwise geocode the address and say so | Never text such as "not available", which crashes the script. `null` leaves the result out of the ranking |
 | `results[].type` | `BUSINESS` or `ADDRESS` | Blank counts as BUSINESS |
 | An "I couldn't find" result | `"name": "no-results message"`, `"type": "ADDRESS"`, no coords | A blank type counts as BUSINESS, and the script refuses it for having no URL |
@@ -221,7 +231,7 @@ Four rules the script can't enforce:
 1. **Read the saved page, never the status code.** A `200` on a parked domain is evidence of nothing.
 2. **A search snippet is not proof.** Automated answers on a results page are banned outright for features (p31).
 3. **Cite nothing you did not open.** Claiming a check you didn't perform is the quality gate's critical failure.
-4. **Batch your lookups.** Send independent checks together in one message.
+4. **Batch your lookups, through the scripts.** Put follow-up pages in `extra_urls` and re-run, or use `../tools/check_urls.py`, rather than one-off fetches. They save what they read, and they get through pages that one-off fetches can't. Send independent checks together in one message.
 
 Feature checks have a ladder and stop rule, and food-type checks go to the menu: `references/feature-research.md`. Many of those sources block the script, so **the template asks the user to read Yelp and similar pages**. Treat what they paste as evidence and say it came from them.
 
@@ -257,7 +267,7 @@ Use the form in `references/comment-examples.md`. Re-read it just before writing
 
 State each of these in the output. On a no-intent query, confirm points 1–3, 5, 11–14; the rest don't apply.
 
-1. Task panel names Search Geo and no viewport is shown, or the user confirmed the task; not a Maps Search task.
+1. Task Type or panel names Search Geo, or the user confirmed the task; any viewport shown is handled per *A Viewport on a Search Geo Task*.
 2. Query understood, including research, the spoken test or name correction where needed.
 3. Intent decided, with the matching example named or "no worked example matches".
 4. Query family and expected real-world result(s) stated before looking at the results.
@@ -265,7 +275,7 @@ State each of these in the output. On a no-intent query, confirm points 1–3, 5
 6. Recon run; RUN ID and Phase 3 table quoted; for a chain, branch count taken from the locator.
 7. Location modifier row named, or "no modifier".
 8. Feature queries: ladder started at the top, no lower rung used while a higher one was unread, stopped at the first evidence, no banned source, dates checked. Restaurant + type: online menu checked, or why not.
-9. Each result rated individually; no viewport protection used, and ladders used only for scale.
+9. Each result rated individually; no viewport protection used unless a fresh viewport shows, and ladders used only for scale.
 10. `Navigational` used only if the question was `Yes`, and only for that one place.
 11. Every `Good` or lower carries a comment, and a demotion label unless the guideline names none and the UI doesn't ask.
 12. No Name, Address or Pin rating produced.
@@ -283,6 +293,7 @@ Put every task-facing comment in backticks so it can be pasted as one block. Dro
 **Maps Location Intent**: [Yes / No] — [why, naming the example]
 **Expected Result(s)**: [what the real world says, or None]
 **Location Modifier**: [general / specific + the table row, or none]
+**Viewport**: [none / stale, ignored / fresh, with how it was handled]
 **Navigational Result?**: [Yes / No] — [why]
 **Research**: [RUN ID and Phase 3 table]
 **Evidence Limitations**: [none, or what could not be verified]
@@ -325,6 +336,6 @@ No intent is short:
 | `../maps-search-evaluator/references/rating-contract.md` | The query-level table and which demotion label applies |
 | `../maps-search-evaluator/references/query-family-playbook.md` | Coordinates, a place name with several readings, routing with one place, a business named after a place, or a chain with few or no branches inside a modifier |
 | `../maps-search-evaluator/references/result-level-issues.md` | A closure or language checkbox, or a `PERMANENT_CLOSURE` status |
-| `../maps-search-evaluator/references/user-intent.md` | Only its row for a viewport missing entirely |
+| `../maps-search-evaluator/references/user-intent.md` | A fresh viewport shows. Otherwise only its stale and missing-viewport rows |
 
 **Tool:** `../tools/maps_distance.py` computes straight-line distance. It informs a rating and never decides one.

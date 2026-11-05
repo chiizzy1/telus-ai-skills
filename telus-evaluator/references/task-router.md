@@ -245,8 +245,8 @@ Task template: `TELUS-TASKS/task-templates/search-geo.md`.
 
 Signals:
 
-- The task panel says "Please use the dedicated Search Geo Guidelines as first resource". This is the deciding signal.
-- A query and the user's location on a map, with **no viewport and no viewport age**.
+- The header reads `Task Type: Search Geo`, or the task panel says "Please use the dedicated Search Geo Guidelines as first resource". These are the deciding signals.
+- A query and the user's location on a map. The guideline says there's no viewport, but live tasks can show one, such as `Viewport Age: STALE`.
 - "Is there a Navigational Result for this Query?" and Relevance only, after the rater decides maps location intent. No Name, Address or Pin Accuracy.
 - Result cards with a name, address, `Classification` and an aerial image.
 - A result reading "I couldn't find any places matching…".
@@ -254,7 +254,7 @@ Signals:
 
 Guideline source: `TELUS-TASKS/search geo/search geo pdf.pdf` (May 2021; searchable extraction: `TELUS-TASKS/search-geo-extracted/text.md`).
 
-Do not confuse this with the Maps Search "Search Relevance" task type, which also rates relevance only. A viewport rules Search Geo out, but a missing viewport alone doesn't prove it, because Maps Search has its own missing-viewport case. The task UI makes the Search Geo Guidelines the first resource and the Maps Search Guidelines the place for further questions.
+Do not confuse this with the Maps Search "Search Relevance" task type, which also rates relevance only. Maps Search's Task Type reads Search 2.0 or Search Relevance. A viewport doesn't rule Search Geo out, and a missing viewport alone doesn't prove it, because Maps Search has its own missing-viewport case. The task UI makes the Search Geo Guidelines the first resource and the Maps Search Guidelines the place for further questions.
 
 ### POI Evaluation
 

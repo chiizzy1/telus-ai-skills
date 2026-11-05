@@ -35,14 +35,14 @@ From `../../maps-search-evaluator/references/`:
 - `decided-cases.md`: lack of connection (`[costco]` → Costco Gasoline is `Bad`), and the distance ladders, for scale.
 - `rating-contract.md`: the query-level table and the demotion-label table.
 - `query-family-playbook.md`: coordinate and "my location" queries (50 m rule, no `Navigational` rating, navigational `No` as the Maps skill's reading), multiple query interpretations, routing with one place, businesses named after a place, chains with few or no branches inside a modifier.
-- `user-intent.md`: its row for a viewport missing entirely with the user present: the user sets location intent.
+- `user-intent.md`: its rows for a stale viewport and for a viewport missing entirely with the user present, where the user sets location intent. Its fresh-viewport rows apply only if the task shows a fresh viewport.
 - `result-level-issues.md`: only if the UI shows a closure or language checkbox, or a `PERMANENT_CLOSURE` status.
 
 When you rate relevance, assume the result exists and its displayed data is correct (Maps Search). Ignore result order and don't demote duplicates (Maps Search).
 
 ## What does not carry over
 
-**Everything that depends on having a viewport.** Search Geo has none (p3).
+**Everything that depends on a fresh viewport, unless one shows.** p3 says no viewport appears, but live tasks can show one, such as `Viewport Age: STALE`. A stale viewport changes nothing, because Maps Search ignores it in favour of the user. The table below holds for a stale viewport or none. If a fresh viewport shows, Maps Search's rules do apply: see SKILL.md → *A Viewport on a Search Geo Task*.
 
 | Maps rule | Here |
 |---|---|
@@ -54,7 +54,7 @@ When you rate relevance, assume the result exists and its displayed data is corr
 | Query-level rows that turn on the viewport (`[1600 pennsylvania ave]`) | Read the user's location for the viewport |
 | `Show All` screenshot to settle user vs viewport | Not needed |
 
-Using the user as the intent when no modifier exists follows from the examples: `[Italian restaurants]` is "near the user's location" (p26), and `[give me directions to McDonald's]` is "closest to the user" (p23). It's also Maps' own row for no viewport, which is why the recon runs as `STALE`. Worked ladders that assume a fresh viewport (`[pizza]`, `[whole foods]`) still give the **scale**, measured from the user.
+Using the user as the intent when no modifier exists follows from the examples: `[Italian restaurants]` is "near the user's location" (p26), and `[give me directions to McDonald's]` is "closest to the user" (p23). It's also Maps' own row for no viewport and for a stale one, which is why the recon runs as `STALE`. Worked ladders that assume a fresh viewport (`[pizza]`, `[whole foods]`) still give the **scale**, measured from the user.
 
 **Data accuracy.** No Name, Address or Pin ratings (p3). Skip the Maps skill's USPS gate, pin rules, Search 2.0 state, and the comment rules for pins and corrections.
 
@@ -90,6 +90,7 @@ A no-intent result that shows no rating field isn't a question at all: rate only
 
 Worth knowing when you cite it. The imagery mismatch and the booking-site entries can affect a rating; see `feature-research.md`.
 
+- **The live tool differs from p3.** p3 says "you will not see a viewport or viewport age", and a live Search Geo task showed `Viewport Age: STALE` (November 2026). Trust the screen.
 - **Numbering repeats.** Two sections are numbered 2.10.1.2: claimed social pages (p28) and claimed review sites (p29). Cite the page too.
 - **Research order.** p31 says "If official sources are not available, look for claimed crowdsourced user review pages" and doesn't name social pages separately. p27's order governs.
 - **Imagery lists differ** between p31 and the worked tables.
