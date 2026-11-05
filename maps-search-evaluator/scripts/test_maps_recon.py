@@ -366,6 +366,42 @@ def test_phase4(d: Path) -> None:
           "bare 'closed' must never match")
 
 
+def test_phase3_candidates() -> None:
+    print("phase3 keeps other branches of a returned chain")
+    results = [{"n": 1, "name": "Starbucks", "coords": "37.7900,-122.4200"}]
+    check("same name, same spot is the returned result",
+          m._is_returned("Starbucks", 37.79001, -122.42001, results))
+    check("same name, a branch elsewhere is not the returned result",
+          not m._is_returned("Starbucks", 37.7600, -122.4400, results))
+    check("different name at the same spot is not the returned result",
+          not m._is_returned("Peet's Coffee", 37.79001, -122.42001, results))
+    check("a returned name longer than the candidate's still matches",
+          m._is_returned("Kate Spade", 40.0, -73.0,
+                         [{"name": "Kate Spade New York", "coords": "40.0,-73.0"}]))
+    check("a candidate name longer than the returned one still matches",
+          m._is_returned("Kate Spade New York", 40.0, -73.0,
+                         [{"name": "Kate Spade", "coords": "40.0,-73.0"}]))
+    check("a result with no pin can't hide a candidate",
+          not m._is_returned("Green Tara Yoga Studio", 41.5, -81.57,
+                             [{"name": "I couldn't find any places matching "
+                                       "'green tara yoga studio'"}]))
+    check("a blank candidate name matches nothing",
+          not m._is_returned("", 37.79, -122.42, results))
+
+    real_overpass = m._overpass
+    m._overpass = lambda *a, **k: [
+        {"lat": "37.79001", "lon": "-122.42001", "name": "Starbucks", "addr": "", "hours": ""},
+        {"lat": "37.7600", "lon": "-122.4400", "name": "Starbucks", "addr": "", "hours": ""},
+    ]
+    try:
+        out = m.phase3({"results": results}, "37.7600,-122.4400", ["Starbucks"])
+    finally:
+        m._overpass = real_overpass
+    labels = [r.get("label", "") for r in out["ranked"]]
+    check("ranking lists the returned branch and the closer one, with no duplicate",
+          len(labels) == 2 and "not returned" in labels[0] and "RETURNED" in labels[1], str(labels))
+
+
 def test_phase1_refusal() -> None:
     print("\nphase1 — refusal wording")
     err = io.StringIO()
@@ -437,6 +473,7 @@ def main() -> int:
         test_pin_note()
         test_query_point()
         test_category_note()
+        test_phase3_candidates()
         test_phase1_refusal()
         test_phase4(d)
         test_report(d)

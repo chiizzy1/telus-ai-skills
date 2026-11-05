@@ -520,6 +520,29 @@ def category_note(task: dict) -> str | None:
     return None
 
 
+SAME_PLACE_KM = 0.1
+
+
+def _is_returned(label: str, lat: float, lng: float, results: list[dict]) -> bool:
+    """True when a swept candidate is one of the returned results, not another place.
+
+    A name match alone is not enough. Every branch of a chain shares the name, so
+    matching on it hid the closer branches a distance demotion turns on: a returned
+    Starbucks removed every other Starbucks from the ranking. A result with no pin
+    can't be matched either, so a no-results message can't hide the place it missed.
+    """
+    label = label.strip().lower()
+    if not label:
+        return False
+    for r in results:
+        name = (r.get("name") or "").lower()
+        if not r.get("coords") or not (label in name or (name and name in label)):
+            continue
+        if _km((lat, lng), _coords(r["coords"])) <= SAME_PLACE_KM:
+            return True
+    return False
+
+
 def phase3(task: dict, intent_coords: str, terms: list[str]) -> dict:
     ilat, ilng = _coords(intent_coords)
     wide = float(task.get("sweep_degrees") or 0.25)
@@ -548,7 +571,7 @@ def phase3(task: dict, intent_coords: str, terms: list[str]) -> dict:
              for r in task["results"] if r.get("coords")]
     for (lat, lng), c in candidates.items():
         label = c["name"].split(",")[0]
-        if any(label.lower() in (r.get("name") or "").lower() for r in task["results"]):
+        if _is_returned(label, lat, lng, task["results"]):
             continue
         addr = f" ({c['addr']})" if c.get("addr") else ""
         pairs.append((f"not returned — {label}{addr}", f"{lat},{lng}"))
