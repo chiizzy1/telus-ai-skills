@@ -1,0 +1,4 @@
+interface:
+  display_name: "TELUS Writing Style Product Reviews Evaluator"
+  short_description: "Match sentences and product reviews to given writing styles"
+  default_prompt: "Use $writing-style-product-reviews-evaluator to evaluate this TELUS writing-style-rating-product-reviews task: pick the option that fits each style, compare Response A and B per style and overall, and write the justification."

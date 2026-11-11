@@ -256,6 +256,22 @@ Guideline source: `TELUS-TASKS/search geo/search geo pdf.pdf` (May 2021; searcha
 
 Do not confuse this with the Maps Search "Search Relevance" task type, which also rates relevance only. Maps Search's Task Type reads Search 2.0 or Search Relevance. A viewport doesn't rule Search Geo out, and a missing viewport alone doesn't prove it, because Maps Search has its own missing-viewport case. The task UI makes the Search Geo Guidelines the first resource and the Maps Search Guidelines the place for further questions.
 
+### Writing Style Rating: Product Reviews
+
+Use `writing-style-product-reviews-evaluator` (read `../../writing-style-product-reviews-evaluator/SKILL.md`).
+
+Task template: `TELUS-TASKS/task-templates/writing-style-product-reviews.md`.
+
+Signals:
+
+- Task Type `writing-style-rating-product-reviews`.
+- Section A: writing styles (an intensity such as Moderately or Extremely plus a quality such as Involved, Authentic, Minimalist or Negative), each with a definition, an example that is and one that isn't, and `Option 1` / `Option 2`.
+- Section B: "assume that those are your writing style preferences", two product reviews (Response A and B), a per-style scale `Response A` · `Slightly Response A` · `Equal` · `Slightly Response B` · `Response B`, an overall `Response A` · `Tie` · `Response B` (preselected `Tie`), and a justification.
+
+Guideline source: the inline Instructions panel only. Copy: `TELUS-TASKS/writing-style-rating-product-reviews/`.
+
+This is style compliance, not content quality. Do not use Search SBS or Text Response rubrics.
+
 ### POI Evaluation
 
 Use `poi-evaluation-evaluator` (read `../../poi-evaluation-evaluator/SKILL.md`).
