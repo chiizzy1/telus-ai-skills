@@ -20,6 +20,7 @@ Included skills:
 - `writing-style-product-reviews-evaluator`
 - `related-results-evaluation-evaluator`
 - `maps-ads-offensiveness-evaluator`
+- `search-ads-offensiveness-evaluator`
 - `broad-match-evaluator`
 - `phrase-match-evaluator`
 - `poi-evaluation-evaluator`

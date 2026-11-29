@@ -1,0 +1,4 @@
+interface:
+  display_name: "TELUS Search Ads Offensiveness Evaluator"
+  short_description: "Rate an App Store query and app ad pair as Majority, Some, or Not Offensive"
+  default_prompt: "Use $search-ads-offensiveness-evaluator to rate this App Store query and result ad pair against the TELUS Ads Quality Offensiveness guidelines."

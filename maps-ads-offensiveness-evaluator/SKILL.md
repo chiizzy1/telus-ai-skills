@@ -29,6 +29,7 @@ If the user or a prior answer conflicts with the guideline, follow the guideline
 
 - **This is not Related Results Evaluation.** Both show one Maps query and one POI, both take one rating and a mandatory comment, so they look identical. The labels tell them apart: `Majority / Some / Not Offensive` here, `Excellent / Good / Acceptable / Bad` there. The rubrics disagree on purpose. `McDonald's` → Burger King is Good relevance and Not Offensive. `veterinary hospital` → a paint store is Bad relevance and Not Offensive.
 - **This is not Search Ads Relevance.** That task rates App Store ads against App Store queries, on relevance.
+- **This is not App Store Search Ads Offensiveness.** Same three labels, but there both sides are apps or games (gambling, dating, recovery apps) and the rulebook is different. Use `../search-ads-offensiveness-evaluator/SKILL.md`.
 - **This is not Maps Search Evaluation.** No pins, no viewport, no accuracy fields.
 - Do not use Search SBS `HS/S/SS/NS`. Do not import Handshake or Outlier rubrics.
 
