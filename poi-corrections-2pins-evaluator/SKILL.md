@@ -1,6 +1,6 @@
 ---
 name: poi-corrections-2pins-evaluator
-description: Evaluate TELUS "POI with Corrections (2 pins)" tasks. Use when a POI listing shows two pins (Pin 1 red, Pin 2 blue) on a Hybrid map; when POI Eligibility offers Eligible POI / Not a POI / Can't Verify, POI State offers "Active or Temporarily Closed", or POI Type offers "Conventional, Seasonal or Service Area / Home Based / Mobile"; when the category is a dotted ID such as industry.cargo with an "all categories" link; when Hours, Phone or URL offer "Not Provided"; or when the page header says "Project is updated in accordance to new guidelines - March 2026".
+description: Evaluate TELUS "POI with Corrections (2 pins)" tasks. Use when a POI listing shows two pins (Pin 1 red, Pin 2 blue) on a Hybrid map; when POI Eligibility offers Eligible POI / Not a POI / Can't Verify, POI State offers "Active or Temporarily Closed", or POI Type offers "Conventional, Seasonal or Service Area / Home Based / Mobile"; when the category is a dotted ID such as industry.cargo with an "all categories" link; when Hours, Phone or URL offer "Not Provided"; or when the page header says "Project is updated in accordance to new guidelines - March 2026". NOT "POI with Correction - EV" (an EV charger listing with an EV Table), which has its own skill.
 ---
 
 # TELUS POI with Corrections (2 pins)

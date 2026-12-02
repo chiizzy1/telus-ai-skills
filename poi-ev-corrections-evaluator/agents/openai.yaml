@@ -1,0 +1,4 @@
+interface:
+  display_name: "TELUS POI with Correction - EV"
+  short_description: "Rate an EV charging location listing and enter corrections in the required formats"
+  default_prompt: "Use $poi-ev-corrections-evaluator to rate this EV charging location against the TELUS POI with Correction - EV guideline."
