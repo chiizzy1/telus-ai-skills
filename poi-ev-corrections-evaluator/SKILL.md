@@ -36,16 +36,43 @@ When this skill says nothing on a point, the base skill applies.
 
 ## Input: screenshots only
 
-The user sends **screenshots of the task**. Read everything off the images yourself.
+The user sends **screenshots of the task** and nothing else.
 
-1. **Transcribe** the listing into the template format and save it as `TELUS-TASKS/url_content/ev-<network>-<id>.md`
-   (use the Request ID). Never overwrite `TELUS-TASKS/task.md`. Copy values exactly. Write `not provided` for a
-   field label with nothing after it (Phone, Free Charging, Apple Pay). Copy every EV Table row in order: row 1 is
-   `Connector1`.
-2. **Run the recon** (below).
-3. **Research** in this order: the network's own station map (links in `references/questions.md`) → PlugShare →
-   street view and satellite (2D and 3D) in the tool. Use AFDC as well for US sites.
-4. **Answer** with the paste-ready block under Output.
+1. **Transcribe** the listing into the template format and save it as
+   `TELUS-TASKS/url_content/ev-<network>-<request id>.md`. Never overwrite `TELUS-TASKS/task.md`. Copy values
+   exactly. Write `not provided` for an empty field. Copy every EV Table row in order.
+2. **Run the solver.** It does everything below in one go:
+
+   ```bash
+   python3 telus-ai-skills/poi-ev-corrections-evaluator/scripts/ev_auto.py TELUS-TASKS/url_content/ev-<name>.md
+   ```
+
+3. **Hand over** its ANSWERS block (adjusted by your judgment), the NEEDS YOUR EYES items, and the comment.
+   Ask the user only for what the script can't see: mainly the pin's eyesight and, for a "No", whether units
+   still stand in street view.
+
+## What `ev_auto.py` does (and its limits)
+
+| Step | Source | Gives |
+|---|---|---|
+| Listing parse | `ev_recon.py` | AC/DC per connector, expected type and category, format flags |
+| Pin's area | OpenStreetMap Nominatim | Street, centre name, city, state |
+| Network listing | Network store finder (`ev_network.py`, EVgo adapter) | Listed or not, distance to the nearest listed site |
+| Network feed | **AFDC** (`developer.nlr.gov`; `developer.nrel.gov` was retired on 2026-05-29), 300 m and 10 km | The site's status, last-confirmed date, connectors, ports, hours, access, pricing, and the network's other sites nearby. AFDC imports the networks' own data daily, so it stands in for the store finder when the site blocks scripts |
+| Mapped chargers | OpenStreetMap Overpass (three mirrors) | Operator and sockets, when mapped |
+| Decision | `decide()` | Each live-form answer with a confidence level and its evidence |
+
+- **EVgo's site returns HTTP 429 to scripts.** The solver then relies on AFDC. Use the follow-up "Official
+  Website states… not listed on store finder" only after the store finder itself has been checked (by the
+  script or in the user's browser). Otherwise use "Web Research".
+- **Pin answers are only a lean.** Dataset coordinates aren't the physical bays.
+- **Level/Power/Voltage/Current defaults to Not Sure**, because no open source gives per-connector values.
+- Network access comes from `.claude/settings.local.json` (allowed domains, and an allow rule for these scripts).
+- `NREL_API_KEY` (free) lifts the DEMO_KEY rate limit. `OCM_API_KEY` adds Open Charge Map.
+
+## Source lookup (manual, optional)
+
+`ev_sources.py <lat> <lng>` and `ev_network.py <lat> <lng> --network X` run the same steps one at a time.
 
 ## Mandatory recon gate
 
@@ -68,32 +95,42 @@ research.
 
 ## Questions
 
-**Only the first question has been seen on screen** (2026-12-02): *Does the EV Charger exist at this location?
-\** with a Select… dropdown, then Comments. The rest follow the guideline's headings, and the answer options are
-taken from its wording. **The first time a later question appears, record its real options** in
-`references/questions.md` (replace the "unconfirmed" mark) and tell the user if they differ.
+The options below were **confirmed from the live form on 2026-12-02** (Request ID 728236717, all four
+existence branches opened). The first answer decides which questions appear. `*` = required.
 
-| # | Question (guideline heading) | Options (✓ seen · ~ from guideline text) |
+**Branch on Q1 — Does the EV Charger exist at this location? \***
+`Yes` · `Yes, but it appears to be out of service` · `No` · `Not Sure`
+
+| Q1 answer | Follow-up (then Comments, then the task ends unless Yes) |
+|---|---|
+| **No** | **How do you know it doesn't exist? \***: Visual Evidence · Official Website states business is closed, or not listed on store finder · News Article · Web Research |
+| **Yes, but it appears to be out of service** | **How do you know it's out of service? \***: Not listed on Official Network Website · 3rd Party Website (recent photos/reviews) · Street Imagery · Other (add comments) |
+| **Not Sure** | **Why are you not sure whether the EV Charger exists?**: a free-text box |
+| **Yes** | The full attribute set below |
+
+**After `Yes`**, in this order on screen:
+
+| # | Question | Options |
 |---|---|---|
-| 1 | Does the EV Charger exist at this location? \* | ✓ dropdown. ~ Yes · Yes, but it appears to be out of service · No · Can't Verify |
-| 2 | How did you verify existence? | ~ checkboxes: Official Network Website · 3rd Party Website (recent photos/reviews) · Street Imagery |
-| 3 | Who can access/use the charger? | ~ Public · Restrictions apply |
-| 4 | Is the name the name of the network or the name on the charger? | ~ Yes · No (+ correction) |
-| 5 | Category | ~ Correct · Incorrect (+ ID from the Category Reference List) |
-| 6 | What type of an EV Charger is this? | ~ Fast Charger (DC) · a slow / AC option |
-| 7 | Is the Pin location within eyesight of the charger? | ~ Yes · No → **Why is the Pin Incorrect?**: Wrong side of the street · Under 25m, but not within Eyesight · Over 25m, but under 50m, but not within Eyesight · Over 50m away (+ pin correction) |
-| 8 | Is the ApplePay flag set correctly? | ~ Yes · No · Cannot Verify · Not Provided |
-| 9 | Are the connector types correct? | ~ Yes, all are correct · (some incorrect / missing) |
-| 10 | Is the free charging flag set correctly? | ~ Yes · No · Not Provided (+ True/False) |
-| 11 | Are the Power, Voltage and Current correct for each connector? | ~ Yes · No / Missing (+ connector-parameter correction) |
-| 12 | Hours | Present: Correct · Incorrect · Can't Verify. Absent: Not Provided (+ correction or NA) |
-| 13 | Number of ports | ~ Yes · No (+ numeric correction) |
-| 14 | Phone | Present: Correct · Incorrect · Can't Verify. Absent: Not Provided (+ E.164 or NA) |
-| 15 | URL | Present: Correct · Incorrect · Partially Correct (**no Can't Verify**). Absent: Not Provided (+ URL or NA) |
-| 16 | Comments | Free text |
+| 2 | How did you verify existence? (shown as required) | Official Website · 3rd Party Website (recent photos/reviews) · Visual Evidence · Other (add comments) |
+| 3 | Name \* | Correct · Partially Correct · Incorrect · Not Provided |
+| 4 | Is the Pin location within eyesight of the charger? \* | Yes · No · Not Sure · Missing |
+| 5 | Website \* | Correct · Incorrect · Partially Correct · Not Provided |
+| 6 | Are the Hours describing when the charger can be accessed correct or make sense? \* | Yes · No · Not Sure · Not Provided |
+| 7 | What type of an EV Charger is this? \* | Fast Charger (DC) · Slow Charger (AC) · **Tesla Supercharger** · Not Sure |
+| 8 | Are the connector types correct? \* | Yes, all are correct · No, SOME are correct, some are incorrect · No, ALL are incorrect · No, SOME are missing · No, ALL are missing · Not Sure |
+| 9 | Are the Level, Power, Voltage and Current (Amperage) provided correctly for each connector? (not starred) | Yes, ALL connector parameters are correct · No, SOME parameters are incorrect or missing · Not Sure |
+| 10 | Who can access/use the charger? \* | Anyone, it's public · Restrictions apply · No one, it is residential · Other |
+| 11 | Comments | Free text |
 
-The project may leave out some attribute questions. Answer only what appears. **Fill every correction box that
-appears**, using `NA` only after a real search.
+**What this form does NOT ask** (as of 2026-12-02): Category, ApplePay, Free Charging, Number of Ports, Phone.
+The guideline covers them, so use those rules only if one of these questions shows up on a later task. Record any
+new question or option, and any correction box that opens on a `No`/`Incorrect` (none has been opened yet).
+
+**Not Sure** exists on most questions. Use it only when research really can't decide, and say why in the comment.
+The guideline doesn't mention "Not Sure", so it's not a shortcut for skipped research.
+
+**Tesla Supercharger** is its own charger type. Pick it, not Fast Charger (DC), for a Tesla Supercharger site.
 
 The rules for each question, with the guideline's own examples, are in `references/questions.md`. Read them before
 rating. The rules that most often change the answer:
@@ -149,44 +186,42 @@ Free charging: EVgo shows per-kWh pricing, so false
 
 ## Output
 
-One block in form order, showing only questions that appear. Put a one-line reason under anything not
+One block in form order, showing only the branch the Q1 answer opens. Put a one-line reason under anything not
 Correct/Yes:
 
 ```text
 Does the EV Charger exist: Yes
-How verified: [x] Official Network Website  [x] 3rd Party Website  [x] Street Imagery
-Who can access: Public
-Name: Yes
-Category: Correct
+How did you verify existence: Official Website
+Name: Correct
+Pin within eyesight: No  (reason in comment: over 25 m, chargers behind building)
+Website: Correct
+Hours: Yes
 Charger type: Fast Charger (DC)
-Pin within eyesight: No → Over 25m, but under 50m, but not within Eyesight
-  Pin correction: (drop on the four bays at the NE corner of the lot, beside the solar canopy)
-ApplePay: Not Provided → correction: (only if a box appears) NA
 Connector types: Yes, all are correct
-Free charging: Not Provided → correction: False
-Power/Voltage/Current: Yes
-Hours: Correct
-Number of ports: No → correction: 4
-Phone: Not Provided → correction: NA
-URL: Correct
+Level/Power/Voltage/Current: Yes, ALL connector parameters are correct
+Who can access: Anyone, it's public
 Comments: <paste-ready, question-prefixed, ;-separated>
 ```
 
+The form has no "Why is the Pin Incorrect?" box (as of 2026-12-02). When the pin is `No`, put the guideline's reason
+(wrong side of the street / under 25 m not in eyesight / 25–50 m / over 50 m) and the measured distance in the
+comment.
+
 ## Before you submit — audit
 
-1. Did `ev_recon.py` run, and did you read its flags?
+1. Did `ev_recon.py` run? Did `ev_sources.py` run (here or on the user's machine), and did you read both outputs?
 2. Existence: did you check the network's website, then PlugShare (reviews from the last 6 months), then street
-   view? "Out of service" only if every port is down?
-3. Did the verification checkboxes match the sources you actually found?
-4. Is the name the network or sub-operator name, not the host building?
-5. Are category and charger type consistent: DC present → dcfast / fast charging station and Fast Charger (DC)?
-6. Pin: did you measure it? Is it within 25 m, in eyesight and on the correct side of the street (or inside the host
-   polygon)? Was a reason picked, and does the correction come from Pin Drop?
+   view? "Out of service" only if every port is down? Did a No / out-of-service / Not Sure answer get its
+   follow-up?
+3. Does "How did you verify existence?" name the strongest source you actually used?
+4. Name: is it the network or sub-operator name, not the host building?
+5. Pin: did you measure it? Is it within 25 m, in eyesight and on the correct side of the street (or inside the
+   host polygon)? For `No`, does the comment give the reason and the distance?
+6. Charger type: one DC port → Fast Charger (DC). Tesla Supercharger has its own option.
 7. Connectors: did you apply CCS ≡ CHAdeMO, Mennekes ≡ Type 2, "present once is enough", and no GB 3-pin plugs?
-8. Were ports counted as cords, with a numeric correction?
-9. Are Free Charging and ApplePay consistent, with corrections written `True`/`False`?
-10. Does every `Not Provided` have a researched value or `NA`?
-11. Were 3rd-party sources used for attributes only if updated within a year?
-12. Does the comment record any access restriction and the sources with dates?
-13. Did every correction pass `ev_check.py`?
-14. Did any option on screen differ from this file? If so, record it and tell the user.
+8. Hours: an open lot is 24/7; a gated lot takes the parent POI's hours.
+9. Access: public by default; was any restriction quoted in the comment?
+10. Were 3rd-party sources used for attributes only if updated within a year?
+11. If a question outside the table appeared (Category, ApplePay, Free Charging, Ports, Phone), did you use
+    `references/questions.md` and record it?
+12. Did every correction pass `ev_check.py`, and is the comment question-prefixed with sources and dates?
