@@ -128,8 +128,13 @@ def parse_evgo_city(page: str) -> list[dict]:
 
 
 def evgo_city(state: str, city: str) -> dict:
-    url = f"https://evgo.com/find-a-charger/{state.lower()}/{slug(city)}"
-    st, body = fetch(url)
+    path = f"find-a-charger/{state.lower()}/{slug(city)}/"
+    st, body, url = 0, "", ""
+    for host in ("https://www.evgo.com/", "https://evgo.com/"):
+        url = host + path
+        st, body = fetch(url, tries=2)
+        if st in (200, 404):
+            break
     res = {"network": "EVgo", "url": url, "status": st, "stations": []}
     if st == 200:
         res["stations"] = parse_evgo_city(body)

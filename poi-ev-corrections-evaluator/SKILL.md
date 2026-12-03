@@ -62,9 +62,14 @@ The user sends **screenshots of the task** and nothing else.
 | Mapped chargers | OpenStreetMap Overpass (three mirrors) | Operator and sockets, when mapped |
 | Decision | `decide()` | Each live-form answer with a confidence level and its evidence |
 
-- **EVgo's site returns HTTP 429 to scripts.** The solver then relies on AFDC. Use the follow-up "Official
-  Website states… not listed on store finder" only after the store finder itself has been checked (by the
-  script or in the user's browser). Otherwise use "Web Research".
+- **EVgo's site returns HTTP 429 to scripts** (both `evgo.com` and `www.evgo.com`). When the solver reports it,
+  **open the store-finder URL yourself with WebFetch** (or the web-fetch agent); that route loaded
+  `https://www.evgo.com/find-a-charger/ca/yorba-linda/` on 2026-12-02. Ask the user only if that fails too.
+- **Choosing the "No" follow-up:** street view shows the units removed or empty pads → **Visual Evidence**. No
+  usable imagery, and the store finder has been checked → **Official Website states business is closed, or not
+  listed on store finder**. The store finder wasn't reachable by any route → **Web Research**.
+- **Stale aggregators don't count.** Third-party records (ChargeAlong, ChargeHub, MapQuest) verified more than a
+  year ago are noted in the comment as outdated, never used as proof of existence.
 - **Pin answers are only a lean.** Dataset coordinates aren't the physical bays.
 - **Level/Power/Voltage/Current defaults to Not Sure**, because no open source gives per-connector values.
 - Network access comes from `.claude/settings.local.json` (allowed domains, and an allow rule for these scripts).

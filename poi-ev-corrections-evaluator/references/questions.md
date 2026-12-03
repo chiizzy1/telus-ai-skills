@@ -47,6 +47,9 @@ store finder itself. Then let street view decide:
 | Units removed, or empty bays | No · *Visual Evidence* |
 | No usable imagery | No · *Official Website states business is closed, or not listed on store finder* |
 
+Use *Visual Evidence* whenever street view shows the units gone, even if the store finder was also checked:
+the imagery is the more direct proof.
+
 If PlugShare shows working check-ins from the last 6 months despite the missing listing,
 `Yes` is defensible. Explain it in the comment.
 
