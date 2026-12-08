@@ -28,6 +28,7 @@ Included skills:
 - `poi-ev-corrections-evaluator`
 - `poi-closures-evaluator`
 - `search-safety-evaluator`
+- `entity-linking-evaluator`
 
 ## Daily Update
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "TELUS Entity Linking (QID) Evaluator"
+  short_description: "Verify the Wikidata QID linked to each named entity mention in a passage"
+  default_prompt: "Use $entity-linking-evaluator to verify every Named Entity / QID row in this TELUS Entity ID Collection task."

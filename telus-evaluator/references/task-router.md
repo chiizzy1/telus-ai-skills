@@ -345,6 +345,23 @@ Guideline source: `TELUS-TASKS/Search Safety Rating/Search Safety Rating Guide.p
 
 Do not route this to `maps-ads-offensiveness-evaluator`. That task rates a query paired with an ad on a Majority / Some / Not Offensive scale; this one rates the query alone for what a search engine would have to do to answer it.
 
+### Entity Linking / Entity ID Collection
+
+Use `entity-linking-evaluator` (read `../../entity-linking-evaluator/SKILL.md`).
+
+Task template: `TELUS-TASKS/task-templates/entity-linking.md`.
+
+Signals:
+
+- Task type "Entity ID Collection Online Model" or "WKA Offline Model Entity Linking" in the TryRating header.
+- A Passage with yellow-highlighted mentions, then repeated rows: Named Entity | QID (a Wikidata link, `NA` or blank) | "Is the provided QID correct?" with Yes, correct / No, incorrect (sometimes Cannot be determined) and a box for the correct QID.
+- Instructions mentioning Q0 ("please refrain from putting any other answers here, such as Q0000") and the Wikidata Home Page link.
+- Offline/international version: a Task 1 question asking whether the passage contains content in a foreign language.
+
+Guideline source: `TELUS-TASKS/Entity ID Collection Online Model/WKA Offline Model Entity Linking.pdf` (V1.9, International Locales; verified transcript: `wka_full_transcript.md` in the same folder).
+
+No ratings scale, no relevance judgement: each row is a Wikidata identity check. Do not route it to Search Ads, Close Variants or Maps skills.
+
 ## TELUS Families Without A Dedicated Skill
 
 The workspace contains guidelines for these TELUS task types, but no separate installed skill has been built yet:
