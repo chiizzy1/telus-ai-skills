@@ -29,6 +29,7 @@ Included skills:
 - `poi-closures-evaluator`
 - `search-safety-evaluator`
 - `entity-linking-evaluator`
+- `stocks-investor-relevance-evaluator`
 
 ## Daily Update
 

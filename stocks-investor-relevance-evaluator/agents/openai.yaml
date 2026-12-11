@@ -1,0 +1,4 @@
+interface:
+  display_name: "TELUS Stocks Investor Relevance Evaluator"
+  short_description: "Rate how relevant a news article is to investors in a stock entity"
+  default_prompt: "Use $stocks-investor-relevance-evaluator to rate each article-entity pair in this TELUS Stocks Investor Relevance task."

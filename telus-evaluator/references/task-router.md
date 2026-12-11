@@ -362,6 +362,22 @@ Guideline source: `TELUS-TASKS/Entity ID Collection Online Model/WKA Offline Mod
 
 No ratings scale, no relevance judgement: each row is a Wikidata identity check. Do not route it to Search Ads, Close Variants or Maps skills.
 
+### Stocks Investor Relevance
+
+Use `stocks-investor-relevance-evaluator` (read `../../stocks-investor-relevance-evaluator/SKILL.md`).
+
+Task template: `TELUS-TASKS/task-templates/stocks-investor-relevance.md`.
+
+Signals:
+
+- Task type "Stocks Investor Relevance" in the TryRating header; one page can hold several tasks, each with its own Request ID.
+- Two columns: Article (a news headline link with " - Source", an italic snippet and the article body) and Entity (a public company such as "Tesla, Inc." with Bing / DuckDuckGo / Google / Yahoo web search links).
+- One question, "Investor Relevance": Relevant / Somewhat Relevant / Not Relevant, plus Comments (optional).
+
+Guideline source: `TELUS-TASKS/stocks investment relevance/stocks investment relevance.pdf` (Stocks Investor Relevance Guidelines, updated 12/08/26; verified transcript: `stocks_full_transcript.md` in the same folder).
+
+Do not route this to `search-ads-relevance`. That task rates App Store ads against a query on Excellent / Good / Acceptable / Bad; this one rates a news article for investors in one company.
+
 ## TELUS Families Without A Dedicated Skill
 
 The workspace contains guidelines for these TELUS task types, but no separate installed skill has been built yet:
