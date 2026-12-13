@@ -1,0 +1,4 @@
+interface:
+  display_name: "TELUS Alternate Categories Evaluator"
+  short_description: "Pick and order a POI's alternate (secondary) categories with evidence"
+  default_prompt: "Use $alternate-categories-evaluator to choose and order the alternate categories for the POI in this TELUS Alternate Categories task."

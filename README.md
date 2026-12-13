@@ -30,6 +30,7 @@ Included skills:
 - `search-safety-evaluator`
 - `entity-linking-evaluator`
 - `stocks-investor-relevance-evaluator`
+- `alternate-categories-evaluator`
 
 ## Daily Update
 

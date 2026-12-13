@@ -378,6 +378,22 @@ Guideline source: `TELUS-TASKS/stocks investment relevance/stocks investment rel
 
 Do not route this to `search-ads-relevance`. That task rates App Store ads against a query on Excellent / Good / Acceptable / Bad; this one rates a news article for investors in one company.
 
+### Alternate Categories
+
+Use `alternate-categories-evaluator` (read `../../alternate-categories-evaluator/SKILL.md`).
+
+Task template: `TELUS-TASKS/task-templates/alternate-categories.md`.
+
+Signals:
+
+- Task type "Alternate Categories" in the TryRating header, with Request ID and Estimated Rating Time (about 7 minutes).
+- A POI card (Name, Alternate name, Address, Pin (lat, lng), URL, Primary category in display form such as "travel and leisure ➞ rock climbing") next to a map.
+- Instructions: "Tick every category that is a valid alternate category for this POI", then a tick-box list of raw dotted categories, an "Other" box ("use values ONLY from Category Reference List"), "None - No alternate categories found", "Cannot Verify - No sources available", and "Comments/Evidence(MANDATORY)".
+
+Guideline source: `TELUS-TASKS/alternate categories/alternate categories.pdf` (Alternate Categories Guidelines) plus Category section 9 of `supllimental guideline.pdf` (POI Evaluation, October 2026); verified transcript: `altcat_full_transcript.md` in the same folder. Category Reference List OCR'd from `POI-Evaluation-Categories-12-13-2026_07_52_AM.pdf` into the skill's `references/category_reference_list.tsv`.
+
+Do not route this to `poi-evaluation-evaluator`: that task rates the listed primary category (Correct / Approximate / Incorrect / Missing); this one lists the POI's other offerings, most relevant first.
+
 ## TELUS Families Without A Dedicated Skill
 
 The workspace contains guidelines for these TELUS task types, but no separate installed skill has been built yet:
