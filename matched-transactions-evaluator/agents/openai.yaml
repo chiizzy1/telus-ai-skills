@@ -1,0 +1,4 @@
+interface:
+  display_name: "TELUS Matched Transactions Evaluator"
+  short_description: "Match a credit card Transaction Record to the right Possible POI and flag duplicate POIs"
+  default_prompt: "Use $matched-transactions-evaluator to rate this TELUS Matched Transactions task."

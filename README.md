@@ -31,6 +31,7 @@ Included skills:
 - `entity-linking-evaluator`
 - `stocks-investor-relevance-evaluator`
 - `alternate-categories-evaluator`
+- `matched-transactions-evaluator`
 
 ## Daily Update
 

@@ -394,6 +394,23 @@ Guideline source: `TELUS-TASKS/alternate categories/alternate categories.pdf` (A
 
 Do not route this to `poi-evaluation-evaluator`: that task rates the listed primary category (Correct / Approximate / Incorrect / Missing); this one lists the POI's other offerings, most relevant first.
 
+### Matched Transactions
+
+Use `matched-transactions-evaluator` (read `../../matched-transactions-evaluator/SKILL.md`).
+
+Task template: `TELUS-TASKS/task-templates/matched-transactions.md` (a copy is in the skill's `references/task-template.md`).
+
+Signals:
+
+- Page title "Unmatched Transactions" / "Transactions - Unmatched POI rating"; a credit card **Transaction Record** (statement text such as `TST*MAGNOLIA BAKERY -` or `COSTCO WHSE #1679`, Category such as FUEL or SUPERMARKETS, MCC Code, City, State, Coordinates).
+- One or more "Possible POI n" cards (category, address, coordinates, website, alternative names) and a map.
+- Questions "Which Possible POI is associated with the Transaction Record?" (1..N / None of the above / Cannot verify) and "Are any of the possible POIs duplicates of each other?" (Yes / No), then Comments.
+- A collapsed panel "TRANSACTION POI MATCH GUIDELINES (CLICK HERE TO SHOW)".
+
+Guideline source: the inline panel, saved as `TELUS-TASKS/matched transaction/page.html` (current rules), plus the older `Matched Transactions.pdf` (V2.3, January 2022; one merchant per task with fail types). Where they differ the inline panel wins. Full transcript: `mt_full_transcript.md` in the same folder and the skill's `references/guideline-transcript.md`.
+
+Do not route this to `poi-evaluation-evaluator` or the POI corrections skills: those rate a POI's own attributes; this one matches a card transaction to a POI.
+
 ## TELUS Families Without A Dedicated Skill
 
 The workspace contains guidelines for these TELUS task types, but no separate installed skill has been built yet:
