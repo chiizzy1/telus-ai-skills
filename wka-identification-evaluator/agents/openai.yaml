@@ -1,0 +1,4 @@
+interface:
+  display_name: "TELUS WKA Identification Evaluator"
+  short_description: "Verify named entity mentions and their highlighted location in a passage, and find the missing ones"
+  default_prompt: "Use $wka-identification-evaluator to verify every entity row and find missing entities in this TELUS WKA Identification task."

@@ -411,6 +411,22 @@ Guideline source: the inline panel, saved as `TELUS-TASKS/matched transaction/pa
 
 Do not route this to `poi-evaluation-evaluator` or the POI corrections skills: those rate a POI's own attributes; this one matches a card transaction to a POI.
 
+### WKA Identification
+
+Use `wka-identification-evaluator` (read `../../wka-identification-evaluator/SKILL.md`).
+
+Task template: `TELUS-TASKS/task-templates/wka-identification.md` (a copy is in the skill's `references/task-template.md`).
+
+Signals:
+
+- Task type "WKA Identification" in the TryRating header (about 5 minutes).
+- Section "1. Verify Entities", a blue Passage box, then a table: "Named Entity is correct?" (Yes / No / Not a valid Named Entity), "Location is correct?" (Yes / No, with a yellow highlight in the passage) and "Is the entity type correct?" (Predicted Type such as PERSON).
+- A pink box about duplicate entities, then "Are there any entities in the passage that are not listed in the table?".
+
+Guideline source: `TELUS-TASKS/WKA Entity/WKA identification.pdf` (V1.8). Full transcript: the skill's `references/guideline-transcript.md` (rules) and `references/examples.md` (all 87 examples).
+
+Do not route this to `entity-linking-evaluator`: that task checks Wikidata QIDs; this one checks the mentions themselves and finds missing ones.
+
 ## TELUS Families Without A Dedicated Skill
 
 The workspace contains guidelines for these TELUS task types, but no separate installed skill has been built yet:

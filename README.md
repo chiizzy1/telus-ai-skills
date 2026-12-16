@@ -32,6 +32,7 @@ Included skills:
 - `stocks-investor-relevance-evaluator`
 - `alternate-categories-evaluator`
 - `matched-transactions-evaluator`
+- `wka-identification-evaluator`
 
 ## Daily Update
 
