@@ -162,6 +162,12 @@ among them is disregarded entirely.
   or `Incorrect` (pp72–73). For other POIs this skill rates an unconfirmed suite
   `Incorrect` (its own inference; see `references/address.md`), never
   `Correct - Formatting Issue`, which is for data that is *superfluous but true*.
+- **Missing street direction → `Incorrect - Street Name`** (TELUS feedback email, 16 Dec
+  2026). If the real address has N/S/E/W and the listing drops it, tick Street Name.
+- **Shared building: only the POI's own unit is `Perfect`** (TELUS feedback email,
+  16 Dec 2026; §7.2.2, §7.4 Subway example). Check street imagery for the unit. If it
+  shows the unit, a pin on the right building but the wrong part is `Approximate`.
+  Whole rooftop `Perfect` (follow-up `No`) only when no evidence shows the unit.
 - **A pin is rated on its own.** §7.1 states the pin rating must not be influenced by
   the address or any other field. A pin can be `Perfect` while the address is wrong.
 - **`OK Without` is a research finding.** It asserts the POI *has* no website, phone,

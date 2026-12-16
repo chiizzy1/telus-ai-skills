@@ -61,6 +61,25 @@ directories, government business and property registries, official government ma
 A patchwork rooftop with different fronts per street number counts as separate
 rooftops under the general rules (p97).
 
+### TELUS feedback email (16 Dec 2026): pin on the right building, wrong part
+
+> *"If the pin falls on the correct building but on the wrong area, pin accuracy is rated
+> **Approximate**. Please review GL. 7.4. Single Rooftop POIs [Subway] example. Best
+> practice is to utilize street imagery to locate the exact pin location."*
+> *"Per GL. 7.2.2. Best Available Evidence, if a POI's specific location under a shared
+> rooftop can be identified using street imagery or other strong evidence, **only** that
+> location will be considered **Perfect**."*
+
+Subway, 1923 59th Ave #155, Greeley, CO 80634: one building, one street number, many
+units, shared parking lot. Street imagery shows Subway's unit, so only that part of the
+rooftop is `Perfect`. The rest of the connected rooftop and the shared lot are
+`Approximate`.
+
+How to apply: **always** check street imagery (storefront signs, unit numbers) for a
+POI in a shared building. If it shows the unit, a pin anywhere else on the building is
+`Approximate`, not `Perfect`. Only when no evidence shows the unit is the whole rooftop
+`Perfect` (with follow-up `No`).
+
 ## The `Perfect` follow-up (§7.1.1.1, p82)
 
 `Perfect` triggers *"Does the available evidence indicate the POI's precise location?"*

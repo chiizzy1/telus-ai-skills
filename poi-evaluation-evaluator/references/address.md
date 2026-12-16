@@ -147,6 +147,17 @@ area overlapping several localities does not require a locality component."*
 - SFO with **no** address listed → `Missing` (p79); Embarcadero Station with no
   address → `Missing` (p72).
 
+### TELUS feedback email (16 Dec 2026): missing street direction
+
+> *"When Tryrating result doesn't return the street direction, address accuracy is rated
+> **Incorrect - Street Name** per GL. 6.1. Address Rating Options."*
+
+If the POI's real address has a street direction (N, S, E, W, NE, SW, North, East …) and
+the listing leaves it out (`13801 Independence Blvd` for `13801 E Independence Blvd`),
+rate `Incorrect` and tick **Street Name**. This is a direct instruction from TELUS for
+POI Evaluation and overrides any softer reading. A listing that **adds** a direction the
+official address lacks is not covered by the email; use the US address rules (USPS check).
+
 ### Official address present (§6.3.2, pp71–73)
 
 *"Do not automatically consider any missing street address components as incorrect."*
