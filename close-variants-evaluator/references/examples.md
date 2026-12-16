@@ -70,6 +70,7 @@ Pairs are shown as **query → variant**. Some tables deliberately include the r
 | `넷플릭스` | `Netflix` | The query is the transliterated name of the variant. |
 | `Dou Yin` | `抖音` | Reading out 抖音 loud sounds the same as Dou Yin. Transliteration. |
 | `netflix` | `넷플릭스` | Transliterated, sounds the same. *(common-mistakes doc)* |
+| `モンスターストライク` | `Monster Strike` | Japanese query means Monster Strike; transliteration that sounds the same = Good (GL 6.2). Leave a translator note; do not release for wrong locale/language. *(TELUS quiz, 16 Dec 2026)* |
 
 ---
 
@@ -123,6 +124,7 @@ Pairs are shown as **query → variant**. Some tables deliberately include the r
 | `wallet app` | `wallet money app` | Additional implied word does not change intent. |
 | `discord` | `discord app` | "app" does not change intent. *(common-mistakes doc)* |
 | `skype` | `skype for iphone` | Implied words. *(common-mistakes doc)* |
+| `monmouth county library` | `monmouth county library mobile` | "Adding 'Mobile' does not change the meaning or intent of the query. The query and the variant both direct to the same app." (cites GL Section 4 Acceptable, `uno` → `uno online`) *(TELUS quiz, 16 Dec 2026)* |
 
 #### Brand/app name added or removed (intent preserved)
 | Query | Variant | Explanation |
@@ -149,7 +151,7 @@ Pairs are shown as **query → variant**. Some tables deliberately include the r
 |---|---|---|
 | `mcdonalds` | `mcdonalds austria` | **Acceptable ONLY if rating locale is Austria.** Country name narrows intent to a single country. |
 
-#### Version upgrade
+#### Version (upgrade or any explicitly referenced version)
 | Query | Variant | Explanation |
 |---|---|---|
 | `candy crush` | `candy crush 2` | Variant is a more recent or upgraded version. |
@@ -157,6 +159,7 @@ Pairs are shown as **query → variant**. Some tables deliberately include the r
 | `fruit ninja` | `fruit ninja 2` | Upgrade. *(common-mistakes doc)* |
 | `temple run` | `temple run 2` | Upgrade. *(common-mistakes doc)* |
 | `angry birds` | `angry birds 2` | New version. *(common-mistakes doc)* |
+| `temple run 2` | `temple run classic` | "The variant is a version of queried app. According to the GL Section 4 when variant is a version of original query, it should be rated as Acceptable." An older version counts too. *(TELUS quiz, 16 Dec 2026)* |
 
 #### Variant improves the query's spelling
 | Query | Variant | Explanation |
@@ -164,6 +167,8 @@ Pairs are shown as **query → variant**. Some tables deliberately include the r
 | `utube` | `youtube` | Variant corrects the spelling, same meaning. |
 | `1drive` | `onedrive` | Variant improves spelling, same meaning. *(common-mistakes doc)* |
 | `airb&b` | `airbnb` | Variant improves spelling, same meaning. *(common-mistakes doc)* |
+| `youox` | `yoox` | "Youox and Yoox are phonetically similar words. The variant improves the original query's spelling while keeping exactly the same meaning, so rated as Acceptable." *(TELUS quiz, 16 Dec 2026)* |
+| `water soft puzzzle` | `water sort puzzle` | "The query has spelling mistake and the variant improves the original query's spelling while keeping exactly the same meaning." (GL Section 4) *(TELUS quiz, 16 Dec 2026)* |
 
 #### Reordering with minor issue (still recognizable)
 | Query | Variant | Explanation |
@@ -246,6 +251,7 @@ Pairs are shown as **query → variant**. Some tables deliberately include the r
 | `adobe photoshop` | `adobe` | App broadened to the brand (6.3, p15). *(Sept 2025 PDF)* |
 | `microsoft word` | `microsoft` | Looks and means similar but different intent. *(common-mistakes doc)* |
 | `fitbit blaze` | `fitbit` | "An app, product, or brand name has been removed from the original query, making the variant ambiguous or giving it a different meaning or intent" (6.3, p15). *(Sept 2025 PDF)* |
+| `外卖` | `饭团外卖` | "when the query is ambiguous and the variant refers to a specific app, the correct category is Bad." 外卖 = takeaway (broad); 饭团外卖 = the Fantuan Delivery app. (GL Section 5) *(TELUS quiz, 16 Dec 2026)* |
 
 #### Adding a word that changes intent
 | Query | Variant | Explanation |
